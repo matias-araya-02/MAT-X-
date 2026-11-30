@@ -19,11 +19,27 @@ export function Navbar() {
   const { totalItems, openCart } = useCartStore()
   const [mounted, setMounted] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
   useEffect(() => setMounted(true), [])
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   const cantidad = mounted ? totalItems() : 0
 
   return (
-    <header className="bg-background sticky top-0 z-30">
+    <header
+      className={`sticky top-0 z-40 border-b bg-white transition-[border-color,box-shadow] duration-300 ${
+        scrolled
+          ? 'border-primary/20 shadow-[0_4px_20px_-6px_rgba(124,58,237,0.25)]'
+          : 'border-transparent shadow-none'
+      }`}
+    >
       <nav className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4">
         {/* Logo */}
         <Link href="/" className="flex items-center">
@@ -90,7 +106,7 @@ export function Navbar() {
 
       {/* Menú mobile */}
       {menuOpen && (
-        <div className="md:hidden border-t border-primary/10 bg-background">
+        <div className="md:hidden border-t border-primary/10 bg-white">
           <ul className="mx-auto w-full max-w-7xl space-y-1 px-4 py-4">
             {CATEGORIAS.map((cat) => (
               <li key={cat.slug}>
