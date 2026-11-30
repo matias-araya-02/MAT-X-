@@ -63,7 +63,7 @@ export function BrandsCarousel({ marcas }: Props) {
     'linear-gradient(to right, transparent, black 8%, black 92%, transparent)'
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-14 md:py-16">
+    <section className="mx-auto w-full max-w-7xl px-4 py-16">
       <h2 className="mb-8 font-heading text-3xl font-bold uppercase md:text-4xl">
         Marcas
       </h2>

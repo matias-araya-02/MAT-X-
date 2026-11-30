@@ -70,6 +70,6 @@ export function ParallaxBanner({ banner }: Props) {
   )
 
   // Alineado con el resto de las secciones, o de borde a borde
-  if (anchoCompleto) return seccion
-  return <div className="mx-auto w-full max-w-7xl px-4">{seccion}</div>
+  if (anchoCompleto) return <div className="py-16">{seccion}</div>
+  return <div className="mx-auto w-full max-w-7xl px-4 py-16">{seccion}</div>
 }
