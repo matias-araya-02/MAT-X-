@@ -10,6 +10,7 @@ const CARPETAS: Record<string, string> = {
   destacados: 'mat-x/destacados',
   categorias: 'mat-x/categorias',
   banner: 'mat-x/banner',
+  showcase: 'mat-x/showcase',
   hero: 'mat-x/hero',
   proximamente: 'mat-x/proximamente',
 }

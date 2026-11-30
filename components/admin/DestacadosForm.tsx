@@ -13,6 +13,7 @@ interface SlotGuardado {
   productoId: string
   imagenUrl: string
   imagenPublicId: string
+  descripcion: string | null
 }
 
 interface Props {
@@ -22,6 +23,7 @@ interface Props {
 
 interface SlotState {
   productoId: string
+  descripcion: string
   actual: { url: string; publicId: string } | null
   nuevo: { file: File; preview: string } | null
 }
@@ -49,6 +51,7 @@ export function DestacadosForm({ productos, iniciales }: Props) {
       const s = iniciales[i]
       return {
         productoId: s?.productoId ?? '',
+        descripcion: s?.descripcion ?? '',
         actual: s ? { url: s.imagenUrl, publicId: s.imagenPublicId } : null,
         nuevo: null,
       }
@@ -98,7 +101,7 @@ export function DestacadosForm({ productos, iniciales }: Props) {
     const anterior = slots[i].nuevo
     if (anterior) URL.revokeObjectURL(anterior.preview)
     setErrorSlot(i, null)
-    actualizar(i, { productoId: '', actual: null, nuevo: null })
+    actualizar(i, { productoId: '', descripcion: '', actual: null, nuevo: null })
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -123,6 +126,7 @@ export function DestacadosForm({ productos, iniciales }: Props) {
         productoId: string
         imagenUrl: string
         imagenPublicId: string
+        descripcion: string | null
       }[] = []
 
       for (let i = 0; i < 3; i++) {
@@ -149,6 +153,7 @@ export function DestacadosForm({ productos, iniciales }: Props) {
           productoId: s.productoId,
           imagenUrl: img!.url,
           imagenPublicId: img!.publicId,
+          descripcion: s.descripcion.trim() || null,
         })
       }
 
@@ -171,6 +176,7 @@ export function DestacadosForm({ productos, iniciales }: Props) {
           if (s.nuevo) URL.revokeObjectURL(s.nuevo.preview)
           return {
             productoId: s.productoId,
+            descripcion: s.descripcion,
             actual: guardado ? { url: guardado.imagenUrl, publicId: guardado.imagenPublicId } : null,
             nuevo: null,
           }
@@ -274,6 +280,21 @@ export function DestacadosForm({ productos, iniciales }: Props) {
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div>
+                <label className="block font-mono text-xs text-muted uppercase tracking-wider mb-1">
+                  Descripción (opcional)
+                </label>
+                <input
+                  type="text"
+                  value={s.descripcion}
+                  onChange={(e) => actualizar(i, { descripcion: e.target.value })}
+                  maxLength={120}
+                  disabled={loading}
+                  placeholder="Ej: Switches magnéticos · 8000Hz"
+                  className="w-full bg-background border border-primary/30 px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary"
+                />
               </div>
             </div>
           )

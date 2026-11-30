@@ -5,6 +5,7 @@ import type { HeroSlideData } from '@/components/home/HeroShowcase'
 import { CategoryGrid } from '@/components/home/CategoryGrid'
 import { BrandsCarousel } from '@/components/home/BrandsCarousel'
 import { FeaturedBanners } from '@/components/home/FeaturedBanners'
+import { ShowcaseBanner, type ShowcaseBannerData } from '@/components/home/ShowcaseBanner'
 import { ParallaxBanner } from '@/components/home/ParallaxBanner'
 import { Proximamente } from '@/components/home/Proximamente'
 import type { ProximoData } from '@/components/home/ProximoCard'
@@ -50,14 +51,14 @@ async function getMarcasConLogo() {
   return marcas.flatMap((m) =>
     m.logoUrl
       ? [
-          {
-            id: m.id,
-            nombre: m.nombre,
-            slug: m.slug,
-            logoUrl: m.logoUrl,
-            logoEscala: m.logoEscala,
-          },
-        ]
+        {
+          id: m.id,
+          nombre: m.nombre,
+          slug: m.slug,
+          logoUrl: m.logoUrl,
+          logoEscala: m.logoEscala,
+        },
+      ]
       : []
   )
 }
@@ -68,6 +69,7 @@ async function getDestacadosHome() {
     select: {
       id: true,
       imagenUrl: true,
+      descripcion: true,
       producto: { select: { nombre: true, slug: true } },
     },
     orderBy: { orden: 'asc' },
@@ -76,7 +78,15 @@ async function getDestacadosHome() {
 
 async function getCategorias() {
   return prisma.categoria.findMany({
-    select: { id: true, nombre: true, slug: true, descripcion: true, imagenUrl: true, imagenEscala: true },
+    select: {
+      id: true,
+      nombre: true,
+      slug: true,
+      descripcion: true,
+      imagenUrl: true,
+      imagenEscala: true,
+      _count: { select: { productos: { where: { activo: true } } } },
+    },
     orderBy: [{ orden: 'asc' }, { nombre: 'asc' }],
   })
 }
@@ -95,6 +105,22 @@ async function getBannerParallax() {
     subtitulo: b.subtitulo,
     botonTexto: b.botonTexto,
     botonUrl: b.botonUrl,
+  }
+}
+
+async function getBannerShowcase(): Promise<ShowcaseBannerData | null> {
+  const b = await prisma.bannerShowcase.findUnique({ where: { id: 1 } })
+  if (!b || !b.activo || !b.titulo) return null
+
+  return {
+    etiqueta: b.etiqueta,
+    titulo: b.titulo,
+    palabraFondo: b.palabraFondo,
+    descripcion: b.descripcion,
+    items: b.items,
+    botonTexto: b.botonTexto,
+    botonUrl: b.botonUrl,
+    imagenUrl: b.imagenUrl,
   }
 }
 
@@ -154,13 +180,13 @@ async function getProximamente() {
   const teaser: ProximamenteTeaserData | null =
     config && config.activo && (config.videoUrl || config.imagenUrl)
       ? {
-          videoUrl: config.videoUrl,
-          imagenUrl: config.imagenUrl,
-          titulo: config.titulo,
-          subtitulo: config.subtitulo,
-          enlaceUrl: config.enlaceUrl,
-          enlaceTexto: config.enlaceTexto,
-        }
+        videoUrl: config.videoUrl,
+        imagenUrl: config.imagenUrl,
+        titulo: config.titulo,
+        subtitulo: config.subtitulo,
+        enlaceUrl: config.enlaceUrl,
+        enlaceTexto: config.enlaceTexto,
+      }
       : null
 
   return { proximos, teaser }
@@ -174,6 +200,7 @@ export default async function HomePage() {
     bannersHome,
     categorias,
     bannerParallax,
+    bannerShowcase,
     heroSlidesRaw,
     proximamente,
   ] = await Promise.all([
@@ -183,6 +210,7 @@ export default async function HomePage() {
     getDestacadosHome(),
     getCategorias(),
     getBannerParallax(),
+    getBannerShowcase(),
     getHeroSlides(),
     getProximamente(),
   ])
@@ -242,9 +270,11 @@ export default async function HomePage() {
         )}
       </section>
 
-      <FeaturedBanners items={bannersHome} />
+      <ShowcaseBanner banner={bannerShowcase} />
 
       <CategoryGrid categorias={categorias} />
+
+      <FeaturedBanners items={bannersHome} />
 
       <Proximamente items={proximamente.proximos} teaser={proximamente.teaser} />
 

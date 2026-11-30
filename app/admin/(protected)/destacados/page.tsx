@@ -18,7 +18,12 @@ export default async function AdminDestacadosPage() {
   const iniciales = [0, 1, 2].map((orden) => {
     const d = destacados.find((x) => x.orden === orden)
     return d
-      ? { productoId: d.productoId, imagenUrl: d.imagenUrl, imagenPublicId: d.imagenPublicId }
+      ? {
+          productoId: d.productoId,
+          imagenUrl: d.imagenUrl,
+          imagenPublicId: d.imagenPublicId,
+          descripcion: d.descripcion,
+        }
       : null
   })
 

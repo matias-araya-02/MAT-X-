@@ -23,7 +23,12 @@ export async function PUT(req: NextRequest) {
 
     await prisma.$transaction([
       prisma.destacadoHome.deleteMany(),
-      prisma.destacadoHome.createMany({ data: slots }),
+      prisma.destacadoHome.createMany({
+        data: slots.map((s) => ({
+          ...s,
+          descripcion: s.descripcion?.trim() || null,
+        })),
+      }),
     ])
 
     // Limpieza en Cloudinary de las imágenes que ya no se usan (sin romper si falla)

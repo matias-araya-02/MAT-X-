@@ -13,6 +13,7 @@ import {
   PanelTop,
   Star,
   Sparkles,
+  Monitor,
   Clock,
   Settings,
   LogOut,
@@ -27,6 +28,7 @@ const NAV_LINKS = [
   { href: '/admin/hero', label: 'Hero', icon: PanelTop, exact: false },
   { href: '/admin/destacados', label: 'Destacados', icon: Star, exact: false },
   { href: '/admin/banner', label: 'Banner', icon: Sparkles, exact: false },
+  { href: '/admin/showcase', label: 'Showcase', icon: Monitor, exact: false },
   { href: '/admin/proximamente', label: 'Próximamente', icon: Clock, exact: false },
   { href: '/admin/config', label: 'Configuración', icon: Settings, exact: false },
 ]

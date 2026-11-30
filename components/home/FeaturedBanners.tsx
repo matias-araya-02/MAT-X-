@@ -4,6 +4,7 @@ import Link from 'next/link'
 interface Item {
   id: string
   imagenUrl: string
+  descripcion?: string | null
   producto: { nombre: string; slug: string }
 }
 
@@ -34,6 +35,11 @@ export function FeaturedBanners({ items }: Props) {
               sizes="(min-width: 1280px) 416px, (min-width: 768px) 33vw, 100vw"
               className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
+            {item.descripcion && (
+              <p className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-5 text-left font-mono text-base leading-snug text-white sm:text-lg">
+                {item.descripcion}
+              </p>
+            )}
           </Link>
         ))}
       </div>

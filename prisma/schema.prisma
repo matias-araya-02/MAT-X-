@@ -122,11 +122,27 @@ model BannerParallax {
   botonUrl       String?
 }
 
+// Banner oscuro de producto estrella entre Más vendidos y Categorías. Una sola fila.
+model BannerShowcase {
+  id             Int      @id @default(1)
+  activo         Boolean  @default(false)
+  etiqueta       String?
+  titulo         String?
+  palabraFondo   String?
+  descripcion    String?
+  items          String[] @default([])
+  botonTexto     String?
+  botonUrl       String?
+  imagenUrl      String?
+  imagenPublicId String?
+}
+
 model DestacadoHome {
   id             String   @id @default(cuid())
   orden          Int      @unique // 0, 1, 2: posición en la home
   imagenUrl      String
   imagenPublicId String
+  descripcion    String?
   producto       Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
   productoId     String
   createdAt      DateTime @default(now())

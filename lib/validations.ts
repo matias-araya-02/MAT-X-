@@ -23,6 +23,7 @@ export const destacadoHomeSlotSchema = z.object({
   productoId: z.string().min(1),
   imagenUrl: z.string().url().startsWith('https://res.cloudinary.com/'),
   imagenPublicId: z.string().min(1),
+  descripcion: z.string().trim().max(120).nullable().optional(),
 })
 
 export const destacadosHomeSchema = z
