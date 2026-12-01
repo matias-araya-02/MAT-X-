@@ -471,18 +471,19 @@ export function HeroShowcase({ slides }: Props) {
           <div role="group" aria-label="Elegir producto" className="flex items-center">
             {slides.map((s, i) => (
               <button
-                key={s.id}
-                type="button"
-                onClick={() => ir(i)}
-                aria-label={`Ver ${s.nombre}`}
-                aria-current={i === active}
-                className="p-1.5"
-              >
-                <span
-                  className={`block h-2 rounded-full transition-all duration-300 ${i === active ? 'w-6 bg-primary' : 'w-2 bg-zinc-300 hover:bg-zinc-400'
-                    }`}
-                />
-              </button>
+  key={s.id}
+  type="button"
+  onClick={() => ir(i)}
+  aria-label={`Ver ${s.nombre}`}
+  aria-current={i === active}
+  className="px-[3px] py-2"
+>
+  <span
+    className={`block h-1.5 transition-all duration-300 ${
+      i === active ? 'w-5 bg-primary' : 'w-1.5 bg-primary/30 hover:bg-primary/60'
+    }`}
+  />
+</button>
             ))}
           </div>
 
