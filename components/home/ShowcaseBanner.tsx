@@ -25,18 +25,8 @@ export function ShowcaseBanner({ banner }: Props) {
   return (
     <section
       aria-label={banner.titulo}
-      className="relative w-full overflow-hidden bg-gradient-to-b from-white via-[#f3efff] to-white text-text"
+      className="relative w-full overflow-hidden bg-white text-text"
     >
-      {/* Palabra gigante sutil de fondo */}
-      {banner.palabraFondo && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex select-none items-center justify-center font-heading text-[16vw] font-bold uppercase tracking-wider text-primary/[0.06] lg:text-[13rem]"
-        >
-          {banner.palabraFondo}
-        </span>
-      )}
-
       <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-16 md:grid-cols-2 lg:py-24">
         {/* Columna izquierda: texto y bullets */}
         <div className="max-w-lg space-y-5">
@@ -103,7 +93,7 @@ export function ShowcaseBanner({ banner }: Props) {
           <div className="relative mx-auto flex h-64 w-full max-w-lg items-center justify-center md:h-80 lg:h-96">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute h-56 w-56 rounded-full bg-primary/20 blur-3xl"
+              className="pointer-events-none absolute h-[135%] w-[135%] bg-[radial-gradient(closest-side,rgba(124,58,237,0.38)_0%,rgba(124,58,237,0.22)_45%,rgba(124,58,237,0.08)_72%,transparent_100%)]"
             />
             <Image
               src={banner.imagenUrl}

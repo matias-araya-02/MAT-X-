@@ -137,6 +137,19 @@ model BannerShowcase {
   imagenPublicId String?
 }
 
+// Franja informativa debajo de ShowcaseBanner (con imagen de fondo opcional y sin parallax).
+model BannerInfo {
+  id             Int     @id @default(1)
+  activo         Boolean @default(false)
+  imagenUrl      String?
+  imagenPublicId String?
+  overlay        Int     @default(40)
+  altura         Int     @default(140)
+  anchoCompleto  Boolean @default(true)
+  marquee        Boolean @default(true)
+  texto          String?
+}
+
 model DestacadoHome {
   id             String   @id @default(cuid())
   orden          Int      @unique // 0, 1, 2: posición en la home

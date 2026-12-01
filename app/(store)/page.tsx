@@ -6,6 +6,7 @@ import { CategoryGrid } from '@/components/home/CategoryGrid'
 import { BrandsCarousel } from '@/components/home/BrandsCarousel'
 import { FeaturedBanners } from '@/components/home/FeaturedBanners'
 import { ShowcaseBanner, type ShowcaseBannerData } from '@/components/home/ShowcaseBanner'
+import { InfoBanner, type InfoBannerData } from '@/components/home/InfoBanner'
 import { ParallaxBanner } from '@/components/home/ParallaxBanner'
 import { Proximamente } from '@/components/home/Proximamente'
 import type { ProximoData } from '@/components/home/ProximoCard'
@@ -124,6 +125,20 @@ async function getBannerShowcase(): Promise<ShowcaseBannerData | null> {
   }
 }
 
+async function getBannerInfo(): Promise<InfoBannerData | null> {
+  const b = await prisma.bannerInfo.findUnique({ where: { id: 1 } })
+  if (!b || !b.activo || (!b.texto && !b.imagenUrl)) return null
+
+  return {
+    imagenUrl: b.imagenUrl,
+    overlay: b.overlay,
+    altura: b.altura,
+    anchoCompleto: b.anchoCompleto,
+    marquee: b.marquee,
+    texto: b.texto,
+  }
+}
+
 // Slides del hero: solo los activos, de productos activos
 async function getHeroSlides() {
   return prisma.heroSlide.findMany({
@@ -201,6 +216,7 @@ export default async function HomePage() {
     categorias,
     bannerParallax,
     bannerShowcase,
+    bannerInfo,
     heroSlidesRaw,
     proximamente,
   ] = await Promise.all([
@@ -211,6 +227,7 @@ export default async function HomePage() {
     getCategorias(),
     getBannerParallax(),
     getBannerShowcase(),
+    getBannerInfo(),
     getHeroSlides(),
     getProximamente(),
   ])
@@ -271,6 +288,8 @@ export default async function HomePage() {
       </section>
 
       <ShowcaseBanner banner={bannerShowcase} />
+
+      <InfoBanner banner={bannerInfo} />
 
       <CategoryGrid categorias={categorias} />
 
