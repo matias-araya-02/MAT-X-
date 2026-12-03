@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ProductCard } from '@/components/product/ProductCard'
+import { ProximoCard, type ProximoData } from '@/components/home/ProximoCard'
 import { FiltrosSidebar } from '@/components/product/FiltrosSidebar'
 import { OrdenSelect } from '@/components/product/OrdenSelect'
 import { calcularPrecioFinal } from '@/lib/pricing'
+import { generarLinkAvisoWhatsApp } from '@/lib/whatsapp'
 import { prisma } from '@/lib/prisma'
 
 export const metadata: Metadata = {
@@ -37,6 +39,17 @@ async function getConfig() {
   return config?.descuentoTransferencia ?? 0
 }
 
+async function getProximos() {
+  return prisma.proximoIngreso.findMany({
+    where: { activo: true },
+    include: {
+      categoria: { select: { nombre: true, slug: true } },
+      marca: { select: { nombre: true, slug: true } },
+    },
+    orderBy: [{ orden: 'asc' }, { createdAt: 'desc' }],
+  })
+}
+
 interface Props {
   searchParams: Promise<{
     categoria?: string
@@ -62,53 +75,103 @@ export default async function ProductosPage({ searchParams }: Props) {
   const max = toInt(sp.max)
   const orden = sp.orden ?? 'recientes'
 
-  const [categorias, marcas, todos, descuentoTransferencia] = await Promise.all([
+  const [categorias, marcas, todos, proximosRaw, descuentoTransferencia] = await Promise.all([
     getCategorias(),
     getMarcas(),
     getProductos(),
+    getProximos(),
     getConfig(),
   ])
 
-  // Precio final (con descuento del producto) de cada uno
-  const conPrecio = todos.map((p) => ({
-    producto: p,
-    precioFinal: calcularPrecioFinal(p.precio, p.descuento),
-  }))
+  type CatalogItem =
+    | {
+        tipo: 'producto'
+        id: string
+        categoriaSlug: string | null
+        marcaSlug: string | null
+        precio: number | null
+        producto: (typeof todos)[number]
+      }
+    | {
+        tipo: 'proximo'
+        id: string
+        categoriaSlug: string | null
+        marcaSlug: string | null
+        precio: number | null
+        proximo: ProximoData
+      }
 
-  // Opciones del panel (calculadas sobre todo el catálogo activo)
+  const itemsCatalogo: CatalogItem[] = [
+    ...todos.map((p) => ({
+      tipo: 'producto' as const,
+      id: p.id,
+      categoriaSlug: p.categoria.slug,
+      marcaSlug: p.marca?.slug ?? null,
+      precio: calcularPrecioFinal(p.precio, p.descuento),
+      producto: p,
+    })),
+    ...proximosRaw.map((it) => ({
+      tipo: 'proximo' as const,
+      id: it.id,
+      categoriaSlug: it.categoria?.slug ?? null,
+      marcaSlug: it.marca?.slug ?? null,
+      precio: it.precioEstimado ?? null,
+      proximo: {
+        id: it.id,
+        nombre: it.nombre,
+        categoria: it.categoria?.nombre ?? null,
+        marca: it.marca?.nombre ?? null,
+        llegada: it.llegada,
+        precioEstimado: it.precioEstimado,
+        imagenUrl: it.imagenUrl,
+      },
+    })),
+  ]
+
+  // Opciones del panel (calculadas sobre todo el catálogo activo + próximos ingresos)
   const categoriasFacet = categorias.map((c) => ({
     nombre: c.nombre,
     slug: c.slug,
-    count: todos.filter((p) => p.categoria.slug === c.slug).length,
+    count: itemsCatalogo.filter((item) => item.categoriaSlug === c.slug).length,
   }))
 
-  // Solo se muestran las marcas que tienen al menos un producto activo
+  // Solo se muestran las marcas que tienen al menos un producto o próximo ingreso activo
   const marcasFacet = marcas
     .map((m) => ({
       nombre: m.nombre,
       slug: m.slug,
-      count: todos.filter((p) => p.marca?.slug === m.slug).length,
+      count: itemsCatalogo.filter((item) => item.marcaSlug === m.slug).length,
     }))
     .filter((m) => m.count > 0)
 
-  const precios = conPrecio.map((x) => x.precioFinal)
+  const precios = itemsCatalogo
+    .map((x) => x.precio)
+    .filter((p): p is number => p !== null)
   const precioMin = precios.length ? Math.min(...precios) : 0
   const precioMax = precios.length ? Math.max(...precios) : 0
 
   // Filtrado
-  const filtrados = conPrecio.filter(({ producto, precioFinal }) => {
-    if (categoriasSel.length && !categoriasSel.includes(producto.categoria.slug)) return false
-    if (marcasSel.length && (!producto.marca || !marcasSel.includes(producto.marca.slug))) return false
-    if (min !== undefined && precioFinal < min) return false
-    if (max !== undefined && precioFinal > max) return false
+  const filtrados = itemsCatalogo.filter((item) => {
+    if (categoriasSel.length && (!item.categoriaSlug || !categoriasSel.includes(item.categoriaSlug))) {
+      return false
+    }
+    if (marcasSel.length && (!item.marcaSlug || !marcasSel.includes(item.marcaSlug))) {
+      return false
+    }
+    if (min !== undefined && (item.precio === null || item.precio < min)) return false
+    if (max !== undefined && (item.precio === null || item.precio > max)) return false
     return true
   })
 
-  // Orden (por defecto ya viene por createdAt desc)
-  if (orden === 'precio-asc') filtrados.sort((a, b) => a.precioFinal - b.precioFinal)
-  if (orden === 'precio-desc') filtrados.sort((a, b) => b.precioFinal - a.precioFinal)
-
-  const productos = filtrados.map((x) => x.producto)
+  // Orden (por defecto: productos recientes primero, luego próximos ingresos)
+  if (orden === 'precio-asc') {
+    filtrados.sort(
+      (a, b) => (a.precio ?? Number.MAX_SAFE_INTEGER) - (b.precio ?? Number.MAX_SAFE_INTEGER)
+    )
+  }
+  if (orden === 'precio-desc') {
+    filtrados.sort((a, b) => (b.precio ?? -1) - (a.precio ?? -1))
+  }
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-12">
@@ -124,22 +187,30 @@ export default async function ProductosPage({ searchParams }: Props) {
           {/* Contador + orden */}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <p className="font-mono text-xs uppercase tracking-wider text-muted">
-              <span className="font-bold text-text">{productos.length}</span>{' '}
-              producto{productos.length !== 1 ? 's' : ''}
+              <span className="font-bold text-text">{filtrados.length}</span>{' '}
+              producto{filtrados.length !== 1 ? 's' : ''}
             </p>
             <OrdenSelect valor={orden} />
           </div>
 
           {/* Grid */}
-          {productos.length > 0 ? (
+          {filtrados.length > 0 ? (
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-              {productos.map((p) => (
-                <ProductCard
-                  key={p.id}
-                  producto={p}
-                  descuentoTransferencia={descuentoTransferencia}
-                />
-              ))}
+              {filtrados.map((item) =>
+                item.tipo === 'producto' ? (
+                  <ProductCard
+                    key={item.id}
+                    producto={item.producto}
+                    descuentoTransferencia={descuentoTransferencia}
+                  />
+                ) : (
+                  <ProximoCard
+                    key={item.id}
+                    item={item.proximo}
+                    href={generarLinkAvisoWhatsApp(item.proximo.nombre, item.proximo.marca)}
+                  />
+                )
+              )}
             </div>
           ) : (
             <div className="py-20 text-center">

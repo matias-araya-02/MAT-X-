@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 })
     }
 
-    const [productos, config] = await Promise.all([
+    const [productos, proximosRaw, config] = await Promise.all([
       prisma.producto.findMany({
         where: { id: { in: ids as string[] }, activo: true },
         include: {
@@ -27,11 +27,34 @@ export async function POST(request: NextRequest) {
           variantes: { select: { id: true, nombre: true, precio: true, stock: true } },
         },
       }),
+      prisma.proximoIngreso.findMany({
+        where: { id: { in: ids as string[] }, activo: true },
+        select: {
+          id: true,
+          nombre: true,
+          llegada: true,
+          precioEstimado: true,
+          imagenUrl: true,
+          categoria: { select: { nombre: true } },
+          marca: { select: { nombre: true } },
+        },
+      }),
       prisma.config.findUnique({ where: { id: 1 } }),
     ])
 
+    const proximos = proximosRaw.map((it) => ({
+      id: it.id,
+      nombre: it.nombre,
+      categoria: it.categoria?.nombre ?? null,
+      marca: it.marca?.nombre ?? null,
+      llegada: it.llegada,
+      precioEstimado: it.precioEstimado,
+      imagenUrl: it.imagenUrl,
+    }))
+
     return NextResponse.json({
       productos,
+      proximos,
       descuentoTransferencia: config?.descuentoTransferencia ?? 0,
     })
   } catch (error) {

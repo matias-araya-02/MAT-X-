@@ -2,8 +2,10 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import { useFavoritosStore } from '@/store/favoritos'
+import { useFavoritosStore, type ProductoFavorito } from '@/store/favoritos'
 import { ProductCard } from '@/components/product/ProductCard'
+import { ProximoCard, type ProximoData } from '@/components/home/ProximoCard'
+import { generarLinkAvisoWhatsApp } from '@/lib/whatsapp'
 import { PixelHeart } from '@/components/product/PixelHeart'
 
 function Esqueleto() {
@@ -23,6 +25,7 @@ export function FavoritosView() {
   const hidratado = useFavoritosStore((s) => s.hidratado)
   const ids = useFavoritosStore((s) => s.ids)
   const productos = useFavoritosStore((s) => s.productos)
+  const proximos = useFavoritosStore((s) => s.proximos)
   const descuentoTransferencia = useFavoritosStore((s) => s.descuentoTransferencia)
   const cargando = useFavoritosStore((s) => s.cargando)
   const error = useFavoritosStore((s) => s.error)
@@ -32,7 +35,15 @@ export function FavoritosView() {
     if (hidratado && !error) cargar()
   }, [hidratado, error, ids, cargando, cargar])
 
-  const lista = ids.flatMap((id) => (productos[id] ? [productos[id]] : []))
+  type ItemFavorito =
+    | { tipo: 'producto'; data: ProductoFavorito }
+    | { tipo: 'proximo'; data: ProximoData }
+
+  const lista: ItemFavorito[] = ids.flatMap((id) => {
+    if (productos[id]) return [{ tipo: 'producto', data: productos[id] }]
+    if (proximos[id]) return [{ tipo: 'proximo', data: proximos[id] }]
+    return []
+  })
 
   // Antes de leer localStorage no se muestra "vacío" para evitar el parpadeo
   if (!hidratado) return <Esqueleto />
@@ -68,13 +79,21 @@ export function FavoritosView() {
         producto{lista.length !== 1 ? 's' : ''}
       </p>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-        {lista.map((p) => (
-          <ProductCard
-            key={p.id}
-            producto={p}
-            descuentoTransferencia={descuentoTransferencia}
-          />
-        ))}
+        {lista.map((item) =>
+          item.tipo === 'producto' ? (
+            <ProductCard
+              key={item.data.id}
+              producto={item.data}
+              descuentoTransferencia={descuentoTransferencia}
+            />
+          ) : (
+            <ProximoCard
+              key={item.data.id}
+              item={item.data}
+              href={generarLinkAvisoWhatsApp(item.data.nombre, item.data.marca)}
+            />
+          )
+        )}
       </div>
     </>
   )

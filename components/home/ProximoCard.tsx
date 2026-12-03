@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { CalendarDays } from 'lucide-react'
+import { FavoritoButton } from '@/components/product/FavoritoButton'
 
 export interface ProximoData {
   id: string
@@ -20,7 +21,7 @@ interface Props {
 // Misma estructura que ProductCard, pero sin carrito: el botón consulta por WhatsApp
 export function ProximoCard({ item, href }: Props) {
   return (
-    <div className="product-card flex h-full w-full flex-col bg-white">
+    <div className="product-card group relative flex h-full w-full flex-col bg-white">
       {item.categoria && <div className="card-label">{item.categoria}</div>}
 
       <div className="relative aspect-square bg-white">
@@ -57,6 +58,10 @@ export function ProximoCard({ item, href }: Props) {
             Llegada: {item.llegada}
           </p>
         )}
+      </div>
+
+      <div className={`absolute right-2 z-10 ${item.categoria ? 'top-8' : 'top-2'}`}>
+        <FavoritoButton productoId={item.id} nombre={item.nombre} />
       </div>
 
       <div className="mt-auto shrink-0 px-4 pb-4 pt-3">

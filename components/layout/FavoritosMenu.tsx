@@ -5,7 +5,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { X } from 'lucide-react'
-import { useFavoritosStore } from '@/store/favoritos'
+import { useFavoritosStore, type ProductoFavorito } from '@/store/favoritos'
+import type { ProximoData } from '@/components/home/ProximoCard'
 import { calcularPrecioFinal } from '@/lib/pricing'
 import { PixelHeart } from '@/components/product/PixelHeart'
 
@@ -26,13 +27,22 @@ export function FavoritosMenu() {
   const hidratado = useFavoritosStore((s) => s.hidratado)
   const ids = useFavoritosStore((s) => s.ids)
   const productos = useFavoritosStore((s) => s.productos)
+  const proximos = useFavoritosStore((s) => s.proximos)
   const cargando = useFavoritosStore((s) => s.cargando)
   const error = useFavoritosStore((s) => s.error)
   const cargar = useFavoritosStore((s) => s.cargar)
   const quitar = useFavoritosStore((s) => s.quitar)
 
   const cantidad = ids.length
-  const lista = ids.flatMap((id) => (productos[id] ? [productos[id]] : []))
+  type ItemFavorito =
+    | { tipo: 'producto'; data: ProductoFavorito }
+    | { tipo: 'proximo'; data: ProximoData }
+
+  const lista: ItemFavorito[] = ids.flatMap((id) => {
+    if (productos[id]) return [{ tipo: 'producto', data: productos[id] }]
+    if (proximos[id]) return [{ tipo: 'proximo', data: proximos[id] }]
+    return []
+  })
 
   // Se cierra al cambiar de página
   useEffect(() => setAbierto(false), [pathname])
@@ -119,47 +129,97 @@ export function FavoritosMenu() {
                 data-lenis-prevent
                 className="max-h-80 divide-y divide-primary/10 overflow-y-auto"
               >
-                {lista.map((p) => (
-                  <li key={p.id} className="flex items-center gap-3 p-3">
-                    <Link
-                      href={`/productos/${p.slug}`}
-                      className="flex min-w-0 flex-1 items-center gap-3"
-                    >
-                      <div className="relative h-14 w-14 shrink-0 border border-primary/10 bg-white">
-                        {p.imagenes[0] && (
+                {lista.map((item) => {
+                  if (item.tipo === 'producto') {
+                    const p = item.data
+                    return (
+                      <li key={p.id} className="flex items-center gap-3 p-3">
+                        <Link
+                          href={`/productos/${p.slug}`}
+                          className="flex min-w-0 flex-1 items-center gap-3"
+                        >
+                          <div className="relative h-14 w-14 shrink-0 border border-primary/10 bg-white">
+                            {p.imagenes[0] && (
+                              <Image
+                                src={p.imagenes[0].url}
+                                alt=""
+                                fill
+                                sizes="56px"
+                                className="object-contain p-1"
+                              />
+                            )}
+                          </div>
+                          <div className="flex min-w-0 flex-col gap-1.5">
+                            {p.marca && (
+                              <p className="font-mono text-[11px] font-bold uppercase leading-none tracking-wider text-primary">
+                                {p.marca.nombre}
+                              </p>
+                            )}
+                            <p className="line-clamp-2 font-heading text-sm font-bold leading-none">
+                              {p.nombre}
+                            </p>
+                            <p className="font-sans text-sm font-bold leading-none text-text">
+                              ${calcularPrecioFinal(p.precio, p.descuento).toLocaleString('es-AR')}
+                            </p>
+                          </div>
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => quitar(p.id)}
+                          aria-label={`Quitar ${p.nombre} de favoritos`}
+                          className="shrink-0 p-1.5 text-muted transition-colors hover:text-primary"
+                        >
+                          <X size={16} strokeWidth={2} />
+                        </button>
+                      </li>
+                    )
+                  }
+
+                  const p = item.data
+                  return (
+                    <li key={p.id} className="flex items-center gap-3 p-3">
+                      <Link
+                        href="/#proximamente"
+                        className="flex min-w-0 flex-1 items-center gap-3"
+                      >
+                        <div className="relative h-14 w-14 shrink-0 border border-primary/10 bg-white">
                           <Image
-                            src={p.imagenes[0].url}
+                            src={p.imagenUrl}
                             alt=""
                             fill
                             sizes="56px"
                             className="object-contain p-1"
                           />
-                        )}
-                      </div>
-                      <div className="flex min-w-0 flex-col gap-1.5">
-                        {p.marca && (
-                          <p className="font-mono text-[11px] font-bold uppercase leading-none tracking-wider text-primary">
-                            {p.marca.nombre}
+                        </div>
+                        <div className="flex min-w-0 flex-col gap-1.5">
+                          {p.marca && (
+                            <p className="font-mono text-[11px] font-bold uppercase leading-none tracking-wider text-primary">
+                              {p.marca}
+                            </p>
+                          )}
+                          <p className="line-clamp-2 font-heading text-sm font-bold leading-none">
+                            {p.nombre}
                           </p>
-                        )}
-                        <p className="line-clamp-2 font-heading text-sm font-bold leading-none">
-                          {p.nombre}
-                        </p>
-                        <p className="font-sans text-sm font-bold leading-none text-text">
-                          ${calcularPrecioFinal(p.precio, p.descuento).toLocaleString('es-AR')}
-                        </p>
-                      </div>
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => quitar(p.id)}
-                      aria-label={`Quitar ${p.nombre} de favoritos`}
-                      className="shrink-0 p-1.5 text-muted transition-colors hover:text-primary"
-                    >
-                      <X size={16} strokeWidth={2} />
-                    </button>
-                  </li>
-                ))}
+                          <p className="font-mono text-xs leading-none text-primary">
+                            {p.precioEstimado
+                              ? `$${p.precioEstimado.toLocaleString('es-AR')} est.`
+                              : p.llegada
+                                ? `Llegada: ${p.llegada}`
+                                : 'Próximamente'}
+                          </p>
+                        </div>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => quitar(p.id)}
+                        aria-label={`Quitar ${p.nombre} de favoritos`}
+                        className="shrink-0 p-1.5 text-muted transition-colors hover:text-primary"
+                      >
+                        <X size={16} strokeWidth={2} />
+                      </button>
+                    </li>
+                  )
+                })}
 
                 {cargando && lista.length < cantidad && (
                   <li className="p-3">
