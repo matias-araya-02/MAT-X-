@@ -39,7 +39,7 @@ export function FavoritosView() {
     | { tipo: 'producto'; data: ProductoFavorito }
     | { tipo: 'proximo'; data: ProximoData }
 
-  const lista: ItemFavorito[] = ids.flatMap((id) => {
+  const lista: ItemFavorito[] = ids.flatMap<ItemFavorito>((id) => {
     if (productos[id]) return [{ tipo: 'producto', data: productos[id] }]
     if (proximos[id]) return [{ tipo: 'proximo', data: proximos[id] }]
     return []
