@@ -75,15 +75,14 @@ export function WhatsAppFloat() {
     return () => observer.disconnect()
   }, [mounted])
 
-  // Detectar scroll para aparecer después del hero (en fichas de producto se muestra igual tras un instante)
+  // En Home aparece después del hero; en catálogo, categorías y productos aparece desde el comienzo
   useEffect(() => {
     if (!mounted) return
 
-    const enDetalleProducto =
-      pathname.startsWith('/productos/') && pathname !== '/productos'
+    const mostrarDesdeInicio = pathname !== '/'
 
     const onScroll = () => {
-      setScrolleado(enDetalleProducto || window.scrollY > UMBRAL_SCROLL_PX)
+      setScrolleado(mostrarDesdeInicio || window.scrollY > UMBRAL_SCROLL_PX)
     }
 
     onScroll()
