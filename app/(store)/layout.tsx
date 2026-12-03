@@ -5,6 +5,7 @@ import { CartDrawer } from '@/components/cart/CartDrawer'
 import { SmoothScroll } from '@/components/layout/SmoothScroll'
 import { LogoLoader } from '@/components/layout/LogoLoader'
 import { FavoritosSync } from '@/components/layout/FavoritosSync'
+import { WhatsAppFloat } from '@/components/layout/WhatsAppFloat'
 
 export default function StoreLayout({
   children,
@@ -21,6 +22,7 @@ export default function StoreLayout({
       <main className="min-h-screen">{children}</main>
       <Footer />
       <CartDrawer />
+      <WhatsAppFloat />
     </>
   )
 }
