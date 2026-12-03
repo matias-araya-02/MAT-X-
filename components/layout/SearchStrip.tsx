@@ -1,0 +1,331 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { ArrowUpRight, X } from 'lucide-react'
+
+interface ResultadoProducto {
+  id: string
+  nombre: string
+  slug: string
+  precio: number
+  precioFinal: number
+  descuento: number
+  precioTransferencia: number | null
+  sinStock: boolean
+  categoria: string
+  marca: string | null
+  imagenUrl: string | null
+}
+
+interface Props {
+  abierto: boolean
+  onCerrar: () => void
+}
+
+function ResaltarCoincidencia({ texto, query }: { texto: string; query: string }) {
+  const terminos = query
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+
+  if (terminos.length === 0) return <>{texto}</>
+
+  const regex = new RegExp(`(${terminos.join('|')})`, 'ig')
+  const partes = texto.split(regex)
+
+  return (
+    <>
+      {partes.map((parte, i) =>
+        i % 2 === 1 ? (
+          <mark key={i} className="bg-accent/80 px-0.5 text-text">
+            {parte}
+          </mark>
+        ) : (
+          <span key={i}>{parte}</span>
+        )
+      )}
+    </>
+  )
+}
+
+export function SearchStrip({ abierto, onCerrar }: Props) {
+  const router = useRouter()
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const [query, setQuery] = useState('')
+  const [resultados, setResultados] = useState<ResultadoProducto[]>([])
+  const [cargando, setCargando] = useState(false)
+  const [buscado, setBuscado] = useState(false)
+  const [indiceActivo, setIndiceActivo] = useState(-1)
+
+  // Enfocar input al abrir; limpiar índice al cerrar
+  useEffect(() => {
+    if (abierto) {
+      const id = setTimeout(() => inputRef.current?.focus(), 40)
+      return () => clearTimeout(id)
+    }
+    setIndiceActivo(-1)
+  }, [abierto])
+
+  // Búsqueda en vivo con debounce y cancelación de requests anteriores
+  useEffect(() => {
+    if (!abierto) return
+
+    const q = query.trim()
+    if (!q) {
+      setResultados([])
+      setCargando(false)
+      setBuscado(false)
+      setIndiceActivo(-1)
+      return
+    }
+
+    const controller = new AbortController()
+    setCargando(true)
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/buscar?q=${encodeURIComponent(q)}`, {
+          signal: controller.signal,
+        })
+        if (!res.ok) throw new Error('Error de búsqueda')
+        const data = (await res.json()) as { productos?: ResultadoProducto[] }
+        setResultados(data.productos ?? [])
+        setBuscado(true)
+        setIndiceActivo(-1)
+      } catch (err) {
+        if ((err as { name?: string }).name !== 'AbortError') {
+          setResultados([])
+          setBuscado(true)
+        }
+      } finally {
+        if (!controller.signal.aborted) setCargando(false)
+      }
+    }, 180)
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [abierto, query])
+
+  if (!abierto) return null
+
+  const queryLimpia = query.trim()
+
+  function irACatalogo(e?: React.FormEvent) {
+    e?.preventDefault()
+    if (!queryLimpia) return
+    if (indiceActivo >= 0 && resultados[indiceActivo]) {
+      onCerrar()
+      router.push(`/productos/${resultados[indiceActivo].slug}`)
+      return
+    }
+    onCerrar()
+    router.push(`/productos?q=${encodeURIComponent(queryLimpia)}`)
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      onCerrar()
+      return
+    }
+    if (resultados.length === 0) return
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setIndiceActivo((prev) => (prev + 1) % resultados.length)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setIndiceActivo((prev) => (prev <= 0 ? resultados.length - 1 : prev - 1))
+    }
+  }
+
+  return (
+    <div
+      id="navbar-search-strip"
+      role="search"
+      aria-label="Buscar productos"
+      className="border-t border-dashed border-primary/30 bg-white shadow-[0_14px_30px_-10px_rgba(124,58,237,0.22)]"
+    >
+      <div className="mx-auto w-full max-w-7xl px-4">
+        {/* Barra de input */}
+        <form onSubmit={irACatalogo} className="flex items-center gap-3 py-3">
+          <input
+            ref={inputRef}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="BUSCAR TECLADOS, AURICULARES, MARCAS..."
+            aria-label="Buscar productos en MAT-X"
+            autoComplete="off"
+            className="min-w-0 flex-1 bg-transparent font-mono text-sm text-text placeholder:text-muted/80 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          />
+
+          {query.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('')
+                inputRef.current?.focus()
+              }}
+              className="font-mono text-[11px] font-bold uppercase tracking-wider text-muted transition-colors hover:text-primary"
+            >
+              Limpiar
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onCerrar}
+            aria-label="Cerrar búsqueda"
+            className="flex items-center gap-1.5 border border-primary/25 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-muted transition-colors hover:border-primary hover:text-primary"
+          >
+            <span className="hidden sm:inline">ESC</span>
+            <X size={14} strokeWidth={2.2} />
+          </button>
+        </form>
+
+        {/* Resultados (solo cuando el usuario escribe) */}
+        {queryLimpia && (
+          <div
+            data-lenis-prevent
+            className="max-h-[65vh] overflow-y-auto border-t border-primary/10 pb-4 pt-3"
+          >
+            {cargando && !buscado ? (
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                {[0, 1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="flex h-16 animate-pulse items-center gap-3 border border-primary/10 bg-surface p-2"
+                  >
+                    <div className="h-12 w-12 bg-primary/10" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-2.5 w-24 bg-primary/10" />
+                      <div className="h-3 w-44 bg-primary/10" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : resultados.length > 0 ? (
+              <>
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                    Coincidencias {cargando ? '· actualizando...' : ''}
+                  </span>
+                  <span className="hidden font-mono text-[10px] uppercase tracking-wider text-muted md:inline">
+                    ↑ ↓ navegar · Enter ver todo
+                  </span>
+                </div>
+
+                <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                  {resultados.map((p, i) => {
+                    const seleccionado = i === indiceActivo
+                    return (
+                      <li key={p.id}>
+                        <Link
+                          href={`/productos/${p.slug}`}
+                          onClick={onCerrar}
+                          className={`group flex items-center gap-3 border p-2 transition-colors ${
+                            seleccionado
+                              ? 'border-primary bg-accent/30'
+                              : 'border-primary/15 bg-surface/60 hover:border-primary hover:bg-accent/20'
+                          }`}
+                        >
+                          <div className="relative h-12 w-12 shrink-0 border border-primary/15 bg-white">
+                            {p.imagenUrl ? (
+                              <Image
+                                src={p.imagenUrl}
+                                alt=""
+                                fill
+                                sizes="48px"
+                                className="object-contain p-1"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center font-mono text-[10px] text-muted">
+                                MAT-X
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                              {p.marca && <span>{p.marca}</span>}
+                              {p.marca && <span className="text-primary/40">/</span>}
+                              <span className="text-muted">{p.categoria}</span>
+                              {p.sinStock && (
+                                <span className="ml-auto bg-zinc-200 px-1.5 py-0.5 text-[9px] text-zinc-700">
+                                  Sin stock
+                                </span>
+                              )}
+                            </div>
+
+                            <p className="truncate font-heading text-sm font-bold uppercase text-text">
+                              <ResaltarCoincidencia texto={p.nombre} query={queryLimpia} />
+                            </p>
+
+                            <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                              <span className="font-sans text-sm font-bold text-text">
+                                ${p.precioFinal.toLocaleString('es-AR')}
+                              </span>
+                              {p.descuento > 0 && (
+                                <span className="bg-lime px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-[#09090B]">
+                                  -{p.descuento}%
+                                </span>
+                              )}
+                              {p.precioTransferencia !== null && (
+                                <span className="font-mono text-[11px] text-[#5B21B6]">
+                                  ${p.precioTransferencia.toLocaleString('es-AR')} transf.
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <ArrowUpRight
+                            size={15}
+                            className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                          />
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+
+                <div className="mt-3 flex justify-end border-t border-dashed border-primary/20 pt-3">
+                  <Link
+                    href={`/productos?q=${encodeURIComponent(queryLimpia)}`}
+                    onClick={onCerrar}
+                    className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-primary hover:underline"
+                  >
+                    Ver todos los resultados para &ldquo;{queryLimpia}&rdquo;
+                    <ArrowUpRight size={14} />
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-col items-start justify-between gap-3 py-3 sm:flex-row sm:items-center">
+                <p className="font-mono text-xs text-muted">
+                  No encontramos productos para &ldquo;{queryLimpia}&rdquo;.
+                </p>
+                <Link
+                  href="/productos"
+                  onClick={onCerrar}
+                  className="inline-flex items-center gap-1 border border-primary px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-white"
+                >
+                  Ver todo el catálogo
+                  <ArrowUpRight size={13} />
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

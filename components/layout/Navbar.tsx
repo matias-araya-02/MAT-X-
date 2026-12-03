@@ -2,11 +2,14 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { useCartStore } from '@/store/cart'
 import { Menu, X } from 'lucide-react'
 import { FavoritosMenu } from './FavoritosMenu'
 import { PixelCart } from './PixelCart'
+import { PixelSearch } from './PixelSearch'
+import { SearchStrip } from './SearchStrip'
 
 const CATEGORIAS = [
   { nombre: 'Teclados', slug: 'teclados' },
@@ -16,12 +19,21 @@ const CATEGORIAS = [
 ]
 
 export function Navbar() {
+  const pathname = usePathname()
+  const headerRef = useRef<HTMLElement>(null)
+  const searchBtnRef = useRef<HTMLButtonElement>(null)
   const { totalItems, openCart } = useCartStore()
   const [mounted, setMounted] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => setMounted(true), [])
+
+  useEffect(() => {
+    setMenuOpen(false)
+    setSearchOpen(false)
+  }, [pathname])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -30,10 +42,33 @@ export function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Cerrar barra de búsqueda al hacer clic fuera del header o apretar Escape
+  useEffect(() => {
+    if (!searchOpen) return
+    const onPointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setSearchOpen(false)
+      }
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSearchOpen(false)
+        searchBtnRef.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [searchOpen])
+
   const cantidad = mounted ? totalItems() : 0
 
   return (
     <header
+      ref={headerRef}
       className={`sticky top-0 z-40 border-b bg-white transition-[border-color,box-shadow] duration-300 ${
         scrolled
           ? 'border-primary/20 shadow-[0_4px_20px_-6px_rgba(124,58,237,0.25)]'
@@ -77,6 +112,24 @@ export function Navbar() {
 
         {/* Acciones */}
         <div className="flex items-center gap-2">
+          {/* Búsqueda */}
+          <button
+            ref={searchBtnRef}
+            type="button"
+            onClick={() => {
+              setMenuOpen(false)
+              setSearchOpen((v) => !v)
+            }}
+            aria-expanded={searchOpen}
+            aria-controls="navbar-search-strip"
+            aria-label={searchOpen ? 'Cerrar búsqueda' : 'Buscar productos'}
+            className={`relative flex items-center justify-center p-2 transition-colors ${
+              searchOpen ? 'text-primary' : 'text-muted hover:text-primary'
+            }`}
+          >
+            <PixelSearch size={22} />
+          </button>
+
           <FavoritosMenu />
 
           {/* Carrito */}
@@ -95,7 +148,10 @@ export function Navbar() {
 
           {/* Hamburguesa (mobile) */}
           <button
-            onClick={() => setMenuOpen(!menuOpen)}
+            onClick={() => {
+              setSearchOpen(false)
+              setMenuOpen(!menuOpen)
+            }}
             className="md:hidden p-2 text-muted hover:text-primary transition-colors"
             aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
           >
@@ -103,6 +159,15 @@ export function Navbar() {
           </button>
         </div>
       </nav>
+
+      {/* Barra de búsqueda desplegable */}
+      <SearchStrip
+        abierto={searchOpen}
+        onCerrar={() => {
+          setSearchOpen(false)
+          searchBtnRef.current?.focus()
+        }}
+      />
 
       {/* Menú mobile */}
       {menuOpen && (

@@ -57,6 +57,7 @@ interface Props {
     min?: string
     max?: string
     orden?: string
+    q?: string
   }>
 }
 
@@ -67,6 +68,12 @@ const toInt = (v?: string) => {
   return Number.isFinite(n) && n >= 0 ? n : undefined
 }
 
+const normalizarTexto = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
 export default async function ProductosPage({ searchParams }: Props) {
   const sp = await searchParams
   const categoriasSel = toList(sp.categoria)
@@ -74,6 +81,8 @@ export default async function ProductosPage({ searchParams }: Props) {
   const min = toInt(sp.min)
   const max = toInt(sp.max)
   const orden = sp.orden ?? 'recientes'
+  const query = sp.q?.trim() ?? ''
+  const terminosBusqueda = normalizarTexto(query).split(/\s+/).filter(Boolean)
 
   const [categorias, marcas, todos, proximosRaw, descuentoTransferencia] = await Promise.all([
     getCategorias(),
@@ -160,8 +169,34 @@ export default async function ProductosPage({ searchParams }: Props) {
     }
     if (min !== undefined && (item.precio === null || item.precio < min)) return false
     if (max !== undefined && (item.precio === null || item.precio > max)) return false
+    if (terminosBusqueda.length) {
+      const textoItem = normalizarTexto(
+        item.tipo === 'producto'
+          ? [
+              item.producto.nombre,
+              item.producto.marca?.nombre,
+              item.producto.categoria.nombre,
+              item.producto.descripcion,
+              item.producto.sku,
+            ]
+              .filter(Boolean)
+              .join(' ')
+          : [item.proximo.nombre, item.proximo.marca, item.proximo.categoria]
+              .filter(Boolean)
+              .join(' ')
+      )
+      if (!terminosBusqueda.every((t) => textoItem.includes(t))) return false
+    }
     return true
   })
+
+  const paramsSinQ = new URLSearchParams()
+  if (sp.categoria) paramsSinQ.set('categoria', sp.categoria)
+  if (sp.marca) paramsSinQ.set('marca', sp.marca)
+  if (sp.min) paramsSinQ.set('min', sp.min)
+  if (sp.max) paramsSinQ.set('max', sp.max)
+  if (sp.orden) paramsSinQ.set('orden', sp.orden)
+  const hrefSinQ = paramsSinQ.toString() ? `/productos?${paramsSinQ.toString()}` : '/productos'
 
   // Orden (por defecto: productos recientes primero, luego próximos ingresos)
   if (orden === 'precio-asc') {
@@ -186,10 +221,22 @@ export default async function ProductosPage({ searchParams }: Props) {
         <div className="min-w-0 flex-1">
           {/* Contador + orden */}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <p className="font-mono text-xs uppercase tracking-wider text-muted">
-              <span className="font-bold text-text">{filtrados.length}</span>{' '}
-              producto{filtrados.length !== 1 ? 's' : ''}
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="font-mono text-xs uppercase tracking-wider text-muted">
+                <span className="font-bold text-text">{filtrados.length}</span>{' '}
+                producto{filtrados.length !== 1 ? 's' : ''}
+              </p>
+              {query && (
+                <Link
+                  href={hrefSinQ}
+                  className="inline-flex items-center gap-2 border border-primary/40 bg-accent/30 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-white"
+                  title="Quitar búsqueda"
+                >
+                  <span>Búsqueda: &ldquo;{query}&rdquo;</span>
+                  <span aria-hidden="true">×</span>
+                </Link>
+              )}
+            </div>
             <OrdenSelect valor={orden} />
           </div>
 
