@@ -12,7 +12,24 @@ import {
   beneficiosPorDefecto,
   parsearBeneficios,
 } from '@/lib/beneficios'
+import {
+  parsearBloquesDescripcion,
+  parsearInlineNegrita,
+  textoPlanoDescripcion,
+} from '@/lib/descripcion'
 import { ChevronRight } from 'lucide-react'
+
+function renderInlineDescripcion(texto: string) {
+  return parsearInlineNegrita(texto).map((seg, idx) =>
+    seg.negrita ? (
+      <strong key={idx} className="font-bold text-text">
+        {seg.texto}
+      </strong>
+    ) : (
+      <span key={idx}>{seg.texto}</span>
+    )
+  )
+}
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -63,7 +80,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: producto.nombre,
-    description: producto.descripcion ?? `${producto.nombre} — MAT-X Periféricos Gaming`,
+    description: producto.descripcion
+      ? textoPlanoDescripcion(producto.descripcion)
+      : `${producto.nombre} — MAT-X Periféricos Gaming`,
   }
 }
 
@@ -252,10 +271,43 @@ export default async function ProductoDetallePage({ params }: Props) {
                 <h2 className="font-heading text-2xl font-bold uppercase mb-4">
                   Descripción
                 </h2>
-                <div className="border border-primary/20 bg-white p-6">
-                  <p className="font-sans text-sm md:text-base text-text/85 leading-relaxed whitespace-pre-line">
-                    {producto.descripcion}
-                  </p>
+                <div className="border border-primary/20 bg-white p-6 space-y-4 font-sans text-sm md:text-base text-text/85 leading-relaxed">
+                  {parsearBloquesDescripcion(producto.descripcion).map((bloque, bi) => {
+                    if (bloque.tipo === 'lista-ul') {
+                      return (
+                        <ul
+                          key={bi}
+                          className="list-disc pl-5 space-y-2 marker:text-primary"
+                        >
+                          {bloque.items.map((item, ii) => (
+                            <li key={ii}>{renderInlineDescripcion(item)}</li>
+                          ))}
+                        </ul>
+                      )
+                    }
+                    if (bloque.tipo === 'lista-ol') {
+                      return (
+                        <ol
+                          key={bi}
+                          className="list-decimal pl-5 space-y-2 marker:text-primary marker:font-mono marker:font-bold"
+                        >
+                          {bloque.items.map((item, ii) => (
+                            <li key={ii}>{renderInlineDescripcion(item)}</li>
+                          ))}
+                        </ol>
+                      )
+                    }
+                    return (
+                      <p key={bi}>
+                        {bloque.lineas.map((linea, li) => (
+                          <span key={li}>
+                            {li > 0 && <br />}
+                            {renderInlineDescripcion(linea)}
+                          </span>
+                        ))}
+                      </p>
+                    )
+                  })}
                 </div>
               </div>
             )}

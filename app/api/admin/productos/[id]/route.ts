@@ -23,7 +23,7 @@ const UpdateProductoSchema = z.object({
   slug: z.string().min(2).max(200),
   marcaId: z.string().optional().nullable(),
   sku: z.string().max(50).optional().nullable(),
-  descripcion: z.string().max(2000).optional().nullable(),
+  descripcion: z.string().max(5000).optional().nullable(),
   especificaciones: z.array(EspecificacionSchema).max(40).optional().nullable(),
   precio: z.number().int().positive(),
   descuento: z.number().int().min(0).max(100).optional().nullable(),

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { AlertTriangle, Camera, Check, X } from 'lucide-react'
+import { AlertTriangle, Bold, Camera, Check, List, X } from 'lucide-react'
+import { htmlAPasteDescripcion, normalizarTextoPlanoPegado } from '@/lib/descripcion'
 
 interface Variante {
   id?: string
@@ -123,6 +124,7 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [autoSlug, setAutoSlug] = useState(!isEditing)
+  const descripcionRef = useRef<HTMLTextAreaElement>(null)
   const [gruposSpecs, setGruposSpecs] = useState<GrupoEspecificaciones[]>(() =>
     agruparEspecificaciones(producto?.especificaciones)
   )
@@ -152,6 +154,77 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
       }
       return updated
     })
+  }
+
+  function insertarEnDescripcion(
+    texto: string,
+    start: number,
+    end: number,
+    selStart = start + texto.length,
+    selEnd = selStart
+  ) {
+    const nuevoValor =
+      form.descripcion.slice(0, start) + texto + form.descripcion.slice(end)
+    updateField('descripcion', nuevoValor)
+    requestAnimationFrame(() => {
+      const el = descripcionRef.current
+      if (!el) return
+      el.focus()
+      el.setSelectionRange(selStart, selEnd)
+    })
+  }
+
+  function handleDescripcionPaste(e: React.ClipboardEvent<HTMLTextAreaElement>) {
+    const html = e.clipboardData.getData('text/html')
+    const plano = e.clipboardData.getData('text/plain')
+    const convertido = html ? htmlAPasteDescripcion(html) : ''
+    const texto = convertido || (plano ? normalizarTextoPlanoPegado(plano) : '')
+    if (!texto) return
+
+    e.preventDefault()
+    const el = e.currentTarget
+    const start = el.selectionStart ?? form.descripcion.length
+    const end = el.selectionEnd ?? start
+    insertarEnDescripcion(texto, start, end)
+  }
+
+  function aplicarNegritaDescripcion() {
+    const el = descripcionRef.current
+    const start = el?.selectionStart ?? form.descripcion.length
+    const end = el?.selectionEnd ?? start
+    const seleccionado = form.descripcion.slice(start, end)
+
+    if (seleccionado) {
+      insertarEnDescripcion(`**${seleccionado}**`, start, end)
+    } else {
+      insertarEnDescripcion('**texto**', start, end, start + 2, start + 7)
+    }
+  }
+
+  function aplicarListaDescripcion() {
+    const el = descripcionRef.current
+    const texto = form.descripcion
+    const start = el?.selectionStart ?? texto.length
+    const end = el?.selectionEnd ?? start
+
+    const inicioLinea = texto.lastIndexOf('\n', Math.max(0, start - 1)) + 1
+    const finBuscado = texto.indexOf('\n', end)
+    const finLinea = finBuscado === -1 ? texto.length : finBuscado
+
+    const bloque = texto.slice(inicioLinea, finLinea)
+    const lineas = bloque.split('\n')
+    const todasTienen = lineas.every((l) => /^\s*[-*•]\s+/.test(l))
+    const transformadas = lineas
+      .map((l) => (todasTienen ? l.replace(/^\s*[-*•]\s+/, '') : `- ${l}`))
+      .join('\n')
+
+    insertarEnDescripcion(
+      transformadas,
+      inicioLinea,
+      finLinea,
+      inicioLinea + transformadas.length,
+      inicioLinea + transformadas.length
+    )
   }
 
   // Variantes
@@ -588,16 +661,45 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
 
       {/* Descripción */}
       <div>
-        <label className="block font-mono text-xs text-muted uppercase tracking-wider mb-1">
-          Descripción
-        </label>
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <label className="block font-mono text-xs text-muted uppercase tracking-wider">
+            Descripción
+          </label>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={aplicarNegritaDescripcion}
+              title="Negrita (**texto**)"
+              className="inline-flex items-center gap-1 border border-primary/30 px-2 py-0.5 font-mono text-[11px] text-muted hover:border-primary hover:text-primary transition-colors"
+            >
+              <Bold size={11} />
+              Negrita
+            </button>
+            <button
+              type="button"
+              onClick={aplicarListaDescripcion}
+              title="Ítem de lista (- texto)"
+              className="inline-flex items-center gap-1 border border-primary/30 px-2 py-0.5 font-mono text-[11px] text-muted hover:border-primary hover:text-primary transition-colors"
+            >
+              <List size={11} />
+              Lista
+            </button>
+          </div>
+        </div>
         <textarea
+          ref={descripcionRef}
           value={form.descripcion}
           onChange={(e) => updateField('descripcion', e.target.value)}
-          rows={3}
+          onPaste={handleDescripcionPaste}
+          rows={6}
           className="w-full bg-background border border-primary/30 px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary resize-y"
-          placeholder="Descripción del producto..."
+          placeholder="Descripción del producto... (podés pegar listas desde la web, Word o Docs)"
         />
+        <p className="font-mono text-[11px] text-muted mt-1">
+          Al pegar listas o negritas se conservan automáticamente. También podés escribir{' '}
+          <span className="text-text">- ítem</span> y{' '}
+          <span className="text-text">**negrita**</span>.
+        </p>
       </div>
 
       {/* Precio + Descuento + Stock */}
