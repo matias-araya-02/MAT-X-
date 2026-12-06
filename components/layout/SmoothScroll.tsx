@@ -14,8 +14,8 @@ export function SmoothScroll() {
     if (RESPETAR_MOVIMIENTO_REDUCIDO && reducido) return
 
     const lenis = new Lenis({
-      lerp: 0.1,           // más bajo = más inercia y suavidad (0.05–0.1)
-      wheelMultiplier: 1,  // sensibilidad de la rueda
+      lerp: 0.07,          // más bajo = más inercia y suavidad (0.05–0.1)
+      wheelMultiplier: 0.9, // sensibilidad de la rueda
       smoothWheel: true,
       touchMultiplier: 1.5,
     })

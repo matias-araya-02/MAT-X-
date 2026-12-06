@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
+import { Prisma } from '@prisma/client'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { prisma } from '@/lib/prisma'
 import { z } from 'zod'
@@ -11,12 +12,19 @@ const VarianteSchema = z.object({
   stock: z.number().int().min(0),
 })
 
+const EspecificacionSchema = z.object({
+  grupo: z.string().trim().max(100).optional(),
+  label: z.string().trim().min(1).max(100),
+  value: z.string().trim().min(1).max(300),
+})
+
 const UpdateProductoSchema = z.object({
   nombre: z.string().min(2).max(200),
   slug: z.string().min(2).max(200),
   marcaId: z.string().optional().nullable(),
   sku: z.string().max(50).optional().nullable(),
   descripcion: z.string().max(2000).optional().nullable(),
+  especificaciones: z.array(EspecificacionSchema).max(40).optional().nullable(),
   precio: z.number().int().positive(),
   descuento: z.number().int().min(0).max(100).optional().nullable(),
   stock: z.number().int().min(0),
@@ -84,6 +92,10 @@ export async function PATCH(
         sku: productoData.sku || null,
         marcaId: productoData.marcaId || null,
         descripcion: productoData.descripcion || null,
+        especificaciones:
+          productoData.especificaciones && productoData.especificaciones.length > 0
+            ? productoData.especificaciones
+            : Prisma.JsonNull,
         descuento: productoData.descuento || null,
       },
     })

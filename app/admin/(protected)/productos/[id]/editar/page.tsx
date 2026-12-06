@@ -37,6 +37,9 @@ export default async function EditarProductoPage({ params }: Props) {
     marcaId: producto.marcaId ?? '',
     sku: producto.sku ?? '',
     descripcion: producto.descripcion ?? '',
+    especificaciones: Array.isArray(producto.especificaciones)
+      ? (producto.especificaciones as Array<{ grupo?: string; label: string; value: string }>)
+      : [],
     precio: producto.precio,
     descuento: producto.descuento ?? 0,
     stock: producto.stock,

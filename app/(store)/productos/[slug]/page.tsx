@@ -7,7 +7,12 @@ import { ProductCard } from '@/components/product/ProductCard'
 import { calcularPrecioFinal } from '@/lib/pricing'
 import { AddToCartButton } from '@/components/product/AddToCartButton'
 import { FavoritoButton } from '@/components/product/FavoritoButton'
-import { Truck, CreditCard, ChevronRight } from 'lucide-react'
+import {
+  MAPA_ICONOS_BENEFICIO,
+  beneficiosPorDefecto,
+  parsearBeneficios,
+} from '@/lib/beneficios'
+import { ChevronRight } from 'lucide-react'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -44,7 +49,11 @@ async function getRelacionados(categoriaSlug: string, excludeId: string) {
 
 async function getConfig() {
   const config = await prisma.config.findUnique({ where: { id: 1 } })
-  return config?.descuentoTransferencia ?? 0
+  const descuentoTransferencia = config?.descuentoTransferencia ?? 0
+  const beneficios =
+    parsearBeneficios(config?.beneficiosProducto) ??
+    beneficiosPorDefecto(descuentoTransferencia)
+  return { descuentoTransferencia, beneficios }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -63,7 +72,7 @@ export default async function ProductoDetallePage({ params }: Props) {
   const producto = await getProducto(slug)
   if (!producto) notFound()
 
-  const [relacionados, descuentoTransferencia] = await Promise.all([
+  const [relacionados, { descuentoTransferencia, beneficios }] = await Promise.all([
     getRelacionados(producto.categoria.slug, producto.id),
     getConfig(),
   ])
@@ -118,86 +127,176 @@ export default async function ProductoDetallePage({ params }: Props) {
 
         {/* Info */}
         <div className="space-y-6">
-          {/* Categoría label */}
-          <span className="card-label">{producto.categoria.nombre}</span>
+          <div className="flex flex-col gap-6">
+            {/* Marca */}
+            {producto.marca && (
+              <Link
+                href={`/productos?marca=${producto.marca.slug}`}
+                className="w-fit font-mono text-sm md:text-base text-primary font-bold uppercase leading-none tracking-wider hover:underline"
+              >
+                {producto.marca.nombre}
+              </Link>
+            )}
 
-          {/* Marca */}
-          {producto.marca && (
-            <p className="font-mono text-xs text-primary font-bold uppercase tracking-wider mt-3">
-              {producto.marca.nombre}
-            </p>
-          )}
+            {/* Nombre */}
+            <h1 className="font-heading text-4xl font-bold uppercase leading-none">
+              {producto.nombre}
+            </h1>
 
-          {/* Nombre */}
-          <h1 className="font-heading text-4xl font-bold uppercase leading-tight">
-            {producto.nombre}
-          </h1>
+            {/* SKU */}
+            {producto.sku && (
+              <p className="font-mono text-xs text-muted leading-none">SKU: {producto.sku}</p>
+            )}
 
-          {/* SKU */}
-          {producto.sku && (
-            <p className="font-mono text-xs text-muted">SKU: {producto.sku}</p>
-          )}
-
-          {/* Precio */}
-          <div>
-            <div className="flex items-baseline gap-3">
-              <span className="font-sans text-4xl font-bold text-text">
-                ${precioFinal.toLocaleString('es-AR')}
-              </span>
-              {tieneDescuento && (
-                <>
-                  <span className="font-mono text-lg text-muted line-through">
-                    ${producto.precio.toLocaleString('es-AR')}
-                  </span>
-                  <span className="badge-discount">-{producto.descuento}%</span>
-                </>
+            {/* Precio */}
+            <div>
+              <div className="flex items-baseline gap-3">
+                <span className="font-sans text-4xl font-bold leading-none text-text">
+                  ${precioFinal.toLocaleString('es-AR')}
+                </span>
+                {tieneDescuento && (
+                  <>
+                    <span className="font-mono text-lg text-muted line-through">
+                      ${producto.precio.toLocaleString('es-AR')}
+                    </span>
+                    <span className="badge-discount">-{producto.descuento}%</span>
+                  </>
+                )}
+              </div>
+              {precioTransferencia && (
+                <p className="mt-2.5 font-mono text-lg font-medium leading-snug text-green-600">
+                  ${precioTransferencia.toLocaleString('es-AR')} con transferencia
+                </p>
               )}
             </div>
-            {precioTransferencia && (
-              <div className="flex items-center gap-2 mt-2 leading-none">
-                <span className="font-mono text-sm font-bold text-[#5B21B6]">↳</span>
-                <span className="font-sans text-xl font-bold text-[#5B21B6]">
-                  ${precioTransferencia.toLocaleString('es-AR')}
-                </span>
-                <span className="font-mono text-xs text-muted">
-                  con transferencia
-                </span>
-              </div>
-            )}
           </div>
 
           {/* Stock */}
-          <p className={`font-mono text-sm ${stockTotal > 0 ? 'text-green-600' : 'text-red-500'}`}>
+          <p className={`font-mono text-sm ${stockTotal > 0 ? 'text-muted' : 'text-red-500'}`}>
             {stockTotal > 0 ? `En stock (${stockTotal} disponibles)` : 'Sin stock'}
           </p>
 
-          {/* Descripción */}
-          {producto.descripcion && (
-            <p className="font-sans text-sm text-muted leading-relaxed">
-              {producto.descripcion}
-            </p>
+          {/* Selector variante + botón carrito + favoritos */}
+          <AddToCartButton
+            producto={producto}
+            accionExtra={
+              <FavoritoButton
+                productoId={producto.id}
+                nombre={producto.nombre}
+                variante="detalle"
+              />
+            }
+          />
+
+          {/* Info envío / beneficios */}
+          {beneficios.length > 0 && (
+            <div className="border border-primary/20 p-4 space-y-2">
+              {beneficios.map((b, i) => {
+                const Icono = MAPA_ICONOS_BENEFICIO[b.icono]
+                return (
+                  <p key={i} className="flex items-center gap-2.5 font-mono text-xs text-muted">
+                    <Icono size={16} strokeWidth={2} className="text-primary flex-shrink-0" />
+                    {b.texto}
+                  </p>
+                )
+              })}
+            </div>
           )}
-
-          {/* Selector variante + botón carrito */}
-          <AddToCartButton producto={producto} />
-
-          <FavoritoButton productoId={producto.id} variante="detalle" />
-
-          {/* Info envío */}
-          <div className="border border-primary/20 p-4 space-y-2">
-            <p className="flex items-center gap-2.5 font-mono text-xs text-muted">
-              <Truck size={16} strokeWidth={2} className="text-primary flex-shrink-0" />
-              Envíos a todo el país — se coordina por WhatsApp
-            </p>
-            <p className="flex items-center gap-2.5 font-mono text-xs text-muted">
-              <CreditCard size={16} strokeWidth={2} className="text-primary flex-shrink-0" />
-              {descuentoTransferencia > 0
-                ? `${descuentoTransferencia}% de descuento por transferencia bancaria`
-                : 'Descuento por transferencia bancaria'}
-            </p>
-          </div>
         </div>
       </div>
+
+      {/* Descripción y Especificaciones (ancho completo) */}
+      {(() => {
+        const specs = Array.isArray(producto.especificaciones)
+          ? (
+              producto.especificaciones as Array<{
+                grupo?: unknown
+                label?: unknown
+                value?: unknown
+              }>
+            ).filter(
+              (s): s is { grupo?: string; label: string; value: string } =>
+                typeof s?.label === 'string' &&
+                s.label.trim().length > 0 &&
+                typeof s?.value === 'string' &&
+                s.value.trim().length > 0
+            )
+          : []
+
+        if (!producto.descripcion && specs.length === 0) return null
+
+        // Agrupar por sección preservando el orden de carga
+        const gruposMap = new Map<string, Array<{ label: string; value: string }>>()
+        for (const s of specs) {
+          const titulo = typeof s.grupo === 'string' ? s.grupo.trim() : ''
+          if (!gruposMap.has(titulo)) gruposMap.set(titulo, [])
+          gruposMap.get(titulo)!.push({ label: s.label, value: s.value })
+        }
+        const grupos = Array.from(gruposMap.entries())
+
+        return (
+          <section className="mt-16 border-t border-primary/20 pt-12 space-y-12">
+            {producto.descripcion && (
+              <div>
+                <h2 className="font-heading text-2xl font-bold uppercase mb-4">
+                  Descripción
+                </h2>
+                <div className="border border-primary/20 bg-white p-6">
+                  <p className="font-sans text-sm md:text-base text-text/85 leading-relaxed whitespace-pre-line">
+                    {producto.descripcion}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {grupos.length > 0 && (
+              <div>
+                <h2 className="font-heading text-2xl font-bold uppercase mb-6">
+                  Especificaciones
+                </h2>
+                <div className="border border-primary/20 bg-white divide-y divide-primary/15">
+                  {grupos.map(([titulo, items], gi) => {
+                    const ultimaFilaDesde =
+                      items.length % 2 === 0 ? items.length - 2 : items.length - 1
+
+                    return (
+                      <div key={`${titulo}-${gi}`} className="p-5 md:p-6">
+                        {titulo && (
+                          <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-primary mb-3">
+                            {titulo}
+                          </h3>
+                        )}
+                        <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
+                          {items.map((spec, ii) => {
+                            const esUltimaFilaDesktop = ii >= ultimaFilaDesde
+                            const esUltimoItem = ii === items.length - 1
+
+                            return (
+                              <div
+                                key={`${spec.label}-${ii}`}
+                                className={`grid grid-cols-[130px_1fr] sm:grid-cols-[160px_1fr] items-baseline gap-4 border-primary/10 py-3 ${
+                                  esUltimoItem ? 'border-b-0' : 'border-b'
+                                } ${esUltimaFilaDesktop ? 'md:border-b-0' : 'md:border-b'}`}
+                              >
+                                <dt className="font-mono text-xs uppercase tracking-wider text-muted">
+                                  {spec.label}
+                                </dt>
+                                <dd className="font-sans text-sm font-semibold text-text">
+                                  {spec.value}
+                                </dd>
+                              </div>
+                            )
+                          })}
+                        </dl>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+          </section>
+        )
+      })()}
 
       {/* Productos relacionados */}
       {relacionados.length > 0 && (

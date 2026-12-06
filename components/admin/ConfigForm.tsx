@@ -1,13 +1,24 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { X } from 'lucide-react'
+import {
+  ICONOS_BENEFICIO,
+  MAPA_ICONOS_BENEFICIO,
+  beneficiosPorDefecto,
+  parsearBeneficios,
+  type BeneficioProducto,
+  type IconoBeneficioId,
+} from '@/lib/beneficios'
 
 interface ConfigData {
   descuentoTransferencia: number
+  beneficiosProducto?: unknown
 }
 
 export default function ConfigForm() {
   const [descuento, setDescuento] = useState(0)
+  const [beneficios, setBeneficios] = useState<BeneficioProducto[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
@@ -17,6 +28,8 @@ export default function ConfigForm() {
       .then((r) => r.json())
       .then((data: ConfigData) => {
         setDescuento(data.descuentoTransferencia)
+        const parsed = parsearBeneficios(data.beneficiosProducto)
+        setBeneficios(parsed ?? beneficiosPorDefecto(data.descuentoTransferencia))
         setLoading(false)
       })
       .catch(() => {
@@ -29,11 +42,18 @@ export default function ConfigForm() {
     setSaving(true)
     setMessage(null)
 
+    const beneficiosLimpios = beneficios
+      .map((b) => ({ ...b, texto: b.texto.trim() }))
+      .filter((b) => b.texto.length > 0)
+
     try {
       const res = await fetch('/api/admin/config', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ descuentoTransferencia: descuento }),
+        body: JSON.stringify({
+          descuentoTransferencia: descuento,
+          beneficiosProducto: beneficiosLimpios,
+        }),
       })
 
       if (!res.ok) {
@@ -41,6 +61,7 @@ export default function ConfigForm() {
         throw new Error(data.error || 'Error al guardar')
       }
 
+      setBeneficios(beneficiosLimpios)
       setMessage({ type: 'success', text: 'Configuración guardada correctamente' })
     } catch (err) {
       setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Error al guardar' })
@@ -80,6 +101,93 @@ export default function ConfigForm() {
           />
           <span className="text-lg font-bold text-zinc-600">%</span>
         </div>
+      </div>
+
+      {/* Beneficios en página de producto */}
+      <div className="bg-white border border-zinc-200 rounded-xl p-6 max-w-2xl">
+        <div className="flex items-start justify-between gap-4 mb-4">
+          <div>
+            <h2 className="font-heading text-xl font-bold mb-1">
+              Recuadro de beneficios en producto
+            </h2>
+            <p className="text-sm text-zinc-500">
+              Ítems que aparecen debajo del botón &ldquo;Agregar al carrito&rdquo; en cada producto.
+            </p>
+          </div>
+          {beneficios.length < 10 && (
+            <button
+              type="button"
+              onClick={() =>
+                setBeneficios((prev) => [...prev, { icono: 'truck', texto: '' }])
+              }
+              className="text-xs font-mono text-primary hover:underline whitespace-nowrap pt-1"
+            >
+              + Agregar ítem
+            </button>
+          )}
+        </div>
+
+        {beneficios.length === 0 ? (
+          <p className="text-sm text-zinc-400">
+            Sin ítems. Si guardás vacío, el recuadro no se mostrará en los productos.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {beneficios.map((b, i) => {
+              const Icono = MAPA_ICONOS_BENEFICIO[b.icono]
+              return (
+                <div key={i} className="flex items-center gap-2">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-primary">
+                    <Icono size={18} />
+                  </div>
+                  <select
+                    value={b.icono}
+                    onChange={(e) =>
+                      setBeneficios((prev) =>
+                        prev.map((item, idx) =>
+                          idx === i
+                            ? { ...item, icono: e.target.value as IconoBeneficioId }
+                            : item
+                        )
+                      )
+                    }
+                    aria-label="Ícono del beneficio"
+                    className="h-10 rounded-lg border border-zinc-300 bg-white px-2.5 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  >
+                    {ICONOS_BENEFICIO.map((ic) => (
+                      <option key={ic.id} value={ic.id}>
+                        {ic.label}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    value={b.texto}
+                    onChange={(e) =>
+                      setBeneficios((prev) =>
+                        prev.map((item, idx) =>
+                          idx === i ? { ...item, texto: e.target.value } : item
+                        )
+                      )
+                    }
+                    placeholder="Ej: Envíos a todo el país — se coordina por WhatsApp"
+                    className="h-10 flex-1 rounded-lg border border-zinc-300 px-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setBeneficios((prev) => prev.filter((_, idx) => idx !== i))
+                    }
+                    aria-label="Eliminar ítem"
+                    className="p-2 text-zinc-400 hover:text-red-500 transition-colors"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {/* Info WhatsApp */}

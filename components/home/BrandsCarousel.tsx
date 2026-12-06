@@ -48,6 +48,7 @@ export function BrandsCarousel({ marcas }: Props) {
                 src={m.logoUrl}
                 alt={duplicada ? '' : m.nombre}
                 fill
+                loading="eager"
                 unoptimized={m.logoUrl.endsWith('.svg')}
                 sizes="(min-width: 768px) 320px, 288px"
                 className="object-contain opacity-60 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0"
@@ -59,19 +60,21 @@ export function BrandsCarousel({ marcas }: Props) {
     </ul>
   )
 
-  const difuminado =
-    'linear-gradient(to right, transparent, black 8%, black 92%, transparent)'
-
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-16">
       <h2 className="mb-8 font-heading text-3xl font-bold uppercase md:text-4xl">
         Marcas
       </h2>
 
-      <div
-        className="overflow-hidden"
-        style={{ maskImage: difuminado, WebkitMaskImage: difuminado }}
-      >
+      <div className="relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[8%] bg-gradient-to-r from-background to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-[8%] bg-gradient-to-l from-background to-transparent"
+        />
         <div
           className="flex w-max animate-marquee hover:[animation-play-state:paused]"
           style={{ animationDuration: `${duracion}s` }}

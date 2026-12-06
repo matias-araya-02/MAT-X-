@@ -43,6 +43,7 @@ model Producto {
   marcaId     String?
   sku         String?    @unique
   descripcion String?
+  especificaciones Json?
   precio      Int
   descuento   Int?
   stock       Int        @default(0)
@@ -103,8 +104,9 @@ model Pedido {
 }
 
 model Config {
-  id                     Int @id @default(1)
-  descuentoTransferencia Int @default(0)
+  id                     Int   @id @default(1)
+  descuentoTransferencia Int   @default(0)
+  beneficiosProducto     Json?
 }
 
 model BannerParallax {

@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { useCartStore } from '@/store/cart'
 import { calcularPrecioFinal } from '@/lib/pricing'
 import type { Producto, Variante, Imagen, Categoria } from '@prisma/client'
-import { Minus, Plus, ShoppingCart } from 'lucide-react'
+import { Minus, Plus } from 'lucide-react'
+import { PixelCart } from '@/components/layout/PixelCart'
 
 type ProductoConRelaciones = Producto & {
   categoria: Pick<Categoria, 'nombre' | 'slug'>
@@ -14,9 +15,10 @@ type ProductoConRelaciones = Producto & {
 
 interface Props {
   producto: ProductoConRelaciones
+  accionExtra?: React.ReactNode
 }
 
-export function AddToCartButton({ producto }: Props) {
+export function AddToCartButton({ producto, accionExtra }: Props) {
   const { addItem, openCart } = useCartStore()
   const [varianteSeleccionada, setVarianteSeleccionada] = useState<Variante | null>(
     producto.variantes.length === 1 ? producto.variantes[0] : null
@@ -68,7 +70,7 @@ export function AddToCartButton({ producto }: Props) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Selector de variante */}
       {tieneVariantes && (
         <div>
@@ -98,43 +100,50 @@ export function AddToCartButton({ producto }: Props) {
       )}
 
       {/* Cantidad */}
-      <div>
-        <p className="font-mono text-xs text-muted uppercase tracking-wider mb-2">
+      <div className="flex items-center gap-4">
+        <p className="font-mono text-sm text-muted uppercase tracking-wider">
           Cantidad
         </p>
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={() => setCantidad((c) => Math.max(1, c - 1))}
-            className="w-9 h-9 border border-primary/40 hover:border-primary rounded flex items-center justify-center transition-colors"
+            aria-label="Disminuir cantidad"
+            className="w-9 h-9 border border-primary/40 hover:border-primary flex items-center justify-center transition-colors"
           >
             <Minus size={16} strokeWidth={2} />
           </button>
           <span className="font-mono text-lg w-8 text-center">{cantidad}</span>
           <button
+            type="button"
             onClick={() => setCantidad((c) => Math.min(stockDisponible, c + 1))}
             disabled={cantidad >= stockDisponible}
-            className="w-9 h-9 border border-primary/40 hover:border-primary rounded flex items-center justify-center transition-colors disabled:opacity-40"
+            aria-label="Aumentar cantidad"
+            className="w-9 h-9 border border-primary/40 hover:border-primary flex items-center justify-center transition-colors disabled:opacity-40"
           >
             <Plus size={16} strokeWidth={2} />
           </button>
         </div>
       </div>
 
-      {/* Botón agregar */}
-      <button
-        onClick={handleAgregar}
-        disabled={!puedeAgregar}
-        className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-      >
-        <ShoppingCart size={18} strokeWidth={2} />
-        {!puedeAgregar
-          ? tieneVariantes && !varianteSeleccionada
-            ? 'Seleccioná una variante'
-            : 'Sin stock'
-          : limite
-          ? 'Stock máximo'
-          : 'Agregar al carrito'}
-      </button>
+      {/* Botón agregar + acción extra (favoritos) */}
+      <div className="flex items-stretch gap-3">
+        <button
+          onClick={handleAgregar}
+          disabled={!puedeAgregar}
+          className="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          <PixelCart size={18} />
+          {!puedeAgregar
+            ? tieneVariantes && !varianteSeleccionada
+              ? 'Seleccioná una variante'
+              : 'Sin stock'
+            : limite
+            ? 'Stock máximo'
+            : 'Agregar al carrito'}
+        </button>
+        {accionExtra}
+      </div>
 
       {tieneVariantes && !varianteSeleccionada && (
         <p className="font-mono text-xs text-muted text-center">

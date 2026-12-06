@@ -32,27 +32,30 @@ export function FavoritoButton({ productoId, nombre, variante = 'card' }: Props)
     />
   )
 
+  const accion = activo ? 'Quitar de favoritos' : 'Agregar a favoritos'
+  const ariaLabel = nombre ? `${accion}: ${nombre}` : accion
+
   if (variante === 'detalle') {
     return (
       <button
         type="button"
         onClick={handleClick}
         aria-pressed={activo}
-        className="btn-outline flex w-full items-center justify-center gap-2"
+        aria-label={ariaLabel}
+        title={accion}
+        className="flex h-12 w-12 shrink-0 items-center justify-center border border-primary/40 bg-white text-primary transition-colors hover:border-primary hover:bg-surface"
       >
-        {corazon(18)}
-        {activo ? 'En favoritos' : 'Guardar en favoritos'}
+        {corazon(22)}
       </button>
     )
   }
 
-  const accion = activo ? 'Quitar de favoritos' : 'Agregar a favoritos'
   return (
     <button
       type="button"
       onClick={handleClick}
       aria-pressed={activo}
-      aria-label={nombre ? `${accion}: ${nombre}` : accion}
+      aria-label={ariaLabel}
       className="flex h-9 w-9 items-center justify-center border border-primary/30 bg-white text-primary transition-colors hover:border-primary hover:bg-surface"
     >
       {corazon(18)}

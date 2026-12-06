@@ -12,6 +12,41 @@ interface Variante {
   stock: number
 }
 
+interface Especificacion {
+  grupo?: string
+  label: string
+  value: string
+}
+
+interface GrupoEspecificaciones {
+  titulo: string
+  items: Array<{ label: string; value: string }>
+}
+
+function agruparEspecificaciones(specs?: Especificacion[]): GrupoEspecificaciones[] {
+  if (!specs || specs.length === 0) return []
+  const mapa = new Map<string, Array<{ label: string; value: string }>>()
+  for (const s of specs) {
+    const titulo = s.grupo?.trim() ?? ''
+    if (!mapa.has(titulo)) mapa.set(titulo, [])
+    mapa.get(titulo)!.push({ label: s.label, value: s.value })
+  }
+  return Array.from(mapa.entries()).map(([titulo, items]) => ({ titulo, items }))
+}
+
+function aplanarGrupos(grupos: GrupoEspecificaciones[]): Especificacion[] {
+  return grupos.flatMap((g) => {
+    const titulo = g.titulo.trim()
+    return g.items
+      .map((it) => ({
+        ...(titulo ? { grupo: titulo } : {}),
+        label: it.label.trim(),
+        value: it.value.trim(),
+      }))
+      .filter((it) => it.label && it.value)
+  })
+}
+
 interface Categoria {
   id: string
   nombre: string
@@ -29,6 +64,7 @@ interface ProductoData {
   marcaId: string // '' = sin marca
   sku: string
   descripcion: string
+  especificaciones?: Especificacion[]
   precio: number
   descuento: number
   stock: number
@@ -74,6 +110,7 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
     marcaId: producto?.marcaId ?? '',
     sku: producto?.sku ?? '',
     descripcion: producto?.descripcion ?? '',
+    especificaciones: producto?.especificaciones ?? [],
     precio: producto?.precio ?? 0,
     descuento: producto?.descuento ?? 0,
     stock: producto?.stock ?? 0,
@@ -86,6 +123,9 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [autoSlug, setAutoSlug] = useState(!isEditing)
+  const [gruposSpecs, setGruposSpecs] = useState<GrupoEspecificaciones[]>(() =>
+    agruparEspecificaciones(producto?.especificaciones)
+  )
 
   // Imágenes (solo al crear; al editar se manejan en ImageUploadSection)
   const [pendientes, setPendientes] = useState<ImagenPendiente[]>([])
@@ -136,6 +176,55 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
     }))
   }
 
+  // Especificaciones agrupadas por sección
+  function addGrupoSpec() {
+    setGruposSpecs((prev) => [...prev, { titulo: '', items: [{ label: '', value: '' }] }])
+  }
+
+  function updateGrupoTitulo(grupoIdx: number, titulo: string) {
+    setGruposSpecs((prev) => prev.map((g, i) => (i === grupoIdx ? { ...g, titulo } : g)))
+  }
+
+  function removeGrupoSpec(grupoIdx: number) {
+    setGruposSpecs((prev) => prev.filter((_, i) => i !== grupoIdx))
+  }
+
+  function addSpecItem(grupoIdx: number) {
+    setGruposSpecs((prev) =>
+      prev.map((g, i) =>
+        i === grupoIdx ? { ...g, items: [...g.items, { label: '', value: '' }] } : g
+      )
+    )
+  }
+
+  function updateSpecItem(
+    grupoIdx: number,
+    itemIdx: number,
+    field: 'label' | 'value',
+    value: string
+  ) {
+    setGruposSpecs((prev) =>
+      prev.map((g, i) =>
+        i === grupoIdx
+          ? {
+              ...g,
+              items: g.items.map((it, j) => (j === itemIdx ? { ...it, [field]: value } : it)),
+            }
+          : g
+      )
+    )
+  }
+
+  function removeSpecItem(grupoIdx: number, itemIdx: number) {
+    setGruposSpecs((prev) =>
+      prev
+        .map((g, i) =>
+          i === grupoIdx ? { ...g, items: g.items.filter((_, j) => j !== itemIdx) } : g
+        )
+        .filter((g) => g.items.length > 0)
+    )
+  }
+
   // Imágenes pendientes
   function agregarArchivos(files: File[]) {
     const errores: string[] = []
@@ -178,11 +267,14 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
     try {
       // ── Edición: igual que antes (las imágenes se manejan aparte) ──
       if (isEditing) {
+        const specsLimpias = aplanarGrupos(gruposSpecs)
+
         const payload = {
           ...form,
           marcaId: form.marcaId || null,
           sku: form.sku || null,
           descripcion: form.descripcion || null,
+          especificaciones: specsLimpias,
           descuento: form.descuento || null,
           variantes: form.variantes.length > 0 ? form.variantes : [],
         }
@@ -218,11 +310,14 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
       if (!productoId) {
         setProgreso('Creando producto...')
 
+        const specsLimpias = aplanarGrupos(gruposSpecs)
+
         const payload = {
           ...form,
           marcaId: form.marcaId || null,
           sku: form.sku || null,
           descripcion: form.descripcion || null,
+          especificaciones: specsLimpias,
           descuento: form.descuento || null,
           variantes: form.variantes.length > 0 ? form.variantes : [],
         }
@@ -641,6 +736,105 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
                 >
                   <X size={16} />
                 </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Especificaciones */}
+      <div className="border border-primary/20 p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-heading font-bold text-sm uppercase tracking-wider">
+            Especificaciones {gruposSpecs.length > 0 && `(${gruposSpecs.length})`}
+          </h3>
+          <button
+            type="button"
+            onClick={addGrupoSpec}
+            className="font-mono text-xs text-primary hover:underline"
+          >
+            + Agregar sección
+          </button>
+        </div>
+
+        {gruposSpecs.length === 0 ? (
+          <p className="font-mono text-xs text-muted">
+            Opcional. Agregá secciones como General, Rendimiento o Diseño con sus características.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            {gruposSpecs.map((grupo, gi) => (
+              <div key={gi} className="border border-primary/15 bg-surface/30 p-3 space-y-3">
+                <div className="flex items-end gap-2">
+                  <div className="flex-1">
+                    <label className="block font-mono text-xs text-muted uppercase tracking-wider mb-1">
+                      Sección (opcional)
+                    </label>
+                    <input
+                      type="text"
+                      value={grupo.titulo}
+                      onChange={(e) => updateGrupoTitulo(gi, e.target.value)}
+                      className="w-full bg-background border border-primary/30 px-2.5 py-1.5 font-mono text-sm focus:outline-none focus:border-primary"
+                      placeholder="Ej: Rendimiento, Diseño, General (dejalo vacío para arriba)"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => addSpecItem(gi)}
+                    className="font-mono text-xs text-primary hover:underline pb-2 whitespace-nowrap"
+                  >
+                    + Agregar dato
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => removeGrupoSpec(gi)}
+                    className="text-red-400 hover:text-red-600 pb-2"
+                    title="Eliminar sección"
+                    aria-label="Eliminar sección"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  {grupo.items.map((spec, ii) => (
+                    <div key={ii} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-end">
+                      <div>
+                        <label className="block font-mono text-xs text-muted mb-1">
+                          Característica
+                        </label>
+                        <input
+                          type="text"
+                          value={spec.label}
+                          onChange={(e) => updateSpecItem(gi, ii, 'label', e.target.value)}
+                          required
+                          className="w-full bg-background border border-primary/30 px-2 py-1.5 font-mono text-sm focus:outline-none focus:border-primary"
+                          placeholder="DPI máximo"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-mono text-xs text-muted mb-1">Valor</label>
+                        <input
+                          type="text"
+                          value={spec.value}
+                          onChange={(e) => updateSpecItem(gi, ii, 'value', e.target.value)}
+                          required
+                          className="w-full bg-background border border-primary/30 px-2 py-1.5 font-mono text-sm focus:outline-none focus:border-primary"
+                          placeholder="24.000 DPI"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeSpecItem(gi, ii)}
+                        className="text-red-400 hover:text-red-600 pb-2"
+                        title="Eliminar dato"
+                        aria-label="Eliminar dato"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
