@@ -128,6 +128,11 @@ export default async function ProductoDetallePage({ params }: Props) {
         {/* Info */}
         <div className="space-y-6">
           <div className="flex flex-col gap-6">
+            {/* Categoría label */}
+            <span className="card-label w-fit px-3 py-1.5 text-sm leading-none md:text-base">
+              {producto.categoria.nombre}
+            </span>
+
             {/* Marca */}
             {producto.marca && (
               <Link
@@ -164,8 +169,14 @@ export default async function ProductoDetallePage({ params }: Props) {
                 )}
               </div>
               {precioTransferencia && (
-                <p className="mt-2.5 font-mono text-lg font-medium leading-snug text-green-600">
-                  ${precioTransferencia.toLocaleString('es-AR')} con transferencia
+                <p className="mt-2.5 flex items-center gap-2 font-mono text-lg font-medium leading-snug text-green-600">
+                  <span
+                    className="-translate-y-1 text-base font-bold leading-none text-primary"
+                    aria-hidden="true"
+                  >
+                    ↳
+                  </span>
+                  <span>${precioTransferencia.toLocaleString('es-AR')} con transferencia</span>
                 </p>
               )}
             </div>
