@@ -148,7 +148,7 @@ export default async function ProductoDetallePage({ params }: Props) {
         <div className="space-y-6">
           <div className="flex flex-col gap-6">
             {/* Categoría label */}
-            <span className="card-label w-fit px-3 py-1.5 text-sm leading-none md:text-base">
+            <span className="card-label w-fit !px-2.5 !py-1 !text-[11px] leading-none">
               {producto.categoria.nombre}
             </span>
 
