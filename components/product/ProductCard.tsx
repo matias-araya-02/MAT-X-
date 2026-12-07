@@ -40,7 +40,9 @@ export function ProductCard({ producto, descuentoTransferencia = 0 }: Props) {
         className="flex flex-none flex-col"
       >
         {/* Label etiqueta categoría */}
-        <div className="card-label">{producto.categoria.nombre}</div>
+        <div className="card-label truncate px-2.5 py-0.5 text-[10px] sm:px-3 sm:py-1 sm:text-xs">
+          {producto.categoria.nombre}
+        </div>
 
         {/* Imagen */}
         <div className="relative aspect-square bg-white">
@@ -49,68 +51,79 @@ export function ProductCard({ producto, descuentoTransferencia = 0 }: Props) {
               src={imagen.url}
               alt={imagen.alt ?? producto.nombre}
               fill
-              className="object-contain p-4 transition-transform duration-300 group-hover:scale-105"
+              className="object-contain p-2.5 transition-transform duration-300 group-hover:scale-105 sm:p-4"
               sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-surface font-mono text-sm text-muted">
+            <div className="flex h-full w-full items-center justify-center bg-surface font-mono text-xs text-muted sm:text-sm">
               Sin imagen
             </div>
           )}
           {tieneDescuento && (
-            <span className="badge-discount absolute left-2 top-2">
+            <span className="badge-discount absolute left-1.5 top-1.5 px-1.5 py-0.5 text-[10px] sm:left-2 sm:top-2 sm:px-2 sm:text-xs">
               -{producto.descuento}%
             </span>
           )}
           {sinStock && (
-            <span className="absolute bottom-2 left-2 bg-zinc-800/80 text-white font-mono text-xs px-2 py-0.5">
+            <span className="absolute bottom-1.5 left-1.5 bg-zinc-800/80 px-1.5 py-0.5 font-mono text-[10px] text-white sm:bottom-2 sm:left-2 sm:px-2 sm:text-xs">
               Sin stock
             </span>
           )}
         </div>
 
         {/* Info: un único gap define la separación entre marca → nombre → precio → transferencia */}
-        <div className="flex flex-col gap-3 px-4 pb-0 pt-0">
+        <div className="flex flex-col gap-2 px-2.5 pb-0 pt-0 sm:gap-3 sm:px-4">
           {/* Marca */}
           {producto.marca && (
-            <p className="font-mono text-[13px] font-bold uppercase leading-none tracking-wider text-primary">
+            <p className="font-mono text-[10px] font-bold uppercase leading-none tracking-wider text-primary sm:text-[13px]">
               {producto.marca.nombre}
             </p>
           )}
 
           {/* Nombre */}
-          <h3 className="font-heading text-base font-bold leading-tight">
+          <h3 className="font-heading text-[13px] font-bold leading-tight sm:text-base">
             {producto.nombre}
           </h3>
 
-          {/* Precio principal + tachado */}
-          <div className="flex items-baseline gap-2">
-            <span className="font-sans text-2xl font-bold leading-none text-text">
-              ${precioFinal.toLocaleString('es-AR')}
-            </span>
-            {tieneDescuento && (
-              <span className="font-mono text-base leading-none text-muted line-through">
-                ${producto.precio.toLocaleString('es-AR')}
+          {/* Precio principal + transferencia */}
+          <div>
+            <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:gap-x-2 sm:gap-y-1">
+              <span className="font-sans text-base font-bold leading-none text-text sm:text-2xl">
+                ${precioFinal.toLocaleString('es-AR')}
               </span>
+              {tieneDescuento && (
+                <span className="font-mono text-[11px] leading-none text-muted line-through sm:text-base">
+                  ${producto.precio.toLocaleString('es-AR')}
+                </span>
+              )}
+            </div>
+
+            {precioTransferencia && (
+              <p className="mt-1 flex items-start gap-1 font-mono text-[10px] leading-snug text-green-600 sm:mt-2 sm:gap-1.5 sm:text-[15px]">
+                <span
+                  className="-translate-y-0.5 shrink-0 text-[10px] font-bold leading-none text-primary sm:-translate-y-1.5 sm:text-sm"
+                  aria-hidden="true"
+                >
+                  ↳
+                </span>
+                <span>
+                  ${precioTransferencia.toLocaleString('es-AR')}{' '}
+                  <span className="sm:hidden">transferencia</span>
+                  <span className="hidden sm:inline">con transferencia</span>
+                </span>
+              </p>
             )}
           </div>
-
-          {/* Precio transferencia */}
-          {precioTransferencia && (
-            <p className="font-mono text-[15px] leading-snug text-green-600">
-              ${precioTransferencia.toLocaleString('es-AR')} con transferencia
-            </p>
-          )}
         </div>
       </Link>
 
-      {/* Favorito: fuera del Link para que no navegue. top-8 = debajo de la etiqueta (24px) + 8px */}
-      <div className="absolute right-2 top-8 z-10">
+      {/* Favorito: fuera del Link para que no navegue */}
+      <div className="absolute right-1.5 top-7 z-10 sm:right-2 sm:top-8">
         <FavoritoButton productoId={producto.id} nombre={producto.nombre} />
       </div>
 
-      {/* Botón: mismo gap que el resto (pt-3), pegado abajo */}
-      <div className="mt-auto shrink-0 px-4 pb-4 pt-[17px]">
+      {/* Botón: pegado abajo */}
+      <div className="mt-auto shrink-0 px-2.5 pb-2.5 pt-3 sm:px-4 sm:pb-4 sm:pt-[17px]">
         {producto.variantes.length > 0 && !sinStock ? (
           <Link href={`/productos/${producto.slug}`} className="btn-cart">
             Elegir opciones

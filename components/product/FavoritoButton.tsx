@@ -23,12 +23,12 @@ export function FavoritoButton({ productoId, nombre, variante = 'card' }: Props)
     setAnimar(true)
   }
 
-  const corazon = (size: number) => (
+  const corazon = (size: number, sizeClass = '') => (
     <PixelHeart
       key={activo ? 'on' : 'off'}
       size={size}
       filled={activo}
-      className={animar && activo ? 'animate-heart-pop' : ''}
+      className={`${animar && activo ? 'animate-heart-pop' : ''} ${sizeClass}`.trim()}
     />
   )
 
@@ -56,9 +56,9 @@ export function FavoritoButton({ productoId, nombre, variante = 'card' }: Props)
       onClick={handleClick}
       aria-pressed={activo}
       aria-label={ariaLabel}
-      className="flex h-9 w-9 items-center justify-center border border-primary/30 bg-white text-primary transition-colors hover:border-primary hover:bg-surface"
+      className="flex h-7 w-7 items-center justify-center border border-primary/30 bg-white text-primary transition-colors hover:border-primary hover:bg-surface sm:h-9 sm:w-9"
     >
-      {corazon(18)}
+      {corazon(18, 'h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]')}
     </button>
   )
 }

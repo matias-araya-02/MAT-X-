@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useCartStore } from '@/store/cart'
+import { PixelCart } from '@/components/layout/PixelCart'
 
 interface Props {
   productoId: string
@@ -37,8 +38,26 @@ export function CardAddToCartButton({ productoId, nombre, precio, imagen, stock 
   }
 
   return (
-    <button type="button" onClick={handleClick} disabled={sinStock} className="btn-cart">
-      {sinStock ? 'Sin stock' : limite ? 'Stock máximo' : 'Agregar al carrito'}
+    <button
+      type="button"
+      onClick={handleClick}
+      disabled={sinStock}
+      aria-label={
+        sinStock ? 'Sin stock' : limite ? 'Stock máximo' : `Agregar ${nombre} al carrito`
+      }
+      className="btn-cart gap-1.5"
+    >
+      {sinStock ? (
+        'Sin stock'
+      ) : limite ? (
+        'Stock máximo'
+      ) : (
+        <>
+          <PixelCart size={14} className="shrink-0 sm:hidden" />
+          <span className="sm:hidden">Agregar</span>
+          <span className="hidden sm:inline">Agregar al carrito</span>
+        </>
+      )}
     </button>
   )
 }

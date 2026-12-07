@@ -260,12 +260,18 @@ export default async function HomePage() {
     <div>
       <Hero slides={heroSlides} />
 
-      <section id="mas-vendidos" className="mx-auto w-full max-w-7xl scroll-mt-16 px-4 py-16">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <h2 className="font-heading text-3xl font-bold uppercase md:text-4xl">
+      <section
+        id="mas-vendidos"
+        className="mx-auto w-full max-w-7xl scroll-mt-16 px-4 py-10 sm:py-16"
+      >
+        <div className="mb-6 flex items-center justify-between gap-3 sm:mb-8 sm:items-end">
+          <h2 className="font-heading text-xl font-bold uppercase leading-none sm:text-3xl md:text-4xl">
             Más vendidos
           </h2>
-          <Link href="/productos" className="btn-outline !px-4 !py-2 text-sm">
+          <Link
+            href="/productos"
+            className="btn-outline shrink-0 whitespace-nowrap !px-3 !py-1.5 text-xs sm:!px-4 sm:!py-2 sm:text-sm"
+          >
             Ver todos
           </Link>
         </div>

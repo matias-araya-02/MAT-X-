@@ -77,6 +77,17 @@
     transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
   }
 
+  .btn-cart {
+    --o: 3px;
+    @apply px-2.5 py-2 text-[11px] leading-tight tracking-wide sm:px-4 sm:py-2.5 sm:text-xs sm:tracking-wider;
+  }
+
+  @media (min-width: 640px) {
+    .btn-cart {
+      --o: 5px;
+    }
+  }
+
   /* Evita que el hover parpadee cuando el botón se mueve */
   .btn-cart::after,
   .btn-neo::after {
@@ -101,8 +112,8 @@
     background-color: #e4e4e7;
     color: #a1a1aa;
     box-shadow:
-      5px 5px 0 -1px #fff,
-      5px 5px 0 0 #d4d4d8;
+      var(--o) var(--o) 0 -1px #fff,
+      var(--o) var(--o) 0 0 #d4d4d8;
   }
 
   /* Label etiqueta de tarjeta */
