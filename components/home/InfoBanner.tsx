@@ -79,7 +79,7 @@ function TextoResaltado({ texto }: { texto: string }) {
         i % 2 === 1 ? (
           <span
             key={i}
-            className="mx-1 bg-white px-2 py-0.5 text-primary"
+            className="mx-0.5 bg-white px-1.5 py-0.5 text-primary md:mx-1 md:px-2"
           >
             {trozo}
           </span>
@@ -96,12 +96,12 @@ function Frase({ texto }: { texto: string }) {
   const Icono = iconoPara(texto)
 
   return (
-    <span className="inline-flex items-center gap-2.5 md:gap-3">
+    <span className="inline-flex items-center gap-2 md:gap-3">
       <Icono
         size={18}
         strokeWidth={2.25}
         aria-hidden="true"
-        className="shrink-0 text-white/90"
+        className="h-3.5 w-3.5 shrink-0 text-white/90 sm:h-4 sm:w-4 md:h-[18px] md:w-[18px]"
       />
       <span>
         <TextoResaltado texto={texto} />
@@ -141,7 +141,7 @@ function TextoDescifrable({ texto }: { texto: string }) {
         )
 
         return i % 2 === 1 ? (
-          <span key={i} className="mx-1 bg-white px-2 py-0.5 text-primary">
+          <span key={i} className="mx-0.5 bg-white px-1.5 py-0.5 text-primary md:mx-1 md:px-2">
             {contenido}
           </span>
         ) : (
@@ -250,9 +250,13 @@ function Mensaje({ texto, active, running }: MensajeProps) {
   }, [running, pintar])
 
   return (
-    <span className="inline-flex items-center gap-2.5 md:gap-3">
+    <span className="inline-flex items-center gap-2 md:gap-3">
       <span ref={iconoRef} aria-hidden="true" className="inline-flex shrink-0">
-        <Icono size={18} strokeWidth={2.25} className="text-white/90" />
+        <Icono
+          size={18}
+          strokeWidth={2.25}
+          className="h-3.5 w-3.5 text-white/90 sm:h-4 sm:w-4 md:h-[18px] md:w-[18px]"
+        />
       </span>
 
       <span className="relative inline-block">
@@ -329,7 +333,7 @@ export function InfoBanner({ banner }: Props) {
   const itemsMarquee = total > 0 ? [...partes, ...partes, ...partes, ...partes] : []
 
   const botonFlecha =
-    'absolute top-1/2 z-20 grid h-8 w-8 -translate-y-1/2 place-items-center border border-white/30 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white md:h-9 md:w-9'
+    'absolute top-1/2 z-20 grid h-7 w-7 -translate-y-1/2 place-items-center border border-white/30 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:h-8 sm:w-8 md:h-9 md:w-9'
 
   const seccion = (
     <section
@@ -388,11 +392,11 @@ export function InfoBanner({ banner }: Props) {
       {total > 0 && marquee && (
         <div className="relative z-10 w-full overflow-hidden">
           <div className="flex whitespace-nowrap animate-marquee">
-            <div className="flex items-center font-mono text-xs font-bold uppercase tracking-widest text-white md:text-sm">
+            <div className="flex items-center font-mono text-[11px] font-bold uppercase tracking-wider text-white sm:text-xs sm:tracking-widest md:text-sm">
               {itemsMarquee.map((frase, i) => (
                 <span key={i} className="flex items-center">
                   <Frase texto={frase} />
-                  <span className="mx-6 inline-block h-1.5 w-1.5 bg-white" aria-hidden="true" />
+                  <span className="mx-4 inline-block h-1 w-1 bg-white sm:mx-6 sm:h-1.5 sm:w-1.5" aria-hidden="true" />
                 </span>
               ))}
             </div>
@@ -402,7 +406,7 @@ export function InfoBanner({ banner }: Props) {
 
       {/* Una sola frase: fija y centrada (con la misma entrada) */}
       {total === 1 && !marquee && (
-        <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center font-mono text-sm font-bold uppercase leading-snug tracking-widest text-white md:text-lg">
+        <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center font-mono text-[11px] font-bold uppercase leading-snug tracking-wider text-white sm:text-xs sm:tracking-widest md:text-lg">
           <Mensaje texto={partes[0]} active running={visible} />
         </div>
       )}
@@ -421,7 +425,7 @@ export function InfoBanner({ banner }: Props) {
               <div
                 key={`${i}-${frase}`}
                 aria-hidden={i !== activo}
-                className={`absolute inset-0 flex items-center justify-center px-14 text-center font-mono text-sm font-bold uppercase leading-snug tracking-widest text-white transition-opacity ease-out motion-reduce:transition-none md:px-20 md:text-lg ${
+                className={`absolute inset-0 flex items-center justify-center px-11 text-center font-mono text-[11px] font-bold uppercase leading-snug tracking-wider text-white transition-opacity ease-out motion-reduce:transition-none sm:px-14 sm:text-xs sm:tracking-widest md:px-20 md:text-lg ${
                   i === activo
                     ? 'pointer-events-auto opacity-100 duration-150'
                     : 'pointer-events-none opacity-0 duration-300'
@@ -440,17 +444,17 @@ export function InfoBanner({ banner }: Props) {
             type="button"
             onClick={() => ir(activo - 1)}
             aria-label="Mensaje anterior"
-            className={`${botonFlecha} left-3 md:left-4`}
+            className={`${botonFlecha} left-2 sm:left-3 md:left-4`}
           >
-            <ChevronLeft size={18} aria-hidden="true" />
+            <ChevronLeft size={18} aria-hidden="true" className="h-4 w-4 md:h-[18px] md:w-[18px]" />
           </button>
           <button
             type="button"
             onClick={() => ir(activo + 1)}
             aria-label="Mensaje siguiente"
-            className={`${botonFlecha} right-3 md:right-4`}
+            className={`${botonFlecha} right-2 sm:right-3 md:right-4`}
           >
-            <ChevronRight size={18} aria-hidden="true" />
+            <ChevronRight size={18} aria-hidden="true" className="h-4 w-4 md:h-[18px] md:w-[18px]" />
           </button>
 
           {/* Puntos */}
@@ -473,6 +477,6 @@ export function InfoBanner({ banner }: Props) {
     </section>
   )
 
-  if (anchoCompleto) return <div className="py-8">{seccion}</div>
-  return <div className="mx-auto w-full max-w-7xl px-4 py-8">{seccion}</div>
+  if (anchoCompleto) return <div className="py-4 md:py-8">{seccion}</div>
+  return <div className="mx-auto w-full max-w-7xl px-4 py-4 md:py-8">{seccion}</div>
 }

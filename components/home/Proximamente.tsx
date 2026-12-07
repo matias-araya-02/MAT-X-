@@ -17,9 +17,9 @@ export function Proximamente({ items, teaser }: Props) {
     <section
       id="proximamente"
       aria-label="Próximamente"
-      className="mx-auto w-full max-w-7xl scroll-mt-16 px-4 py-16"
+      className="mx-auto w-full max-w-7xl scroll-mt-16 px-4 py-10 sm:py-16"
     >
-      <h2 className="mb-8 font-heading text-3xl font-bold uppercase md:text-4xl">
+      <h2 className="mb-5 font-heading text-xl font-bold uppercase leading-none sm:mb-8 sm:text-3xl md:text-4xl">
         Próximamente
       </h2>
 

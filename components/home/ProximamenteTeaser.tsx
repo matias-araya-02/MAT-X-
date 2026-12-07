@@ -124,7 +124,7 @@ export function ProximamenteTeaser({
   return (
     <div
       ref={rootRef}
-      className="relative isolate aspect-[4/5] w-full overflow-hidden bg-zinc-900 sm:aspect-[16/9] lg:aspect-auto lg:min-h-[320px] lg:flex-1"
+      className="relative isolate aspect-[16/9] w-full overflow-hidden bg-zinc-900 lg:aspect-auto lg:min-h-[320px] lg:flex-1"
     >
       {/* Imagen: portada del video, o imagen ilustrativa si no hay video */}
       {imagenUrl && (
@@ -166,13 +166,15 @@ export function ProximamenteTeaser({
 
       {/* Texto */}
       {hayTexto && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-5 text-center text-white">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-3.5 text-center text-white sm:p-5">
           {titulo && (
-            <p className="font-heading text-2xl font-bold uppercase tracking-wider">{titulo}</p>
+            <p className="font-heading text-lg font-bold uppercase tracking-wider sm:text-2xl">
+              {titulo}
+            </p>
           )}
           {subtitulo && <p className="mt-1 font-mono text-xs text-white/80">{subtitulo}</p>}
           {enlaceUrl && enlaceTexto && (
-            <p className="mt-3 inline-flex items-center gap-1 font-mono text-xs uppercase tracking-widest">
+            <p className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-widest sm:mt-3 sm:text-xs">
               {enlaceTexto}
               <ArrowUpRight size={14} aria-hidden="true" />
             </p>
