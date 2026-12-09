@@ -5,7 +5,7 @@ import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden mt-24 border-t border-primary/25 text-[#2E1065] bg-[linear-gradient(100deg,#F3EFFF_0%,#E9E1FE_35%,#D9CCFC_70%,#B9A3FA_100%)]">
+    <footer className="relative overflow-hidden mt-8 md:mt-24 border-t border-primary/25 text-[#2E1065] bg-[linear-gradient(100deg,#F3EFFF_0%,#E9E1FE_35%,#D9CCFC_70%,#B9A3FA_100%)]">
       <div className="relative container mx-auto px-4 py-12 max-w-5xl">
         <div className="grid grid-cols-1 md:grid-cols-[auto_auto_auto] md:justify-center gap-8 md:gap-x-48">
           {/* Marca */}

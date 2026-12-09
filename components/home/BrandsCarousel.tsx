@@ -30,12 +30,12 @@ export function BrandsCarousel({ marcas }: Props) {
   const renderMitad = (duplicada: boolean) => (
     <ul aria-hidden={duplicada || undefined} className="flex shrink-0 items-center">
       {base.map((m, i) => (
-        <li key={`${m.id}-${i}`} className="px-6 md:px-8">
+        <li key={`${m.id}-${i}`} className="px-3 sm:px-6 md:px-8">
           <Link
             href={`/productos?marca=${m.slug}`}
             tabIndex={duplicada ? -1 : undefined}
             aria-label={duplicada ? undefined : `Ver productos de ${m.nombre}`}
-            className="group relative flex h-28 w-72 items-center justify-center md:h-32 md:w-80"
+            className="group relative flex h-20 w-44 items-center justify-center sm:h-28 sm:w-72 md:h-32 md:w-80"
           >
             <div
               className="relative transition-transform duration-300 group-hover:scale-105"
@@ -50,7 +50,7 @@ export function BrandsCarousel({ marcas }: Props) {
                 fill
                 loading="eager"
                 unoptimized={m.logoUrl.endsWith('.svg')}
-                sizes="(min-width: 768px) 320px, 288px"
+                sizes="(min-width: 768px) 320px, (min-width: 640px) 288px, 176px"
                 className="object-contain opacity-60 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0"
               />
             </div>
@@ -61,19 +61,19 @@ export function BrandsCarousel({ marcas }: Props) {
   )
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-16">
-      <h2 className="mb-8 font-heading text-3xl font-bold uppercase md:text-4xl">
+    <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:py-12 md:py-16">
+      <h2 className="mb-5 font-heading text-xl font-bold uppercase leading-none sm:mb-8 sm:text-3xl md:text-4xl">
         Marcas
       </h2>
 
       <div className="relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[8%] bg-gradient-to-r from-background to-transparent"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-background to-transparent sm:w-[8%]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-[8%] bg-gradient-to-l from-background to-transparent"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-background to-transparent sm:w-[8%]"
         />
         <div
           className="flex w-max animate-marquee hover:[animation-play-state:paused]"

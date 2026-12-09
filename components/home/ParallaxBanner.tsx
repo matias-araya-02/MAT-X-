@@ -37,7 +37,7 @@ export function ParallaxBanner({ banner }: Props) {
 
   const seccion = (
     <section
-      className="relative h-[calc(var(--alto)*0.75)] w-full overflow-hidden bg-zinc-900 md:h-[var(--alto)]"
+      className="relative h-[clamp(210px,calc(var(--alto)*0.56),290px)] w-full overflow-hidden bg-zinc-900 sm:h-[calc(var(--alto)*0.75)] md:h-[var(--alto)]"
       style={{ '--alto': `${altura}px` } as CSSProperties}
     >
       <ParallaxImage src={imagenUrl} intensidad={intensidad} />
@@ -50,17 +50,22 @@ export function ParallaxBanner({ banner }: Props) {
       />
 
       {hayTexto && (
-        <div className="relative z-10 flex h-full flex-col items-center justify-center gap-4 px-4 text-center text-white">
+        <div className="relative z-10 flex h-full flex-col items-center justify-center gap-2.5 px-4 text-center text-white sm:gap-4">
           {titulo && (
-            <h2 className="max-w-3xl font-heading text-3xl font-bold uppercase md:text-5xl">
+            <h2 className="max-w-3xl font-heading text-xl font-bold uppercase leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] sm:text-3xl md:text-4xl lg:text-5xl">
               {titulo}
             </h2>
           )}
           {subtitulo && (
-            <p className="max-w-2xl font-mono text-sm text-white/85 md:text-base">{subtitulo}</p>
+            <p className="max-w-2xl font-mono text-xs text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] sm:text-sm md:text-base">
+              {subtitulo}
+            </p>
           )}
           {hayBoton && (
-            <Link href={botonUrl!} className="btn-primary mt-2 px-8">
+            <Link
+              href={botonUrl!}
+              className="btn-primary mt-1 !px-5 !py-2 text-xs sm:mt-2 sm:!px-8 sm:!py-3 sm:text-sm"
+            >
               {botonTexto}
             </Link>
           )}
@@ -70,6 +75,8 @@ export function ParallaxBanner({ banner }: Props) {
   )
 
   // Alineado con el resto de las secciones, o de borde a borde
-  if (anchoCompleto) return <div className="py-16">{seccion}</div>
-  return <div className="mx-auto w-full max-w-7xl px-4 py-16">{seccion}</div>
+  if (anchoCompleto) return <div className="py-4 sm:py-10 md:py-16">{seccion}</div>
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:py-10 md:py-16">{seccion}</div>
+  )
 }
