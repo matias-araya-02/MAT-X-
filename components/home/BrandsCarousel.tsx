@@ -30,25 +30,24 @@ export function BrandsCarousel({ marcas }: Props) {
   const renderMitad = (duplicada: boolean) => (
     <ul aria-hidden={duplicada || undefined} className="flex shrink-0 items-center">
       {base.map((m, i) => (
-        <li key={`${m.id}-${i}`} className="px-3 sm:px-6 md:px-8">
+        <li key={`${m.id}-${i}`} className="px-2 sm:px-6 md:px-8">
           <Link
             href={`/productos?marca=${m.slug}`}
             tabIndex={duplicada ? -1 : undefined}
             aria-label={duplicada ? undefined : `Ver productos de ${m.nombre}`}
-            className="group relative flex h-20 w-44 items-center justify-center sm:h-28 sm:w-72 md:h-32 md:w-80"
+            className="group relative flex h-20 w-36 items-center justify-center sm:h-28 sm:w-72 md:h-32 md:w-80"
           >
             <div
               className="relative transition-transform duration-300 group-hover:scale-105"
               style={{
-                width: `${m.logoEscala ?? 80}%`,
-                height: `${m.logoEscala ?? 80}%`,
+                width: `${m.logoEscala ?? 90}%`,
+                height: `${m.logoEscala ?? 90}%`,
               }}
             >
               <Image
                 src={m.logoUrl}
                 alt={duplicada ? '' : m.nombre}
                 fill
-                loading="eager"
                 unoptimized={m.logoUrl.endsWith('.svg')}
                 sizes="(min-width: 768px) 320px, (min-width: 640px) 288px, 176px"
                 className="object-contain opacity-60 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0"
@@ -76,7 +75,7 @@ export function BrandsCarousel({ marcas }: Props) {
           className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-background to-transparent sm:w-[8%]"
         />
         <div
-          className="flex w-max animate-marquee hover:[animation-play-state:paused]"
+          className="flex w-max animate-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] motion-reduce:animate-none"
           style={{ animationDuration: `${duracion}s` }}
         >
           {renderMitad(false)}
