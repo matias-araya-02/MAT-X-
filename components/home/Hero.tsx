@@ -74,8 +74,8 @@ export function Hero({ slides = [] }: Props) {
             {/* Con producto a la derecha el título se achica en pantallas medianas para que entre */}
             <h1
               className={`font-heading text-[clamp(2.25rem,12vw,3.5rem)] font-bold uppercase leading-[0.95] sm:text-6xl sm:leading-none ${conSlides
-                ? 'md:text-8xl lg:text-6xl xl:text-7xl 2xl:text-8xl'
-                : 'md:text-8xl'
+                  ? 'md:text-8xl lg:text-6xl xl:text-7xl 2xl:text-8xl'
+                  : 'md:text-8xl'
                 }`}
             >
               Subí el nivel
@@ -92,28 +92,18 @@ export function Hero({ slides = [] }: Props) {
               </span>
             </p>
 
-            {/* Celular: botón compacto + link de texto al lado. Desde sm: dos botones como siempre */}
-            <div className="mt-5 flex items-center gap-5 sm:mt-10 sm:gap-4">
+            {/* Celular: botón compacto con flecha + botón con recuadro, ambos de 44px. Desde sm: tamaño normal */}
+            <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-10 sm:gap-4">
               <Link
                 href="/productos"
-                className="btn-primary inline-flex min-h-[44px] items-center justify-center gap-3 whitespace-nowrap !px-5 text-sm sm:min-h-0 sm:!px-6 sm:text-base"
+                className="btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap !px-4 text-xs sm:min-h-0 sm:gap-0 sm:!px-6 sm:text-base"
               >
                 Ver productos
                 <ArrowRight size={16} aria-hidden className="sm:hidden" />
               </Link>
-
-              {/* Celular: link de texto */}
               <ScrollLink
                 href="#mas-vendidos"
-                className="py-3 font-mono text-xs font-medium uppercase tracking-widest text-primary underline underline-offset-4 sm:hidden"
-              >
-                Más vendidos
-              </ScrollLink>
-
-              {/* Desde sm: botón de siempre */}
-              <ScrollLink
-                href="#mas-vendidos"
-                className="btn-outline hidden min-w-0 items-center justify-center whitespace-nowrap text-center sm:flex sm:!px-6 sm:text-base"
+                className="btn-outline inline-flex min-h-[44px] items-center justify-center whitespace-nowrap !px-4 text-xs sm:min-h-0 sm:!px-6 sm:text-base"
               >
                 Más vendidos
               </ScrollLink>
