@@ -48,9 +48,10 @@ const VER = {
 }
 
 // ── Intensidad de los elementos decorativos (de 0 a 1) ────────────────────
-const OPACIDAD_PALABRA = 0.08 // palabra gigante de fondo
+const OPACIDAD_PALABRA = 0.08 // palabra gigante de fondo (desde sm)
+const OPACIDAD_PALABRA_MOVIL = 0.12 // palabra gigante de fondo (celular)
 const OPACIDAD_VECINOS = 0.2 // productos que asoman a los costados
-const OPACIDAD_RESPLANDOR = 0.16 // resplandor violeta detrás del producto
+const OPACIDAD_RESPLANDOR = 0.2 // resplandor violeta detrás del producto
 const OPACIDAD_SOMBRA = 0.16 // sombra en el piso
 
 // ── Arrastre ──────────────────────────────────────────────────────────────
@@ -60,14 +61,20 @@ const UMBRAL_INICIO = 6
 const UMBRAL_ARRASTRE = 0.12
 
 // ── Composición (en % de la altura del escenario) ─────────────────────────
-// Distancia desde arriba a la que va la palabra gigante de fondo
+// Distancia desde arriba a la que va la palabra gigante de fondo.
+// En celular baja para quedar detrás del teclado (probá entre 14 y 30).
 const PALABRA_TOP = 6
+const PALABRA_TOP_MOVIL = 6
 // Zona donde se dibuja el producto. Subir PRODUCTO_TOP lo baja y deja más lugar a la palabra
 const PRODUCTO_TOP = 16
+const PRODUCTO_TOP_MOVIL = 12
 const PRODUCTO_BOTTOM = 3
 
-// Cada slide mide 76% del escenario y los vecinos se desplazan 72% de su propio ancho
-const ESPACIADO = 0.76 * 0.72
+// Ancho de cada slide como fracción del escenario (debe coincidir con las clases w-[...] del JSX)
+const ANCHO_SLIDE = 0.76
+const ANCHO_SLIDE_MOVIL = 0.9
+// Los vecinos se desplazan 72% de su propio ancho
+const DESPLAZAMIENTO_VECINO = 0.72
 
 // Difuminado de los costados del escenario
 const DIFUMINADO_LATERAL =
@@ -128,6 +135,8 @@ export function HeroShowcase({ slides }: Props) {
   const [enPantalla, setEnPantalla] = useState(true)
   const [pestanaVisible, setPestanaVisible] = useState(true)
   const [reducido, setReducido] = useState(false)
+  // Celular (< 640px): el slide es más ancho, y eso cambia cuánto hay que arrastrar
+  const [movil, setMovil] = useState(false)
   // Arrastre: progreso entre -1 y 1 (1 = un slide completo hacia la derecha)
   const [arrastrando, setArrastrando] = useState(false)
   const [arrastre, setArrastre] = useState(0)
@@ -151,6 +160,15 @@ export function HeroShowcase({ slides }: Props) {
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     const actualizar = () => setReducido(mq.matches)
+    actualizar()
+    mq.addEventListener('change', actualizar)
+    return () => mq.removeEventListener('change', actualizar)
+  }, [])
+
+  // Detecta si estamos en celular (mismo corte que el breakpoint sm de Tailwind)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    const actualizar = () => setMovil(mq.matches)
     actualizar()
     mq.addEventListener('change', actualizar)
     return () => mq.removeEventListener('change', actualizar)
@@ -217,7 +235,9 @@ export function HeroShowcase({ slides }: Props) {
       setArrastrando(true)
     }
 
-    setArrastre(Math.max(-1, Math.min(1, dx / (d.ancho * ESPACIADO))))
+    // Distancia entre un slide y su vecino (depende del ancho del slide)
+    const espaciado = (movil ? ANCHO_SLIDE_MOVIL : ANCHO_SLIDE) * DESPLAZAMIENTO_VECINO
+    setArrastre(Math.max(-1, Math.min(1, dx / (d.ancho * espaciado))))
   }
 
   function terminarArrastre(e: ReactPointerEvent<HTMLDivElement>, cancelado: boolean) {
@@ -278,9 +298,9 @@ export function HeroShowcase({ slides }: Props) {
     >
       <style>{ESTILOS}</style>
 
-      {/* Escenario */}
+      {/* Escenario (4/3 en celular para que el producto sea más grande; 16/11 desde sm) */}
       <div
-        className="relative aspect-[16/11] w-full touch-pan-y select-none overflow-hidden [container-type:inline-size]"
+        className="relative aspect-[4/3] w-full touch-pan-y select-none overflow-hidden [container-type:inline-size] sm:aspect-[16/11]"
         style={{ cursor: n > 1 ? (arrastrando ? 'grabbing' : 'grab') : undefined }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -298,11 +318,19 @@ export function HeroShowcase({ slides }: Props) {
           }}
         />
 
-        {/* Palabra gigante de fondo (arriba, para que el teclado no la tape) */}
+        {/* Palabra gigante de fondo: detrás del producto en celular, arriba desde sm
+            (la intensidad la da este contenedor) */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0"
-          style={{ top: `${PALABRA_TOP}%` }}
+          className="pointer-events-none absolute inset-x-0 [opacity:var(--palabra-op-m)] [top:var(--palabra-top-m)] sm:[opacity:var(--palabra-op)] sm:[top:var(--palabra-top)]"
+          style={
+            {
+              '--palabra-top': `${PALABRA_TOP}%`,
+              '--palabra-top-m': `${PALABRA_TOP_MOVIL}%`,
+              '--palabra-op': OPACIDAD_PALABRA,
+              '--palabra-op-m': OPACIDAD_PALABRA_MOVIL,
+            } as CSSProperties
+          }
         >
           {slides.map((s, i) => {
             const largo = Math.max(s.palabra.length, 3)
@@ -313,7 +341,7 @@ export function HeroShowcase({ slides }: Props) {
                 className="absolute inset-x-0 top-0 block select-none whitespace-nowrap text-center font-heading font-bold uppercase leading-none tracking-tight"
                 style={{
                   // Mismo violeta que "primary" (#7C3AED)
-                  color: `rgb(124 58 237 / ${OPACIDAD_PALABRA})`,
+                  color: 'rgb(124 58 237)',
                   fontSize: `min(30cqw, ${ajuste}cqw)`,
                   opacity: i === active ? 1 : 0,
                   transform: i === active ? 'translateY(0)' : 'translateY(14px)',
@@ -338,7 +366,14 @@ export function HeroShowcase({ slides }: Props) {
         {/* Productos (con los costados difuminados) */}
         <div
           className="absolute inset-0"
-          style={{ maskImage: DIFUMINADO_LATERAL, WebkitMaskImage: DIFUMINADO_LATERAL }}
+          style={
+            {
+              maskImage: DIFUMINADO_LATERAL,
+              WebkitMaskImage: DIFUMINADO_LATERAL,
+              '--producto-top': `${PRODUCTO_TOP}%`,
+              '--producto-top-m': `${PRODUCTO_TOP_MOVIL}%`,
+            } as CSSProperties
+          }
         >
           {slides.map((s, i) => {
             const d = offsetDe(i, active, n)
@@ -356,9 +391,9 @@ export function HeroShowcase({ slides }: Props) {
               <div
                 key={s.id}
                 aria-hidden={!esActivo}
-                className="absolute left-[12%] w-[76%]"
+                // Si cambiás estos anchos, actualizá ANCHO_SLIDE y ANCHO_SLIDE_MOVIL arriba
+                className="absolute left-[5%] w-[90%] [top:var(--producto-top-m)] sm:left-[12%] sm:w-[76%] sm:[top:var(--producto-top)]"
                 style={{
-                  top: `${PRODUCTO_TOP}%`,
                   bottom: `${PRODUCTO_BOTTOM}%`,
                   ...estiloSlide(dc),
                   transition: transicionSlide,
@@ -371,7 +406,7 @@ export function HeroShowcase({ slides }: Props) {
                   fill
                   priority={i === 0}
                   draggable={false}
-                  sizes="(min-width: 1024px) 40vw, 90vw"
+                  sizes="(min-width: 1024px) 40vw, 100vw"
                   className="object-contain drop-shadow-[0_20px_26px_rgba(24,24,27,0.18)]"
                 />
 
@@ -398,44 +433,51 @@ export function HeroShowcase({ slides }: Props) {
         </div>
       </div>
 
-      {/* Datos del producto */}
+      {/* Datos del producto: tarjeta en una columna (en celular con margen lateral porque el showcase sale del padding) */}
       <div
         aria-live={corriendo ? 'off' : 'polite'}
         aria-atomic="true"
-        className="mx-auto mt-4 w-full max-w-xl border-t border-primary/15 pt-9"
+        className="mx-4 mt-2 border border-primary/15 bg-white/70 p-4 backdrop-blur-sm sm:mx-0 sm:mt-4 sm:p-6"
       >
         {/*
-          Dos columnas con la misma estructura (sm en adelante):
+          Celular: una sola columna, todo alineado a la izquierda
+            nombre ↗
+            categoría · marca
+            [-5%] precio  precio anterior
+            [ $X con transferencia ]
+
+          Desde sm: dos columnas con la misma estructura de siempre
             fila 1 (grande)  → nombre            | [etiqueta] [precio anterior] precio
             fila 2 (leyenda) → categoría · marca | precio por transferencia
-          Las dos filas comparten línea base. En celular se apila a la izquierda.
         */}
         <Link
           key={actual.id}
           href={`/productos/${actual.slug}`}
-          className={`group grid grid-cols-1 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-6 ${animar ? 'hero-bar-in' : ''
+          className={`group grid grid-cols-1 items-baseline gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6 sm:gap-y-1.5 ${animar ? 'hero-bar-in' : ''
             }`}
         >
           {/* Nombre */}
           <div className="flex min-w-0 items-center gap-2 sm:col-start-1 sm:row-start-1">
-            <p className="line-clamp-2 font-heading text-xl font-bold uppercase leading-tight transition-colors group-hover:text-primary sm:text-2xl 2xl:text-3xl">
+            <p className="line-clamp-2 font-heading text-lg font-bold uppercase leading-tight transition-colors group-hover:text-primary sm:text-2xl 2xl:text-3xl">
               {actual.nombre}
             </p>
-            <ArrowUpRight className="h-5 w-5 shrink-0 text-primary transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 2xl:h-6 2xl:w-6" />
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-primary transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:h-5 sm:w-5 2xl:h-6 2xl:w-6" />
           </div>
 
           {/* Categoría y marca */}
-          <p className="min-w-0 truncate font-mono text-xs font-medium uppercase tracking-widest text-primary sm:col-start-1 sm:row-start-2 sm:text-sm">
+          <p className="min-w-0 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-primary sm:col-start-1 sm:row-start-2 sm:truncate sm:text-sm sm:tracking-widest">
             {VER.numero && `${String(active + 1).padStart(2, '0')} · `}
             {actual.marca ? `${actual.categoria} · ${actual.marca}` : actual.categoria}
           </p>
 
           {/* Precio (con la etiqueta a la izquierda y el precio anterior a la derecha) */}
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 sm:col-start-2 sm:row-start-1 sm:mt-0 sm:flex-nowrap sm:justify-end">
+          <div className="mt-1 flex flex-wrap items-baseline justify-start gap-x-2.5 gap-y-1 sm:col-start-2 sm:row-start-1 sm:mt-0 sm:flex-nowrap sm:justify-end">
             {VER.badgeDescuento && conDescuento && (
-              <span className="badge-discount self-center">-{actual.descuento}%</span>
+              <span className="badge-discount self-center !px-1.5 !text-[10px] sm:!px-2 sm:!text-xs">
+                -{actual.descuento}%
+              </span>
             )}
-            <span className="font-sans text-2xl font-bold leading-none text-text 2xl:text-3xl">
+            <span className="font-sans text-2xl font-bold leading-none text-text sm:text-2xl 2xl:text-3xl">
               ${actual.precioFinal.toLocaleString('es-AR')}
             </span>
             {VER.precioAnterior && conDescuento && (
@@ -445,9 +487,9 @@ export function HeroShowcase({ slides }: Props) {
             )}
           </div>
 
-          {/* Precio por transferencia */}
+          {/* Precio por transferencia (chip verde) */}
           {VER.precioTransferencia && actual.precioTransferencia && (
-            <p className="font-mono text-sm text-green-600 sm:col-start-2 sm:row-start-2 sm:text-right sm:text-base">
+            <p className="mt-1 w-fit justify-self-start bg-green-50 px-2 py-1 font-mono text-xs text-green-700 sm:col-start-2 sm:row-start-2 sm:mt-0 sm:justify-self-end sm:text-base">
               ${actual.precioTransferencia.toLocaleString('es-AR')} con transferencia
             </p>
           )}
@@ -456,7 +498,7 @@ export function HeroShowcase({ slides }: Props) {
 
       {/* Controles */}
       {n > 1 && (
-        <div className="mt-8 flex items-center justify-center gap-2">
+        <div className="mt-4 flex items-center justify-center gap-2 sm:mt-8">
           {VER.flechas && (
             <button
               type="button"
@@ -471,19 +513,18 @@ export function HeroShowcase({ slides }: Props) {
           <div role="group" aria-label="Elegir producto" className="flex items-center">
             {slides.map((s, i) => (
               <button
-  key={s.id}
-  type="button"
-  onClick={() => ir(i)}
-  aria-label={`Ver ${s.nombre}`}
-  aria-current={i === active}
-  className="px-[3px] py-2"
->
-  <span
-    className={`block h-1.5 transition-all duration-300 ${
-      i === active ? 'w-5 bg-primary' : 'w-1.5 bg-primary/30 hover:bg-primary/60'
-    }`}
-  />
-</button>
+                key={s.id}
+                type="button"
+                onClick={() => ir(i)}
+                aria-label={`Ver ${s.nombre}`}
+                aria-current={i === active}
+                className="px-[3px] py-2"
+              >
+                <span
+                  className={`block h-1.5 transition-all duration-300 ${i === active ? 'w-6 bg-primary' : 'w-1.5 bg-primary/30 hover:bg-primary/60'
+                    }`}
+                />
+              </button>
             ))}
           </div>
 

@@ -98,10 +98,12 @@ export function ProductCard({ producto, descuentoTransferencia = 0 }: Props) {
               )}
             </div>
 
+            {/* Precio por transferencia: chip verde suave (mismo lenguaje que el hero).
+                Para volver al texto suelto en desktop, agregá: sm:bg-transparent sm:p-0 sm:text-green-600 */}
             {precioTransferencia && (
-              <p className="mt-1 flex items-start gap-1 font-mono text-[10px] leading-snug text-green-600 sm:mt-2 sm:gap-1.5 sm:text-[15px]">
+              <p className="mt-1.5 flex w-fit max-w-full items-baseline gap-1 bg-green-50 px-1.5 py-0.5 font-mono text-[10px] leading-snug text-green-700 sm:mt-2 sm:gap-1.5 sm:px-2 sm:text-[15px]">
                 <span
-                  className="-translate-y-0.5 shrink-0 text-[10px] font-bold leading-none text-primary sm:-translate-y-1.5 sm:text-sm"
+                  className="shrink-0 text-[10px] font-bold leading-none text-primary sm:text-sm"
                   aria-hidden="true"
                 >
                   ↳
