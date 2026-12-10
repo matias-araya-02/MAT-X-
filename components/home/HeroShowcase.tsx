@@ -437,7 +437,7 @@ export function HeroShowcase({ slides }: Props) {
       <div
         aria-live={corriendo ? 'off' : 'polite'}
         aria-atomic="true"
-        className="mx-4 mt-2 border border-primary/15 bg-white/70 p-4 backdrop-blur-sm sm:mx-0 sm:mt-4 sm:p-6"
+        className="relative mx-4 mt-2 pt-4 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-primary/40 before:to-transparent sm:mx-auto sm:mt-4 sm:max-w-xl sm:pt-6"
       >
         {/*
           Celular: una sola columna, todo alineado a la izquierda
@@ -453,11 +453,10 @@ export function HeroShowcase({ slides }: Props) {
         <Link
           key={actual.id}
           href={`/productos/${actual.slug}`}
-          className={`group grid grid-cols-1 items-baseline gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6 sm:gap-y-1.5 ${animar ? 'hero-bar-in' : ''
-            }`}
+          className={`group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 sm:items-baseline sm:gap-x-6 ${animar ? 'hero-bar-in' : ''}`}
         >
           {/* Nombre */}
-          <div className="flex min-w-0 items-center gap-2 sm:col-start-1 sm:row-start-1">
+          <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2">
             <p className="line-clamp-2 font-heading text-lg font-bold uppercase leading-tight transition-colors group-hover:text-primary sm:text-2xl 2xl:text-3xl">
               {actual.nombre}
             </p>
@@ -465,19 +464,19 @@ export function HeroShowcase({ slides }: Props) {
           </div>
 
           {/* Categoría y marca */}
-          <p className="min-w-0 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-primary sm:col-start-1 sm:row-start-2 sm:truncate sm:text-sm sm:tracking-widest">
+          <p className="col-start-1 row-start-2 min-w-0 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-primary sm:truncate sm:text-sm sm:tracking-widest">
             {VER.numero && `${String(active + 1).padStart(2, '0')} · `}
             {actual.marca ? `${actual.categoria} · ${actual.marca}` : actual.categoria}
           </p>
 
-          {/* Precio (con la etiqueta a la izquierda y el precio anterior a la derecha) */}
-          <div className="mt-1 flex flex-wrap items-baseline justify-start gap-x-2.5 gap-y-1 sm:col-start-2 sm:row-start-1 sm:mt-0 sm:flex-nowrap sm:justify-end">
+          {/* Precio: en celular va arriba y la etiqueta con el precio anterior debajo */}
+          <div className="col-start-2 row-span-2 row-start-1 flex max-w-[8rem] flex-wrap items-center justify-end gap-x-2 gap-y-1.5 sm:row-span-1 sm:max-w-none sm:flex-nowrap sm:items-baseline sm:gap-x-2.5">
             {VER.badgeDescuento && conDescuento && (
               <span className="badge-discount self-center !px-1.5 !text-[10px] sm:!px-2 sm:!text-xs">
                 -{actual.descuento}%
               </span>
             )}
-            <span className="font-sans text-2xl font-bold leading-none text-text sm:text-2xl 2xl:text-3xl">
+            <span className="order-first w-full text-right font-sans text-2xl font-bold leading-none text-text sm:order-none sm:w-auto 2xl:text-3xl">
               ${actual.precioFinal.toLocaleString('es-AR')}
             </span>
             {VER.precioAnterior && conDescuento && (
@@ -487,9 +486,9 @@ export function HeroShowcase({ slides }: Props) {
             )}
           </div>
 
-          {/* Precio por transferencia (chip verde) */}
+          {/* Precio por transferencia */}
           {VER.precioTransferencia && actual.precioTransferencia && (
-            <p className="mt-1 w-fit justify-self-start bg-green-50 px-2 py-1 font-mono text-xs text-green-700 sm:col-start-2 sm:row-start-2 sm:mt-0 sm:justify-self-end sm:text-base">
+            <p className="col-span-2 row-start-3 mt-1 bg-green-50 px-2 py-1.5 text-center font-mono text-xs text-green-700 sm:col-span-1 sm:col-start-2 sm:row-start-2 sm:mt-0 sm:justify-self-end sm:py-1 sm:text-base">
               ${actual.precioTransferencia.toLocaleString('es-AR')} con transferencia
             </p>
           )}
