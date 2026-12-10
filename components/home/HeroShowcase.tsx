@@ -453,7 +453,7 @@ export function HeroShowcase({ slides }: Props) {
         <Link
           key={actual.id}
           href={`/productos/${actual.slug}`}
-          className={`group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 sm:items-baseline sm:gap-x-6 ${animar ? 'hero-bar-in' : ''}`}
+          className={`group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 sm:items-baseline sm:gap-x-6 ${animar ? 'hero-bar-in' : ''}`}
         >
           {/* Nombre */}
           <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2">
@@ -464,23 +464,23 @@ export function HeroShowcase({ slides }: Props) {
           </div>
 
           {/* Categoría y marca */}
-          <p className="col-start-1 row-start-2 min-w-0 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-primary sm:truncate sm:text-sm sm:tracking-widest">
+          <p className="col-start-1 row-start-2 min-w-0 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-primary sm:truncate sm:text-sm sm:tracking-widest">
             {VER.numero && `${String(active + 1).padStart(2, '0')} · `}
             {actual.marca ? `${actual.categoria} · ${actual.marca}` : actual.categoria}
           </p>
 
-          {/* Precio: en celular va arriba y la etiqueta con el precio anterior debajo */}
-          <div className="col-start-2 row-span-2 row-start-1 flex max-w-[8rem] flex-wrap items-center justify-end gap-x-2 gap-y-1.5 sm:row-span-1 sm:max-w-none sm:flex-nowrap sm:items-baseline sm:gap-x-2.5">
+          {/* Precio: etiqueta, precio y precio anterior en una línea */}
+          <div className="col-start-2 row-start-1 flex items-baseline justify-end gap-x-1.5 sm:gap-x-2.5">
             {VER.badgeDescuento && conDescuento && (
               <span className="badge-discount self-center !px-1.5 !text-[10px] sm:!px-2 sm:!text-xs">
                 -{actual.descuento}%
               </span>
             )}
-            <span className="order-first w-full text-right font-sans text-2xl font-bold leading-none text-text sm:order-none sm:w-auto 2xl:text-3xl">
+            <span className="font-sans text-xl font-bold leading-none text-text sm:text-2xl 2xl:text-3xl">
               ${actual.precioFinal.toLocaleString('es-AR')}
             </span>
             {VER.precioAnterior && conDescuento && (
-              <span className="font-mono text-xs text-muted line-through sm:text-sm">
+              <span className="font-mono text-[10px] text-muted line-through sm:text-sm">
                 ${actual.precio.toLocaleString('es-AR')}
               </span>
             )}
@@ -488,8 +488,9 @@ export function HeroShowcase({ slides }: Props) {
 
           {/* Precio por transferencia */}
           {VER.precioTransferencia && actual.precioTransferencia && (
-            <p className="col-span-2 row-start-3 mt-1 bg-green-50 px-2 py-1.5 text-center font-mono text-xs text-green-700 sm:col-span-1 sm:col-start-2 sm:row-start-2 sm:mt-0 sm:justify-self-end sm:py-1 sm:text-base">
-              ${actual.precioTransferencia.toLocaleString('es-AR')} con transferencia
+            <p className="col-start-2 row-start-2 justify-self-end bg-green-50 px-2 py-1 font-mono text-[11px] text-green-700 sm:text-base">
+              ${actual.precioTransferencia.toLocaleString('es-AR')}{' '}
+              <span className="hidden sm:inline">con </span>transferencia
             </p>
           )}
         </Link>
