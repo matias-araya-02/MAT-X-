@@ -42,7 +42,7 @@ function clasesItem(variante: Variante, activo: boolean) {
     return `relative font-sans text-sm font-medium uppercase tracking-wider transition-colors hover:text-primary after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:origin-left after:bg-primary after:transition-transform after:duration-300 ${activo ? 'text-primary after:scale-x-100' : 'text-muted after:scale-x-0'
       }`
   }
-  return `relative flex items-center border-b border-primary/10 py-4 pl-4 font-heading text-2xl font-bold uppercase leading-none transition-colors hover:text-primary ${activo
+  return `relative flex items-center border-b border-primary/10 py-3 pl-3 font-heading text-xl font-medium uppercase leading-none tracking-wide transition-colors hover:text-primary ${activo
       ? 'text-primary before:absolute before:left-0 before:top-1/2 before:h-6 before:w-1 before:-translate-y-1/2 before:bg-primary'
       : 'text-text'
     }`
@@ -166,11 +166,7 @@ function PanelMovil({ abierto, onCerrar, whatsappHref }: PanelProps) {
         </div>
 
         {/* Links */}
-        <nav aria-label="Categorías" className="flex-1 overflow-y-auto px-4 py-6">
-          <p className="mb-3 flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-primary">
-            <span aria-hidden className="h-px w-8 bg-primary" />
-            Categorías
-          </p>
+        <nav aria-label="Navegación" className="flex-1 overflow-y-auto px-4 py-5">
           <ul>
             {CATEGORIAS.map((cat) => (
               <li key={cat.slug}>
@@ -189,7 +185,7 @@ function PanelMovil({ abierto, onCerrar, whatsappHref }: PanelProps) {
           <Link
             href="/productos"
             onClick={onCerrar}
-            className="mt-6 flex min-h-[48px] items-center justify-between bg-primary px-4 font-mono text-sm font-medium uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+            className="mt-4 flex min-h-[44px] items-center justify-between bg-primary px-3 font-mono text-xs font-medium uppercase tracking-widest text-white transition-opacity hover:opacity-90"
           >
             Ver todo
             <ArrowRight size={18} aria-hidden />

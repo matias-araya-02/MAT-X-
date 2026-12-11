@@ -6,12 +6,18 @@ import { SmoothScroll } from '@/components/layout/SmoothScroll'
 import { LogoLoader } from '@/components/layout/LogoLoader'
 import { FavoritosSync } from '@/components/layout/FavoritosSync'
 import { WhatsAppFloat } from '@/components/layout/WhatsAppFloat'
+import { prisma } from '@/lib/prisma'
 
-export default function StoreLayout({
+export default async function StoreLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const config = await prisma.config.findUnique({
+    where: { id: 1 },
+    select: { descuentoTransferencia: true },
+  })
+
   return (
     <>
       <FavoritosSync />
@@ -21,7 +27,7 @@ export default function StoreLayout({
       <Navbar />
       <main className="min-h-screen">{children}</main>
       <Footer />
-      <CartDrawer />
+      <CartDrawer descuentoTransferencia={config?.descuentoTransferencia ?? 0} />
       <WhatsAppFloat />
     </>
   )

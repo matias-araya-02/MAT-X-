@@ -114,6 +114,7 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
               <CartItem
                 key={`${item.productoId}-${item.varianteId}`}
                 item={item}
+                descuentoTransferencia={descuentoTransferencia}
               />
             ))
           )}
@@ -121,41 +122,36 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-primary/20 space-y-3">
-            {/* Total (con efectivo o transferencia si hay descuento) */}
-            <div className="flex items-baseline justify-between">
-              <span className="font-mono text-lg font-bold text-muted">Total</span>
-              <span className="font-sans text-3xl font-bold leading-none text-text">
+          <div className="border-t border-primary/20 px-4 pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+            {/* Total */}
+            <p className="font-mono text-[11px] text-muted">
+              {totalTransferencia !== null ? 'Efectivo o transferencia' : 'Total'}
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span
+                className={`font-sans text-2xl font-bold leading-none ${totalTransferencia !== null ? 'text-green-600' : 'text-text'
+                  }`}
+              >
                 ${totalMostrado.toLocaleString('es-AR')}
               </span>
+              {ahorro > 0 && (
+                <span className="bg-green-50 px-1.5 py-0.5 font-mono text-[10px] text-green-700">
+                  Ahorrás ${ahorro.toLocaleString('es-AR')}
+                </span>
+              )}
             </div>
 
             {totalTransferencia !== null && (
-              <>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-xs text-muted">Efectivo o transferencia</span>
-                  {ahorro > 0 && (
-                    <span className="bg-green-50 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wide text-green-700">
-                      Ahorrás ${ahorro.toLocaleString('es-AR')}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between border-t border-dashed border-primary/20 pt-3 font-mono text-sm">
-                  <span className="text-muted">Precio con tarjeta</span>
-                  <span className="font-bold text-text">
-                    ${totalTarjeta.toLocaleString('es-AR')}
-                  </span>
-                </div>
-              </>
+              <div className="mt-2 flex items-center justify-between font-mono text-xs">
+                <span className="text-muted">Precio con efectivo</span>
+                <span className="font-bold text-text">
+                  ${totalTarjeta.toLocaleString('es-AR')}
+                </span>
+              </div>
             )}
 
-            <p className="font-mono text-xs text-muted">
-              * El precio final lo confirma el vendedor por WhatsApp.
-            </p>
-
             {error && (
-              <p className="font-mono text-xs text-red-500 bg-red-50 p-2 rounded">
+              <p className="mt-2 rounded bg-red-50 p-2 font-mono text-xs text-red-500">
                 {error}
               </p>
             )}
@@ -163,16 +159,16 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
             <button
               onClick={handleCheckout}
               disabled={loading}
-              className="btn-primary flex w-full items-center justify-center gap-2 whitespace-nowrap !px-3 text-sm disabled:cursor-not-allowed disabled:opacity-60 sm:text-base"
+              className="btn-primary mt-3 flex w-full items-center justify-center gap-2 whitespace-nowrap !px-3 !py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
                 <>
-                  <Loader2 size={18} className="animate-spin" />
+                  <Loader2 size={16} className="animate-spin" />
                   Procesando...
                 </>
               ) : (
                 <>
-                  <WhatsAppIcon size={18} />
+                  <WhatsAppIcon size={16} />
                   Consultar por WhatsApp
                 </>
               )}
@@ -181,11 +177,15 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
             <button
               onClick={clearCart}
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 py-1 font-mono text-sm text-muted hover:text-red-500 transition-colors disabled:opacity-40"
+              className="mt-1 flex w-full items-center justify-center gap-2 py-1.5 font-mono text-xs text-muted transition-colors hover:text-red-500 disabled:opacity-40"
             >
-              <Trash2 size={14} strokeWidth={2} />
+              <Trash2 size={13} strokeWidth={2} />
               Vaciar carrito
             </button>
+
+            <p className="text-center font-mono text-[10px] text-muted">
+              El precio final lo confirma el vendedor por WhatsApp.
+            </p>
           </div>
         )}
       </aside>
