@@ -26,8 +26,8 @@ export function OrdenSelect({ valor }: { valor: string }) {
     }
 
     return (
-        <label className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted">
-            Ordenar por
+        <label className="flex shrink-0 items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted">
+            <span className="max-[420px]:sr-only">Ordenar por</span>
             <select
                 value={valor}
                 onChange={(e) => cambiar(e.target.value)}

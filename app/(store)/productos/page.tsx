@@ -209,8 +209,8 @@ export default async function ProductosPage({ searchParams }: Props) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-12">
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+    <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-6 sm:py-12">
+      <div className="flex flex-col gap-6 sm:gap-8 lg:flex-row lg:items-start">
         <FiltrosSidebar
           categorias={categoriasFacet}
           marcas={marcasFacet}
@@ -220,7 +220,7 @@ export default async function ProductosPage({ searchParams }: Props) {
 
         <div className="min-w-0 flex-1">
           {/* Contador + orden */}
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="mb-6 flex items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <p className="font-mono text-xs uppercase tracking-wider text-muted">
                 <span className="font-bold text-text">{filtrados.length}</span>{' '}

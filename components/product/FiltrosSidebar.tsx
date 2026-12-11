@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { ChevronDown, SlidersHorizontal } from 'lucide-react'
+import { ChevronDown, SlidersHorizontal, X } from 'lucide-react'
 
 interface Props {
   categorias: { nombre: string; slug: string; count: number }[]
@@ -31,6 +31,7 @@ export function FiltrosSidebar({ categorias, marcas, precioMin, precioMax }: Pro
   const params = useSearchParams()
   const [isPending, startTransition] = useTransition()
   const [abierto, setAbierto] = useState(false)
+  const cerrarRef = useRef<HTMLButtonElement>(null)
 
   const categoriasSel = lista(params.get('categoria'))
   const marcasSel = lista(params.get('marca'))
@@ -74,38 +75,90 @@ export function FiltrosSidebar({ categorias, marcas, precioMin, precioMax }: Pro
     navegar({ categoria: null, marca: null, min: null, max: null })
   }
 
+  useEffect(() => {
+    if (!abierto) return
+
+    const previo = document.activeElement as HTMLElement | null
+    document.body.style.overflow = 'hidden'
+    const foco = window.setTimeout(() => cerrarRef.current?.focus(), 50)
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAbierto(false)
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.clearTimeout(foco)
+      window.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = ''
+      previo?.focus()
+    }
+  }, [abierto])
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)')
+    const onChange = () => {
+      if (media.matches) setAbierto(false)
+    }
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+
   return (
     <aside className="w-full shrink-0 lg:sticky lg:top-24 lg:w-64">
       {/* Botón para mobile */}
       <button
         type="button"
-        onClick={() => setAbierto((v) => !v)}
-        className="btn-outline mb-4 flex w-full items-center justify-center gap-2 !py-2 text-sm lg:hidden"
+        onClick={() => setAbierto(true)}
+        className="btn-outline mb-0 flex w-full items-center justify-center gap-2 !py-2 text-sm lg:hidden"
         aria-expanded={abierto}
+        aria-controls="filtros-mobile"
       >
         <SlidersHorizontal className="h-4 w-4" />
         Filtros{cantidadActivos > 0 && ` (${cantidadActivos})`}
       </button>
 
       <div
-        className={`${abierto ? 'block' : 'hidden'} border border-primary/20 bg-white transition-opacity lg:block ${
-          isPending ? 'opacity-60' : ''
+        aria-hidden
+        onClick={() => setAbierto(false)}
+        className={`fixed inset-0 z-50 bg-zinc-950/40 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden ${
+          abierto ? 'visible opacity-100' : 'invisible opacity-0'
         }`}
+      />
+
+      <div
+        id="filtros-mobile"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Filtros de productos"
+        className={`fixed inset-y-0 right-0 z-[60] flex w-[85%] max-w-sm flex-col bg-white shadow-2xl transition-[transform,visibility,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:static lg:w-auto lg:max-w-none lg:translate-x-0 lg:visible lg:border lg:border-primary/20 lg:shadow-none ${
+          abierto ? 'visible translate-x-0' : 'invisible translate-x-full'
+        } ${isPending ? 'opacity-60' : ''}`}
       >
-        <div className="card-label flex items-center justify-between">
+        <div className="card-label flex h-16 shrink-0 items-center justify-between bg-white px-5 text-text lg:h-auto lg:bg-primary lg:px-3 lg:py-1 lg:text-white">
           <span>Filtros</span>
-          {cantidadActivos > 0 && (
+          <div className="flex items-center gap-2">
+            {cantidadActivos > 0 && (
+              <button
+                type="button"
+                onClick={limpiar}
+                className="font-mono text-[11px] uppercase tracking-wider text-primary underline-offset-2 hover:underline lg:text-white"
+              >
+                Limpiar
+              </button>
+            )}
             <button
+              ref={cerrarRef}
               type="button"
-              onClick={limpiar}
-              className="font-mono text-[11px] uppercase tracking-wider underline-offset-2 hover:underline"
+              onClick={() => setAbierto(false)}
+              aria-label="Cerrar filtros"
+              className="-mr-2.5 p-2.5 text-muted transition-colors hover:text-text lg:hidden"
             >
-              Limpiar
+              <X size={20} strokeWidth={2} />
             </button>
-          )}
+          </div>
         </div>
 
-        <div className="px-5">
+        <div className="flex-1 overflow-y-auto px-5 lg:flex-none lg:overflow-visible">
           {/* Categoría */}
           <Grupo titulo="Categoría">
             <ul className="space-y-2">
