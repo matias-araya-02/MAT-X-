@@ -8,10 +8,12 @@ import { X, Minus, Plus } from 'lucide-react'
 interface Props {
   item: CartItemType
   descuentoTransferencia?: number
+  /** Lo maneja el drawer para poder mostrar "Deshacer" */
+  onRemove: (item: CartItemType) => void
 }
 
-export function CartItem({ item, descuentoTransferencia = 0 }: Props) {
-  const { updateQuantity, removeItem } = useCartStore()
+export function CartItem({ item, descuentoTransferencia = 0, onRemove }: Props) {
+  const { updateQuantity } = useCartStore()
   const alcanzoMaximo = item.stock !== undefined && item.cantidad >= item.stock
   const subtotal = item.precio * item.cantidad
   const subtotalTransferencia =
@@ -33,7 +35,7 @@ export function CartItem({ item, descuentoTransferencia = 0 }: Props) {
       </div>
 
       {/* Info */}
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div className="flex min-w-0 flex-1 flex-col">
         {/* Nombre + eliminar */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -46,16 +48,16 @@ export function CartItem({ item, descuentoTransferencia = 0 }: Props) {
           </div>
 
           <button
-            onClick={() => removeItem(item.productoId, item.varianteId)}
+            onClick={() => onRemove(item)}
             aria-label={`Eliminar ${item.nombre} del carrito`}
-            className="-mr-1.5 -mt-1.5 flex h-7 w-7 shrink-0 items-center justify-center text-muted transition-colors hover:text-red-400"
+            className="-mb-2 -mr-2 -mt-2 flex h-9 w-9 shrink-0 items-center justify-center text-muted transition-colors hover:text-red-400"
           >
-            <X size={15} strokeWidth={2} />
+            <X size={16} strokeWidth={2} />
           </button>
         </div>
 
-        {/* Precios */}
-        <div>
+        {/* Precios (pegados al nombre) */}
+        <div className="mt-1.5">
           <div className="flex flex-wrap items-baseline gap-x-1.5">
             <span className="font-sans text-lg font-bold leading-none tracking-tight text-text">
               ${subtotal.toLocaleString('es-AR')}
@@ -74,8 +76,8 @@ export function CartItem({ item, descuentoTransferencia = 0 }: Props) {
           )}
         </div>
 
-        {/* Contador compacto */}
-        <div className="flex items-center gap-1.5">
+        {/* Contador compacto (con más aire: es una acción aparte) */}
+        <div className="mt-3 flex items-center gap-1.5">
           <button
             onClick={() => updateQuantity(item.productoId, item.varianteId, item.cantidad - 1)}
             aria-label="Restar cantidad"
@@ -98,7 +100,11 @@ export function CartItem({ item, descuentoTransferencia = 0 }: Props) {
           >
             <Plus size={12} strokeWidth={2.5} />
           </button>
-          {alcanzoMaximo && <span className="ml-1 font-mono text-[10px] text-muted">Máximo</span>}
+          {alcanzoMaximo && (
+            <span className="ml-1 font-mono text-[10px] text-muted">
+              {item.stock === 1 ? 'Último disponible' : 'Máximo disponible'}
+            </span>
+          )}
         </div>
       </div>
     </div>
