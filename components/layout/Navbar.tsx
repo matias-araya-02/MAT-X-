@@ -149,9 +149,14 @@ function PanelMovil({ abierto, onCerrar, whatsappHref }: PanelProps) {
         className={`absolute inset-y-0 left-0 flex w-[85%] max-w-sm flex-col bg-white shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${abierto ? 'translate-x-0' : '-translate-x-full'
           }`}
       >
-        {/* Cabecera: logo + cerrar */}
+        {/* Cabecera: logo + cerrar (el logo lleva el mismo sangrado pl-3 que el texto de las opciones) */}
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-primary/10 px-4">
-          <Link href="/" onClick={onCerrar} className="flex items-center" aria-label="Ir al inicio">
+          <Link
+            href="/"
+            onClick={onCerrar}
+            className="flex items-center pl-3"
+            aria-label="Ir al inicio"
+          >
             <Image src="/logo.svg" alt="MAT-X" width={40} height={40} unoptimized />
           </Link>
           <button
@@ -182,13 +187,14 @@ function PanelMovil({ abierto, onCerrar, whatsappHref }: PanelProps) {
             ))}
           </ul>
 
+          {/* "Ver todo": misma tipografía, padding y alto que las opciones, con relleno violeta */}
           <Link
             href="/productos"
             onClick={onCerrar}
-            className="mt-4 flex min-h-[44px] items-center justify-between bg-primary px-3 font-mono text-xs font-medium uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+            className="mt-4 flex items-center justify-between bg-primary px-3 py-3 font-heading text-xl font-medium uppercase leading-none tracking-wide text-white transition-opacity hover:opacity-90"
           >
             Ver todo
-            <ArrowRight size={18} aria-hidden />
+            <ArrowRight size={20} aria-hidden />
           </Link>
         </nav>
 

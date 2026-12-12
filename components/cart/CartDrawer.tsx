@@ -185,27 +185,22 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
         aria-modal="true"
         aria-label="Carrito de compras"
         aria-hidden={!isOpen}
-        className={`fixed top-0 right-0 h-full w-[90%] max-w-md bg-background z-50 shadow-2xl transition-[transform,visibility] duration-300 flex flex-col ${
-          isOpen ? 'translate-x-0 visible' : 'translate-x-full invisible'
-        }`}
+        className={`fixed top-0 right-0 h-full w-[90%] max-w-md bg-background z-50 shadow-2xl transition-[transform,visibility] duration-300 flex flex-col ${isOpen ? 'translate-x-0 visible' : 'translate-x-full invisible'
+          }`}
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-primary/20">
-          {cantidadTotal > 0 ? (
-            <div className="min-w-0">
-              <p className="flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-primary">
-                <span aria-hidden className="h-px w-8 bg-primary" />
-                Tu carrito
-              </p>
-              <h2 className="mt-1 font-heading text-2xl font-bold uppercase leading-none tracking-wider">
-                {cantidadTotal} {cantidadTotal === 1 ? 'producto' : 'productos'}
-              </h2>
-            </div>
-          ) : (
-            <h2 className="font-heading text-xl font-bold uppercase tracking-wider">
-              Tu Carrito
+          <div className="flex min-w-0 items-center gap-3">
+            <h2 className="flex items-center gap-3 font-heading text-xl font-medium uppercase leading-none tracking-wide text-text">
+              <span aria-hidden className="h-px w-6 bg-primary" />
+              Tu carrito
             </h2>
-          )}
+            {cantidadTotal > 0 && (
+              <span className="bg-primary/10 px-2 py-1 font-mono text-xs font-medium leading-none text-primary">
+                {cantidadTotal} {cantidadTotal === 1 ? 'producto' : 'productos'}
+              </span>
+            )}
+          </div>
           <button
             ref={cerrarRef}
             onClick={closeCart}
@@ -218,45 +213,45 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
 
         {/* Items (con un fade al final que indica que la lista sigue por detrás del resumen) */}
         <div className="relative min-h-0 flex-1">
-        <div className="h-full overflow-y-auto p-4 space-y-4">
-          {items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-center">
-              <ShoppingCartEmpty className="w-16 h-16 text-muted/30 mb-4" />
-              <p className="font-mono text-muted">
-                El carrito está vacío.
-              </p>
-              <Link
-                href="/productos"
-                onClick={closeCart}
-                className="btn-primary mt-6 inline-flex items-center justify-center !px-6 text-sm"
-              >
-                Ver productos
-              </Link>
-            </div>
-          ) : (
-            items.map((item) => (
-              <CartItem
-                key={`${item.productoId}-${item.varianteId}`}
-                item={item}
-                descuentoTransferencia={descuentoTransferencia}
-                onRemove={eliminar}
-              />
-            ))
+          <div className="h-full overflow-y-auto p-4 space-y-4">
+            {items.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-full text-center">
+                <ShoppingCartEmpty className="w-16 h-16 text-muted/30 mb-4" />
+                <p className="font-mono text-muted">
+                  El carrito está vacío.
+                </p>
+                <Link
+                  href="/productos"
+                  onClick={closeCart}
+                  className="btn-primary mt-6 inline-flex items-center justify-center !px-6 text-sm"
+                >
+                  Ver productos
+                </Link>
+              </div>
+            ) : (
+              items.map((item) => (
+                <CartItem
+                  key={`${item.productoId}-${item.varianteId}`}
+                  item={item}
+                  descuentoTransferencia={descuentoTransferencia}
+                  onRemove={eliminar}
+                />
+              ))
+            )}
+          </div>
+          {items.length > 0 && (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-background to-transparent"
+            />
           )}
-        </div>
-        {items.length > 0 && (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-background to-transparent"
-          />
-        )}
         </div>
 
         {/* Aviso de producto eliminado */}
         {eliminado && (
           <div
             role="status"
-            className="mx-4 mb-3 flex items-center justify-between gap-3 bg-zinc-900 px-3 py-2.5 font-mono text-xs text-white"
+            className="mx-4 mb-3 flex items-center justify-between gap-3 border border-primary bg-white px-3 py-2.5 font-mono text-xs text-primary"
           >
             <span className="min-w-0 truncate">{eliminado.item.nombre} eliminado</span>
             <button
@@ -270,9 +265,9 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="border-t border-primary/25 bg-[linear-gradient(180deg,#F3EFFF_0%,#E9E1FE_100%)] px-4 pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-10px_18px_-14px_rgba(124,58,237,0.35)]">
+          <div className="border-t border-primary/20 bg-white px-4 pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
             {/* Total */}
-            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#4C1D95]/80">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-text">
               {totalTransferencia !== null ? 'Transferencia' : 'Total'}
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -287,8 +282,8 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
             </div>
 
             {totalTransferencia !== null && (
-              <div className="mt-3 flex items-center justify-between border-t border-primary/20 pt-2 font-mono text-[11px]">
-                <span className="text-[#4C1D95]/80">Precio con efectivo</span>
+              <div className="mt-3 flex items-center justify-between border-t border-primary/10 pt-2 font-mono text-[11px]">
+                <span className="text-muted">Precio con efectivo</span>
                 <span className="font-bold text-text">
                   ${totalTarjeta.toLocaleString('es-AR')}
                 </span>
@@ -326,7 +321,7 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
                 <div className="flex gap-2">
                   <button
                     onClick={() => setConfirmandoVaciar(false)}
-                    className="h-9 border border-primary/40 bg-white/60 px-3 font-mono text-xs text-text transition-colors hover:border-primary"
+                    className="h-9 border border-primary/40 px-3 font-mono text-xs text-text transition-colors hover:border-primary"
                   >
                     Cancelar
                   </button>
@@ -345,14 +340,14 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
               <button
                 onClick={() => setConfirmandoVaciar(true)}
                 disabled={loading}
-                className="mt-1 flex w-full items-center justify-center gap-2 py-1.5 font-mono text-xs text-[#4C1D95]/80 transition-colors hover:text-red-500 disabled:opacity-40"
+                className="mt-1 flex w-full items-center justify-center gap-2 py-1.5 font-mono text-xs text-muted transition-colors hover:text-red-500 disabled:opacity-40"
               >
                 <Trash2 size={13} strokeWidth={2} />
                 Vaciar carrito
               </button>
             )}
 
-            <p className="text-center font-mono text-[10px] text-[#4C1D95]/80">
+            <p className="text-center font-mono text-[10px] text-muted">
               El precio final lo confirma el vendedor por WhatsApp.
             </p>
           </div>
