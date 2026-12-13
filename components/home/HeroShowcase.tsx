@@ -469,19 +469,19 @@ export function HeroShowcase({ slides }: Props) {
             {actual.marca ? `${actual.categoria} · ${actual.marca}` : actual.categoria}
           </p>
 
-          {/* Precio: etiqueta, precio y precio anterior en una línea */}
+          {/* Precio: precio final, precio anterior y etiqueta de descuento en una línea */}
           <div className="col-start-2 row-start-1 flex items-baseline justify-end gap-x-1.5 sm:gap-x-2.5">
-            {VER.badgeDescuento && conDescuento && (
-              <span className="badge-discount self-center !px-1.5 !text-[10px] sm:!px-2 sm:!text-xs">
-                -{actual.descuento}%
-              </span>
-            )}
             <span className="font-sans text-xl font-bold leading-none text-text sm:text-2xl 2xl:text-3xl">
               ${actual.precioFinal.toLocaleString('es-AR')}
             </span>
             {VER.precioAnterior && conDescuento && (
               <span className="font-mono text-[10px] text-muted line-through sm:text-sm">
                 ${actual.precio.toLocaleString('es-AR')}
+              </span>
+            )}
+            {VER.badgeDescuento && conDescuento && (
+              <span className="badge-discount !px-1.5 !py-0.5 !text-[10px] leading-none sm:!px-2 sm:!text-xs">
+                -{actual.descuento}%
               </span>
             )}
           </div>
