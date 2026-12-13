@@ -22,13 +22,13 @@ export function CartItem({ item, descuentoTransferencia = 0, onRemove }: Props) 
       : null
 
   return (
-    <div className="flex gap-3 border-b border-primary/30 pb-4 last:border-b-0 last:pb-0">
+    <div className="flex gap-3 border-b border-primary/20 pb-4 last:border-b-0 last:pb-0">
       {/* Imagen */}
       <div className="relative h-20 w-20 shrink-0 self-center">
         {item.imagen ? (
           <Image src={item.imagen} alt={item.nombre} fill sizes="80px" className="object-contain" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-surface font-mono text-[10px] text-muted">
+          <div className="flex h-full w-full items-center justify-center bg-surface text-[11px] text-muted">
             Sin imagen
           </div>
         )}
@@ -39,11 +39,11 @@ export function CartItem({ item, descuentoTransferencia = 0, onRemove }: Props) 
         {/* Nombre + eliminar */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="line-clamp-2 font-heading text-sm font-bold leading-tight sm:text-base">
+            <p className="line-clamp-2 text-sm font-semibold leading-tight sm:text-base">
               {item.nombre}
             </p>
             {item.variante && (
-              <p className="mt-0.5 font-mono text-[11px] text-muted">{item.variante}</p>
+              <p className="mt-0.5 text-[11px] text-muted">{item.variante}</p>
             )}
           </div>
 
@@ -59,19 +59,19 @@ export function CartItem({ item, descuentoTransferencia = 0, onRemove }: Props) 
         {/* Precios (pegados al nombre) */}
         <div className="mt-1.5">
           <div className="flex flex-wrap items-baseline gap-x-1.5">
-            <span className="font-sans text-lg font-bold leading-none tracking-tight text-text">
+            <span className="text-lg font-semibold tabular-nums leading-none tracking-tight text-text">
               ${subtotal.toLocaleString('es-AR')}
             </span>
             {item.cantidad > 1 && (
-              <span className="font-mono text-[10px] text-muted">
+              <span className="text-[11px] text-muted">
                 ${item.precio.toLocaleString('es-AR')} c/u
               </span>
             )}
           </div>
           {subtotalTransferencia !== null && (
-            <p className="mt-1.5 flex w-fit items-baseline gap-1 bg-green-50 px-1.5 py-0.5 font-mono text-[11px] leading-snug text-green-700">
-              <span aria-hidden="true" className="font-bold text-primary">↳</span>
-              ${subtotalTransferencia.toLocaleString('es-AR')} transferencia
+            <p className="mt-1.5 flex w-fit items-baseline gap-1 bg-green-50 px-1.5 py-0.5 text-[11px] leading-snug text-green-700">
+              <span aria-hidden="true" className="text-primary">↳</span>
+              ${subtotalTransferencia.toLocaleString('es-AR')} efectivo o transferencia
             </p>
           )}
         </div>
@@ -83,10 +83,10 @@ export function CartItem({ item, descuentoTransferencia = 0, onRemove }: Props) 
             aria-label="Restar cantidad"
             className="flex h-8 w-8 items-center justify-center border border-primary/40 transition-colors hover:border-primary"
           >
-            <Minus size={12} strokeWidth={2.5} />
+            <Minus size={14} strokeWidth={2} />
           </button>
           <span
-            className="w-5 text-center font-mono text-xs"
+            className="w-5 text-center text-xs"
             aria-live="polite"
             aria-label={`Cantidad: ${item.cantidad}`}
           >
@@ -98,10 +98,10 @@ export function CartItem({ item, descuentoTransferencia = 0, onRemove }: Props) 
             aria-label="Sumar cantidad"
             className="flex h-8 w-8 items-center justify-center border border-primary/40 transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Plus size={12} strokeWidth={2.5} />
+            <Plus size={14} strokeWidth={2} />
           </button>
           {alcanzoMaximo && (
-            <span className="ml-1 font-mono text-[10px] text-muted">
+            <span className="ml-1 text-[11px] text-muted">
               {item.stock === 1 ? 'Último disponible' : 'Máximo disponible'}
             </span>
           )}

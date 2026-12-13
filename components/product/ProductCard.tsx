@@ -81,7 +81,7 @@ export function ProductCard({ producto, descuentoTransferencia = 0 }: Props) {
           )}
 
           {/* Nombre */}
-          <h3 className="font-heading text-[13px] font-bold leading-tight sm:text-base">
+          <h3 className="text-[13px] font-semibold leading-tight sm:text-base">
             {producto.nombre}
           </h3>
 
