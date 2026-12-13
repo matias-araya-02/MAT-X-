@@ -339,7 +339,7 @@ export default async function ProductoDetallePage({ params }: Props) {
                     return (
                       <div key={`${titulo}-${gi}`} className="p-4 sm:p-6">
                         {titulo && (
-                          <h3 className="mb-3 inline-block bg-surface px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-primary">
+                          <h3 className="mb-3 inline-block bg-primary/10 px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-primary">
                             {titulo}
                           </h3>
                         )}
