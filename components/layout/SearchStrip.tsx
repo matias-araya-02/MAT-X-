@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowUpRight, X } from 'lucide-react'
+import { useBloqueoScroll } from '@/hooks/useBloqueoScroll'
 
 interface ResultadoProducto {
   id: string
@@ -72,13 +73,7 @@ export function SearchStrip({ abierto, onCerrar }: Props) {
   }, [abierto])
 
   // Mientras está abierta: sin scroll de fondo (igual que el menú y el carrito)
-  useEffect(() => {
-    if (!abierto) return
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [abierto])
+  useBloqueoScroll(abierto)
 
   // Búsqueda en vivo con debounce y cancelación de requests anteriores
   useEffect(() => {

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCartStore } from '@/store/cart'
+import { useBloqueoScroll } from '@/hooks/useBloqueoScroll'
 import type { CartItem as CartItemType } from '@/store/cart'
 import { CartItem } from './CartItem'
 import { X, Loader2, Trash2 } from 'lucide-react'
@@ -33,11 +34,12 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
 
   useEffect(() => setMounted(true), [])
 
-  // Abierto: sin scroll de fondo, foco dentro del carrito, Escape cierra y Tab queda atrapado
+  useBloqueoScroll(isOpen)
+
+  // Abierto: foco dentro del carrito, Escape cierra y Tab queda atrapado
   useEffect(() => {
     if (!isOpen) return
     const previo = document.activeElement as HTMLElement | null
-    document.body.style.overflow = 'hidden'
     const t = window.setTimeout(() => cerrarRef.current?.focus(), 50)
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -65,7 +67,6 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
     return () => {
       window.clearTimeout(t)
       window.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = ''
       previo?.focus()
     }
   }, [isOpen, closeCart])
@@ -168,14 +169,14 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
 
   return (
     <>
-      {/* Overlay */}
-      {isOpen && (
-        <div
-          data-lenis-prevent
-          className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm"
-          onClick={closeCart}
-        />
-      )}
+      {/* Fondo: mismo color, blur y fundido que la búsqueda y el menú */}
+      <div
+        data-lenis-prevent
+        aria-hidden
+        onClick={closeCart}
+        className={`fixed inset-0 z-40 bg-zinc-950/40 backdrop-blur-[2px] transition-[opacity,visibility] duration-300 motion-reduce:transition-none ${isOpen ? 'visible opacity-100' : 'invisible opacity-0'
+          }`}
+      />
 
       {/* Drawer: 90% del ancho en celular (queda una franja de fondo para tocar y cerrar) */}
       {/* Pesos: bold (título, total, botón principal), semibold (nombres, subtotales), medium (resto) */}

@@ -7,6 +7,7 @@ import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useCartStore } from '@/store/cart'
+import { useBloqueoScroll } from '@/hooks/useBloqueoScroll'
 import { ArrowRight, Menu, MessageCircle, X } from 'lucide-react'
 import { FavoritosMenu } from './FavoritosMenu'
 import { PixelCart } from './PixelCart'
@@ -43,8 +44,8 @@ function clasesItem(variante: Variante, activo: boolean) {
       }`
   }
   return `relative flex items-center border-b border-primary/10 py-3 pl-3 font-heading text-xl font-medium uppercase leading-none tracking-wide transition-colors hover:text-primary ${activo
-      ? 'text-primary before:absolute before:left-0 before:top-1/2 before:h-6 before:w-1 before:-translate-y-1/2 before:bg-primary'
-      : 'text-text'
+    ? 'text-primary before:absolute before:left-0 before:top-1/2 before:h-6 before:w-1 before:-translate-y-1/2 before:bg-primary'
+    : 'text-text'
     }`
 }
 
@@ -89,11 +90,12 @@ function PanelMovil({ abierto, onCerrar, whatsappHref }: PanelProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const cerrarRef = useRef<HTMLButtonElement>(null)
 
-  // Mientras está abierto: sin scroll de fondo, foco dentro del panel, Escape y Tab atrapado
+  useBloqueoScroll(abierto)
+
+  // Mientras está abierto: foco dentro del panel, Escape y Tab atrapado
   useEffect(() => {
     if (!abierto) return
     const previo = document.activeElement as HTMLElement | null
-    document.body.style.overflow = 'hidden'
     const t = window.setTimeout(() => cerrarRef.current?.focus(), 50)
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -119,7 +121,6 @@ function PanelMovil({ abierto, onCerrar, whatsappHref }: PanelProps) {
     return () => {
       window.clearTimeout(t)
       window.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = ''
       previo?.focus()
     }
   }, [abierto, onCerrar])
@@ -285,8 +286,8 @@ export function Navbar({ whatsappHref = null }: Props) {
     <header
       ref={headerRef}
       className={`sticky top-0 z-40 border-b bg-white transition-[border-color,box-shadow] duration-300 ${scrolled
-          ? 'border-primary/20 shadow-[0_4px_20px_-6px_rgba(124,58,237,0.25)]'
-          : 'border-transparent shadow-none'
+        ? 'border-primary/20 shadow-[0_4px_20px_-6px_rgba(124,58,237,0.25)]'
+        : 'border-transparent shadow-none'
         }`}
     >
       <nav className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4">
