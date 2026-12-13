@@ -253,8 +253,11 @@ export function SearchStrip({ abierto, onCerrar }: Props) {
                             <Link
                               href={`/productos/${p.slug}`}
                               onClick={onCerrar}
-                              className={`group flex items-center gap-3 px-1 py-3 transition-colors ${seleccionado ? 'bg-primary/10' : 'hover:bg-primary/5'
-                                }`}
+                              className={`group flex items-center gap-3 px-2.5 py-3 transition-shadow ${
+                                seleccionado
+                                  ? 'ring-1 ring-inset ring-primary'
+                                  : 'hover:ring-1 hover:ring-inset hover:ring-primary/60'
+                              }`}
                             >
                               {/* Imagen */}
                               <div className="relative h-16 w-16 shrink-0 sm:h-20 sm:w-20">

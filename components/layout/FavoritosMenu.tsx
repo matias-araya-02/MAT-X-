@@ -139,7 +139,7 @@ export function FavoritosMenu({ abierto, onToggle, onCerrar, btnRef }: Props) {
                     return (
                       <li
                         key={p.id}
-                        className="flex items-center gap-2 pr-2 transition-colors hover:bg-primary/5"
+                        className="flex items-center gap-2 pr-2 transition-shadow hover:ring-1 hover:ring-inset hover:ring-primary/60"
                       >
                         <Link
                           href={`/productos/${p.slug}`}
@@ -231,7 +231,7 @@ export function FavoritosMenu({ abierto, onToggle, onCerrar, btnRef }: Props) {
                   return (
                     <li
                       key={p.id}
-                      className="flex items-center gap-2 pr-2 transition-colors hover:bg-primary/5"
+                      className="flex items-center gap-2 pr-2 transition-shadow hover:ring-1 hover:ring-inset hover:ring-primary/60"
                     >
                       <Link
                         href="/#proximamente"
