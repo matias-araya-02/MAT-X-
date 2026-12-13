@@ -186,7 +186,7 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
         aria-modal="true"
         aria-label="Carrito de compras"
         aria-hidden={!isOpen}
-        className={`fixed top-0 right-0 h-full w-[90%] max-w-md md:max-w-xl bg-background font-medium z-50 shadow-2xl transition-[transform,visibility] duration-300 flex flex-col ${isOpen ? 'translate-x-0 visible' : 'translate-x-full invisible'
+        className={`fixed top-0 right-0 h-full w-[90%] max-w-md md:max-w-[420px] bg-background font-medium z-50 shadow-2xl transition-[transform,visibility] duration-300 flex flex-col ${isOpen ? 'translate-x-0 visible' : 'translate-x-full invisible'
           }`}
       >
         {/* Header */}
@@ -214,7 +214,7 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
 
         {/* Items (con un fade al final que indica que la lista sigue por detrás del resumen) */}
         <div className="relative min-h-0 flex-1">
-          <div className="h-full overflow-y-auto p-4 space-y-4 md:p-6 md:space-y-5">
+          <div className="h-full overflow-y-auto p-4 space-y-4">
             {items.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-center">
                 <ShoppingCartEmpty className="w-16 h-16 text-muted/30 mb-4" />
