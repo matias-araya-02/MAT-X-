@@ -3,12 +3,13 @@
 import { useState } from 'react'
 import { useCartStore } from '@/store/cart'
 import { calcularPrecioFinal } from '@/lib/pricing'
-import type { Producto, Variante, Imagen, Categoria } from '@prisma/client'
+import type { Producto, Variante, Imagen, Categoria, Marca } from '@prisma/client'
 import { Minus, Plus } from 'lucide-react'
 import { PixelCart } from '@/components/layout/PixelCart'
 
 type ProductoConRelaciones = Producto & {
   categoria: Pick<Categoria, 'nombre' | 'slug'>
+  marca: Pick<Marca, 'nombre'> | null
   imagenes: Imagen[]
   variantes: Variante[]
 }
@@ -60,6 +61,7 @@ export function AddToCartButton({ producto, accionExtra }: Props) {
       productoId: producto.id,
       varianteId,
       nombre: producto.nombre,
+      marca: producto.marca?.nombre,
       variante: varianteSeleccionada?.nombre,
       precio: precioFinal,
       cantidad: Math.min(cantidad, stockDisponible - enCarrito),
@@ -139,8 +141,8 @@ export function AddToCartButton({ producto, accionExtra }: Props) {
               ? 'Seleccioná una variante'
               : 'Sin stock'
             : limite
-            ? 'Stock máximo'
-            : 'Agregar al carrito'}
+              ? 'Stock máximo'
+              : 'Agregar al carrito'}
         </button>
         {accionExtra}
       </div>

@@ -190,7 +190,7 @@ export function SearchStrip({ abierto, onCerrar }: Props) {
                 placeholder="BUSCAR TECLADOS, AURICULARES, MARCAS..."
                 aria-label="Buscar productos en MAT-X"
                 autoComplete="off"
-                className="min-w-0 flex-1 bg-transparent font-mono text-sm text-text placeholder:text-muted/80 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+                className="min-w-0 flex-1 bg-transparent font-medium text-sm text-text placeholder:text-muted/80 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
 
               {query.length > 0 && (
@@ -200,7 +200,7 @@ export function SearchStrip({ abierto, onCerrar }: Props) {
                     setQuery('')
                     inputRef.current?.focus()
                   }}
-                  className="font-mono text-[11px] font-bold uppercase tracking-wider text-muted transition-colors hover:text-primary"
+                  className="text-[11px] font-bold uppercase tracking-wider text-muted transition-colors hover:text-primary"
                 >
                   Limpiar
                 </button>
@@ -210,10 +210,10 @@ export function SearchStrip({ abierto, onCerrar }: Props) {
                 type="button"
                 onClick={onCerrar}
                 aria-label="Cerrar búsqueda"
-                className="flex items-center gap-1.5 border border-primary/25 px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-muted transition-colors hover:border-primary hover:text-primary"
+                className="flex items-center gap-1.5 border border-primary/25 px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-muted transition-colors hover:border-primary hover:text-primary"
               >
                 <span className="hidden sm:inline">ESC</span>
-                <X size={14} strokeWidth={2.2} />
+                <X size={14} strokeWidth={2} />
               </button>
             </form>
 
@@ -221,19 +221,20 @@ export function SearchStrip({ abierto, onCerrar }: Props) {
             {queryLimpia && (
               <div
                 data-lenis-prevent
-                className="max-h-[65vh] overflow-y-auto border-t border-primary/10 pb-4 pt-3"
+                className="max-h-[65vh] overflow-y-auto border-t border-primary/20 pb-4 pt-3"
               >
                 {cargando && !buscado ? (
-                  <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 md:gap-x-6">
                     {[0, 1, 2, 3].map((i) => (
                       <div
                         key={i}
-                        className="flex h-16 animate-pulse items-center gap-3 border border-primary/10 bg-surface p-2"
+                        className="flex animate-pulse items-center gap-3 border-b border-primary/20 py-3"
                       >
-                        <div className="h-12 w-12 bg-primary/10" />
+                        <div className="h-16 w-16 bg-primary/10 sm:h-20 sm:w-20" />
                         <div className="flex-1 space-y-2">
-                          <div className="h-2.5 w-24 bg-primary/10" />
+                          <div className="h-4 w-24 bg-primary/10" />
                           <div className="h-3 w-44 bg-primary/10" />
+                          <div className="h-4 w-32 bg-primary/10" />
                         </div>
                       </div>
                     ))}
@@ -241,78 +242,93 @@ export function SearchStrip({ abierto, onCerrar }: Props) {
                 ) : resultados.length > 0 ? (
                   <>
                     <div className="mb-2 flex items-center justify-between">
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                      <span className="font-medium text-[11px] uppercase tracking-wider text-muted">
                         Coincidencias {cargando ? '· actualizando...' : ''}
                       </span>
-                      <span className="hidden font-mono text-[10px] uppercase tracking-wider text-muted md:inline">
+                      <span className="hidden font-medium text-[10px] uppercase tracking-wider text-muted md:inline">
                         ↑ ↓ navegar · Enter ver todo
                       </span>
                     </div>
 
-                    <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                    <ul className="grid grid-cols-1 md:grid-cols-2 md:gap-x-6">
                       {resultados.map((p, i) => {
                         const seleccionado = i === indiceActivo
                         return (
-                          <li key={p.id}>
+                          <li key={p.id} className="border-b border-primary/20 last:border-b-0">
                             <Link
                               href={`/productos/${p.slug}`}
                               onClick={onCerrar}
-                              className={`group flex items-center gap-3 border p-2 transition-colors ${seleccionado
-                                  ? 'border-primary bg-accent/30'
-                                  : 'border-primary/15 bg-surface/60 hover:border-primary hover:bg-accent/20'
+                              className={`group flex items-center gap-3 px-1 py-3 transition-colors ${seleccionado ? 'bg-primary/10' : 'hover:bg-primary/5'
                                 }`}
                             >
-                              <div className="relative h-12 w-12 shrink-0 border border-primary/15 bg-white">
+                              {/* Imagen */}
+                              <div className="relative h-16 w-16 shrink-0 sm:h-20 sm:w-20">
                                 {p.imagenUrl ? (
                                   <Image
                                     src={p.imagenUrl}
                                     alt=""
                                     fill
-                                    sizes="48px"
-                                    className="object-contain p-1"
+                                    sizes="80px"
+                                    className="object-contain"
                                   />
                                 ) : (
-                                  <div className="flex h-full w-full items-center justify-center font-mono text-[10px] text-muted">
+                                  <div className="flex h-full w-full items-center justify-center bg-surface text-[11px] text-muted">
                                     MAT-X
                                   </div>
                                 )}
                               </div>
 
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
-                                  {p.marca && <span>{p.marca}</span>}
+                              <div className="min-w-0 flex-1 font-medium">
+                                {/* Marca y categoría */}
+                                <div className="flex items-center gap-2 text-[10px] uppercase leading-none tracking-wider sm:text-[11px]">
+                                  {p.marca && (
+                                    <span className="truncate font-bold text-primary">
+                                      {p.marca}
+                                    </span>
+                                  )}
                                   {p.marca && <span className="text-primary/40">/</span>}
-                                  <span className="text-muted">{p.categoria}</span>
+                                  <span className="truncate text-muted">{p.categoria}</span>
                                   {p.sinStock && (
-                                    <span className="ml-auto bg-zinc-200 px-1.5 py-0.5 text-[9px] text-zinc-700">
+                                    <span className="ml-auto shrink-0 bg-zinc-800/80 px-1.5 py-1 text-white">
                                       Sin stock
                                     </span>
                                   )}
                                 </div>
 
-                                <p className="truncate font-heading text-sm font-bold uppercase text-text">
+                                {/* Nombre */}
+                                <p className="mt-1.5 truncate text-sm font-semibold leading-tight text-text sm:text-base">
                                   <ResaltarCoincidencia texto={p.nombre} query={queryLimpia} />
                                 </p>
 
-                                <div className="mt-0.5 flex flex-wrap items-center gap-2">
-                                  <span className="font-sans text-sm font-bold text-text">
+                                {/* Precio, precio anterior y descuento */}
+                                <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                                  <span className="text-base font-bold leading-none tabular-nums text-text sm:text-lg">
                                     ${p.precioFinal.toLocaleString('es-AR')}
                                   </span>
                                   {p.descuento > 0 && (
-                                    <span className="bg-lime px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-[#09090B]">
+                                    <span className="text-[11px] leading-none text-muted line-through">
+                                      ${p.precio.toLocaleString('es-AR')}
+                                    </span>
+                                  )}
+                                  {p.descuento > 0 && (
+                                    <span className="bg-lime px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#09090B]">
                                       -{p.descuento}%
                                     </span>
                                   )}
-                                  {p.precioTransferencia !== null && (
-                                    <span className="font-mono text-[11px] text-[#5B21B6]">
-                                      ${p.precioTransferencia.toLocaleString('es-AR')} transf.
-                                    </span>
-                                  )}
                                 </div>
+
+                                {/* Transferencia: mismo chip que las cards y el carrito */}
+                                {p.precioTransferencia !== null && (
+                                  <p className="mt-1.5 flex w-fit max-w-full items-baseline gap-1 bg-green-50 px-1.5 py-0.5 text-[11px] leading-snug text-green-700">
+                                    <span aria-hidden="true" className="text-primary">↳</span>
+                                    ${p.precioTransferencia.toLocaleString('es-AR')} transferencia
+                                  </p>
+                                )}
                               </div>
 
                               <ArrowUpRight
-                                size={15}
+                                size={16}
+                                strokeWidth={2}
                                 className="shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
                               />
                             </Link>
@@ -321,11 +337,11 @@ export function SearchStrip({ abierto, onCerrar }: Props) {
                       })}
                     </ul>
 
-                    <div className="mt-3 flex justify-end border-t border-dashed border-primary/20 pt-3">
+                    <div className="mt-3 flex justify-end border-t border-primary/20 pt-3">
                       <Link
                         href={`/productos?q=${encodeURIComponent(queryLimpia)}`}
                         onClick={onCerrar}
-                        className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-primary hover:underline"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary hover:underline"
                       >
                         Ver todos los resultados para &ldquo;{queryLimpia}&rdquo;
                         <ArrowUpRight size={14} />
@@ -334,13 +350,13 @@ export function SearchStrip({ abierto, onCerrar }: Props) {
                   </>
                 ) : (
                   <div className="flex flex-col items-start justify-between gap-3 py-3 sm:flex-row sm:items-center">
-                    <p className="font-mono text-xs text-muted">
+                    <p className="font-medium text-xs text-muted">
                       No encontramos productos para &ldquo;{queryLimpia}&rdquo;.
                     </p>
                     <Link
                       href="/productos"
                       onClick={onCerrar}
-                      className="inline-flex items-center gap-1 border border-primary px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-white"
+                      className="inline-flex items-center gap-1 border border-primary px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-white"
                     >
                       Ver todo el catálogo
                       <ArrowUpRight size={13} />

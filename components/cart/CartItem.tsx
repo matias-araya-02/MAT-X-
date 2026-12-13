@@ -22,11 +22,11 @@ export function CartItem({ item, descuentoTransferencia = 0, onRemove }: Props) 
       : null
 
   return (
-    <div className="flex gap-3 border-b border-primary/20 pb-4 last:border-b-0 last:pb-0">
+    <div className="flex gap-3 border-b border-primary/20 pb-4 md:gap-5 md:pb-5 last:border-b-0 last:pb-0">
       {/* Imagen */}
-      <div className="relative h-20 w-20 shrink-0 self-center">
+      <div className="relative h-20 w-20 shrink-0 self-center md:h-32 md:w-32">
         {item.imagen ? (
-          <Image src={item.imagen} alt={item.nombre} fill sizes="80px" className="object-contain" />
+          <Image src={item.imagen} alt={item.nombre} fill sizes="(min-width: 768px) 128px, 80px" className="object-contain" />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-surface text-[11px] text-muted">
             Sin imagen
@@ -39,11 +39,20 @@ export function CartItem({ item, descuentoTransferencia = 0, onRemove }: Props) 
         {/* Nombre + eliminar */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="line-clamp-2 text-sm font-semibold leading-tight sm:text-base">
+            {/* Marca / modelo en la misma línea */}
+            <p className="line-clamp-2 text-sm font-semibold leading-tight sm:text-base md:text-lg">
+              {item.marca && (
+                <>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-primary md:text-[13px]">
+                    {item.marca}
+                  </span>
+                  <span aria-hidden="true" className="mx-1.5 font-medium text-primary/40">/</span>
+                </>
+              )}
               {item.nombre}
             </p>
             {item.variante && (
-              <p className="mt-0.5 text-[11px] text-muted">{item.variante}</p>
+              <p className="mt-0.5 text-[11px] text-muted md:text-sm">{item.variante}</p>
             )}
           </div>
 
@@ -59,19 +68,19 @@ export function CartItem({ item, descuentoTransferencia = 0, onRemove }: Props) 
         {/* Precios (pegados al nombre) */}
         <div className="mt-1.5">
           <div className="flex flex-wrap items-baseline gap-x-1.5">
-            <span className="text-lg font-semibold tabular-nums leading-none tracking-tight text-text">
+            <span className="text-lg font-semibold tabular-nums leading-none md:text-2xl tracking-tight text-text">
               ${subtotal.toLocaleString('es-AR')}
             </span>
             {item.cantidad > 1 && (
-              <span className="text-[11px] text-muted">
+              <span className="text-[11px] text-muted md:text-sm">
                 ${item.precio.toLocaleString('es-AR')} c/u
               </span>
             )}
           </div>
           {subtotalTransferencia !== null && (
-            <p className="mt-1.5 flex w-fit items-baseline gap-1 bg-green-50 px-1.5 py-0.5 text-[11px] leading-snug text-green-700">
+            <p className="mt-1.5 flex w-fit items-baseline gap-1 bg-green-50 px-1.5 py-0.5 text-[11px] leading-snug text-green-700 md:text-sm">
               <span aria-hidden="true" className="text-primary">↳</span>
-              ${subtotalTransferencia.toLocaleString('es-AR')} efectivo o transferencia
+              ${subtotalTransferencia.toLocaleString('es-AR')} transferencia
             </p>
           )}
         </div>
@@ -81,12 +90,12 @@ export function CartItem({ item, descuentoTransferencia = 0, onRemove }: Props) 
           <button
             onClick={() => updateQuantity(item.productoId, item.varianteId, item.cantidad - 1)}
             aria-label="Restar cantidad"
-            className="flex h-8 w-8 items-center justify-center border border-primary/40 transition-colors hover:border-primary"
+            className="flex h-8 w-8 md:h-10 md:w-10 items-center justify-center border border-primary/40 transition-colors hover:border-primary"
           >
             <Minus size={14} strokeWidth={2} />
           </button>
           <span
-            className="w-5 text-center text-xs"
+            className="w-5 text-center text-xs md:w-7 md:text-base"
             aria-live="polite"
             aria-label={`Cantidad: ${item.cantidad}`}
           >
@@ -96,12 +105,12 @@ export function CartItem({ item, descuentoTransferencia = 0, onRemove }: Props) 
             onClick={() => updateQuantity(item.productoId, item.varianteId, item.cantidad + 1)}
             disabled={alcanzoMaximo}
             aria-label="Sumar cantidad"
-            className="flex h-8 w-8 items-center justify-center border border-primary/40 transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-8 w-8 md:h-10 md:w-10 items-center justify-center border border-primary/40 transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Plus size={14} strokeWidth={2} />
           </button>
           {alcanzoMaximo && (
-            <span className="ml-1 text-[11px] text-muted">
+            <span className="ml-1 text-[11px] text-muted md:text-sm">
               {item.stock === 1 ? 'Último disponible' : 'Máximo disponible'}
             </span>
           )}

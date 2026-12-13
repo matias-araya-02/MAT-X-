@@ -5,6 +5,7 @@ export interface CartItem {
   productoId: string
   varianteId?: string
   nombre: string
+  marca?: string | null
   variante?: string
   precio: number      // precio calculado con descuento (referencia visual; el servidor recalcula)
   cantidad: number
@@ -50,13 +51,14 @@ export const useCartStore = create<CartState>()(
           )
           if (existing) {
             const stock = newItem.stock ?? existing.stock
+            const marca = newItem.marca ?? existing.marca
             const nuevaCantidad = limitarPorStock(existing.cantidad + cantidadSumar, stock)
             if (nuevaCantidad <= 0) return state
             return {
               items: state.items.map((i) =>
                 i.productoId === newItem.productoId &&
-                i.varianteId === newItem.varianteId
-                  ? { ...i, stock, cantidad: nuevaCantidad }
+                  i.varianteId === newItem.varianteId
+                  ? { ...i, marca, stock, cantidad: nuevaCantidad }
                   : i
               ),
             }

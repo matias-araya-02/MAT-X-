@@ -7,12 +7,13 @@ import { PixelCart } from '@/components/layout/PixelCart'
 interface Props {
   productoId: string
   nombre: string
+  marca?: string | null
   precio: number // precio final con descuento de producto
   imagen?: string
   stock: number
 }
 
-export function CardAddToCartButton({ productoId, nombre, precio, imagen, stock }: Props) {
+export function CardAddToCartButton({ productoId, nombre, marca, precio, imagen, stock }: Props) {
   const addItem = useCartStore((s) => s.addItem)
   const openCart = useCartStore((s) => s.openCart)
   const [limite, setLimite] = useState(false)
@@ -33,7 +34,7 @@ export function CardAddToCartButton({ productoId, nombre, precio, imagen, stock 
       return
     }
 
-    addItem({ productoId, nombre, precio, imagen, stock })
+    addItem({ productoId, nombre, marca, precio, imagen, stock })
     openCart()
   }
 

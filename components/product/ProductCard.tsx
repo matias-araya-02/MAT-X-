@@ -124,6 +124,7 @@ export function ProductCard({ producto, descuentoTransferencia = 0 }: Props) {
           <CardAddToCartButton
             productoId={producto.id}
             nombre={producto.nombre}
+            marca={producto.marca?.nombre}
             precio={precioFinal}
             imagen={imagen?.url}
             stock={stockTotal}
