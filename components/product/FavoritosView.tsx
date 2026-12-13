@@ -50,7 +50,7 @@ export function FavoritosView() {
 
   if (ids.length === 0) {
     return (
-      <div className="flex min-h-[50svh] flex-col items-center justify-center text-center sm:min-h-[40svh]">
+      <div className="flex min-h-[50svh] flex-col items-center justify-center text-center sm:min-h-[55svh]">
         <Heart size={40} strokeWidth={1.5} className="mb-3.5 text-muted" />
         <p className="text-sm text-muted">
           Todavía no guardaste ningún producto.

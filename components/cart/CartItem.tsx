@@ -86,16 +86,16 @@ export function CartItem({ item, descuentoTransferencia = 0, onRemove }: Props) 
         </div>
 
         {/* Contador compacto (con más aire: es una acción aparte) */}
-        <div className="mt-3 flex items-center gap-1.5">
+        <div className="mt-2.5 flex items-center gap-1.5">
           <button
             onClick={() => updateQuantity(item.productoId, item.varianteId, item.cantidad - 1)}
             aria-label="Restar cantidad"
-            className="flex h-8 w-8 md:h-9 md:w-9 items-center justify-center border border-primary/40 transition-colors hover:border-primary"
+            className="flex h-7 w-7 items-center justify-center border border-primary/40 transition-colors hover:border-primary"
           >
-            <Minus size={14} strokeWidth={2} />
+            <Minus size={12} strokeWidth={2} />
           </button>
           <span
-            className="w-5 text-center text-xs md:w-6 md:text-sm"
+            className="w-5 text-center text-xs md:text-sm"
             aria-live="polite"
             aria-label={`Cantidad: ${item.cantidad}`}
           >
@@ -105,9 +105,9 @@ export function CartItem({ item, descuentoTransferencia = 0, onRemove }: Props) 
             onClick={() => updateQuantity(item.productoId, item.varianteId, item.cantidad + 1)}
             disabled={alcanzoMaximo}
             aria-label="Sumar cantidad"
-            className="flex h-8 w-8 md:h-9 md:w-9 items-center justify-center border border-primary/40 transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-7 w-7 items-center justify-center border border-primary/40 transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Plus size={14} strokeWidth={2} />
+            <Plus size={12} strokeWidth={2} />
           </button>
           {alcanzoMaximo && (
             <span className="ml-1 text-[11px] text-muted md:text-xs">
