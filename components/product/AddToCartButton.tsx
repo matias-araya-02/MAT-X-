@@ -1,10 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useCartStore } from '@/store/cart'
 import { calcularPrecioFinal } from '@/lib/pricing'
 import type { Producto, Variante, Imagen, Categoria, Marca } from '@prisma/client'
-import { Minus, Plus, ShoppingCart } from 'lucide-react'
+import { Check, Minus, Plus, ShoppingCart } from 'lucide-react'
 
 type ProductoConRelaciones = Producto & {
   categoria: Pick<Categoria, 'nombre' | 'slug'>
@@ -19,12 +19,20 @@ interface Props {
 }
 
 export function AddToCartButton({ producto, accionExtra }: Props) {
-  const { addItem, openCart } = useCartStore()
+  const addItem = useCartStore((s) => s.addItem)
   const [varianteSeleccionada, setVarianteSeleccionada] = useState<Variante | null>(
     producto.variantes.length === 1 ? producto.variantes[0] : null
   )
   const [cantidad, setCantidad] = useState(1)
   const [limite, setLimite] = useState(false)
+  const [agregado, setAgregado] = useState(false)
+  const timerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current)
+    }
+  }, [])
 
   const tieneVariantes = producto.variantes.length > 0
   const imagen = producto.imagenes[0]?.url
@@ -51,8 +59,10 @@ export function AddToCartButton({ producto, accionExtra }: Props) {
         .items.find((i) => i.productoId === producto.id && i.varianteId === varianteId)?.cantidad ?? 0
 
     if (enCarrito >= stockDisponible) {
+      setAgregado(false)
       setLimite(true)
-      setTimeout(() => setLimite(false), 1500)
+      if (timerRef.current) window.clearTimeout(timerRef.current)
+      timerRef.current = window.setTimeout(() => setLimite(false), 1500)
       return
     }
 
@@ -67,7 +77,10 @@ export function AddToCartButton({ producto, accionExtra }: Props) {
       stock: stockDisponible,
       imagen,
     })
-    openCart()
+    setLimite(false)
+    setAgregado(true)
+    if (timerRef.current) window.clearTimeout(timerRef.current)
+    timerRef.current = window.setTimeout(() => setAgregado(false), 1500)
   }
 
   return (
@@ -132,16 +145,29 @@ export function AddToCartButton({ producto, accionExtra }: Props) {
         <button
           onClick={handleAgregar}
           disabled={!puedeAgregar}
-          className="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className={
+            agregado
+              ? 'flex-1 border border-primary bg-white text-primary font-heading font-bold uppercase tracking-wider px-6 py-3 transition-all duration-200 flex items-center justify-center gap-2'
+              : 'btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2'
+          }
         >
-          <ShoppingCart size={18} strokeWidth={2} />
-          {!puedeAgregar
-            ? tieneVariantes && !varianteSeleccionada
-              ? 'Seleccioná una variante'
-              : 'Sin stock'
-            : limite
-              ? 'Stock máximo'
-              : 'Agregar al carrito'}
+          {agregado ? (
+            <>
+              <Check size={18} strokeWidth={2.5} />
+              ¡Agregado al carrito!
+            </>
+          ) : (
+            <>
+              <ShoppingCart size={18} strokeWidth={2} />
+              {!puedeAgregar
+                ? tieneVariantes && !varianteSeleccionada
+                  ? 'Seleccioná una variante'
+                  : 'Sin stock'
+                : limite
+                  ? 'Stock máximo'
+                  : 'Agregar al carrito'}
+            </>
+          )}
         </button>
         {accionExtra}
       </div>

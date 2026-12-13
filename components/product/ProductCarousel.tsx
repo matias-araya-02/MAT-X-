@@ -22,6 +22,13 @@ export function ProductCarousel({ children, label = 'Productos', lead }: Props) 
     const scrollerRef = useRef<HTMLDivElement>(null)
     const trackRef = useRef<HTMLDivElement>(null)
     const drag = useRef<{ startX: number; startScroll: number } | null>(null)
+    const scrollerDrag = useRef<{
+        id: number
+        startX: number
+        startScroll: number
+        activo: boolean
+    } | null>(null)
+    const huboArrastre = useRef(false)
     const rafRef = useRef<number | null>(null)
 
     const [dragging, setDragging] = useState(false)
@@ -176,6 +183,61 @@ export function ProductCarousel({ children, label = 'Productos', lead }: Props) 
         setDragging(false)
     }
 
+    // Arrastrar el carril directamente con el cursor (solo mouse; en táctil ya funciona el swipe nativo)
+    function onScrollerDown(e: React.PointerEvent<HTMLDivElement>) {
+        if (e.pointerType !== 'mouse' || e.button !== 0 || !s.overflow) return
+        const el = scrollerRef.current
+        if (!el) return
+        cancelarAnimacion()
+        huboArrastre.current = false
+        scrollerDrag.current = {
+            id: e.pointerId,
+            startX: e.clientX,
+            startScroll: el.scrollLeft,
+            activo: false,
+        }
+    }
+
+    function onScrollerMove(e: React.PointerEvent<HTMLDivElement>) {
+        const d = scrollerDrag.current
+        const el = scrollerRef.current
+        if (!d || !el || e.pointerId !== d.id) return
+
+        const dx = e.clientX - d.startX
+        if (!d.activo) {
+            if (Math.abs(dx) < 6) return
+            d.activo = true
+            huboArrastre.current = true
+            setDragging(true)
+            el.setPointerCapture(e.pointerId)
+        }
+
+        el.scrollLeft = d.startScroll - dx
+    }
+
+    function onScrollerUp(e: React.PointerEvent<HTMLDivElement>, cancelado: boolean) {
+        const d = scrollerDrag.current
+        const el = scrollerRef.current
+        if (!d || e.pointerId !== d.id) return
+
+        if (d.activo && el) {
+            if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId)
+            if (!cancelado) {
+                const paso = getPaso()
+                animarA(Math.round(el.scrollLeft / paso) * paso, 300)
+            }
+        }
+        scrollerDrag.current = null
+        setDragging(false)
+    }
+
+    function onScrollerClickCapture(e: React.MouseEvent<HTMLDivElement>) {
+        if (!huboArrastre.current) return
+        e.preventDefault()
+        e.stopPropagation()
+        huboArrastre.current = false
+    }
+
     // Cards por pantalla: sin card fija 2 / 3 / 4; con card fija 2 / 3 / 3 (la fija ocupa la cuarta)
     const anchoCard = lead
         ? 'basis-[calc((100%_-_16px)/2)] md:basis-[calc((100%_-_32px)/3)]'
@@ -198,11 +260,18 @@ export function ProductCarousel({ children, label = 'Productos', lead }: Props) 
                         onScroll={update}
                         onWheel={cancelarAnimacion}
                         onTouchStart={cancelarAnimacion}
+                        onPointerDown={onScrollerDown}
+                        onPointerMove={onScrollerMove}
+                        onPointerUp={(e) => onScrollerUp(e, false)}
+                        onPointerCancel={(e) => onScrollerUp(e, true)}
+                        onClickCapture={onScrollerClickCapture}
+                        onDragStart={(e) => e.preventDefault()}
                         tabIndex={0}
                         role="region"
                         aria-label={label}
-                        className={`flex gap-4 overflow-x-auto focus:outline-none focus-visible:ring-1 focus-visible:ring-primary [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${dragging || animating ? '' : 'snap-x snap-mandatory'
-                            }`}
+                        className={`flex gap-4 overflow-x-auto focus:outline-none focus-visible:ring-1 focus-visible:ring-primary [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+                            dragging ? 'cursor-grabbing select-none' : s.overflow ? 'cursor-grab' : ''
+                        } ${dragging || animating ? '' : 'snap-x snap-mandatory'}`}
                     >
                         {Children.map(children, (child) => (
                             <div className={`min-w-0 flex-none snap-start flex ${anchoCard}`}>

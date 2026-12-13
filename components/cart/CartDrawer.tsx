@@ -7,7 +7,7 @@ import { useCartStore } from '@/store/cart'
 import { useBloqueoScroll } from '@/hooks/useBloqueoScroll'
 import type { CartItem as CartItemType } from '@/store/cart'
 import { CartItem } from './CartItem'
-import { X, Loader2, Trash2 } from 'lucide-react'
+import { X, Loader2, ShoppingCart, Trash2 } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
 interface Props {
@@ -218,7 +218,7 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
           <div className="h-full overflow-y-auto p-4 space-y-4">
             {items.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-center">
-                <ShoppingCartEmpty className="w-16 h-16 text-muted/30 mb-4" />
+                <ShoppingCart size={48} strokeWidth={1.5} className="text-muted mb-4" />
                 <p className="text-muted">
                   El carrito está vacío.
                 </p>
@@ -356,15 +356,5 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
         )}
       </aside>
     </>
-  )
-}
-
-// Mini componente para el carrito vacío
-function ShoppingCartEmpty({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="8" cy="21" r="1" /><circle cx="19" cy="21" r="1" />
-      <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
-    </svg>
   )
 }

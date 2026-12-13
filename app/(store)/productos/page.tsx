@@ -220,13 +220,13 @@ export default async function ProductosPage({ searchParams }: Props) {
 
         <div className="min-w-0 flex-1">
           {/* Contador + orden */}
-          <div className="mb-6 flex items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="font-mono text-xs uppercase tracking-wider text-muted">
-                <span className="font-bold text-text">{filtrados.length}</span>{' '}
-                producto{filtrados.length !== 1 ? 's' : ''}
-              </p>
-              {query && (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <p className="order-1 font-mono text-xs uppercase tracking-wider text-muted">
+              <span className="font-bold text-text">{filtrados.length}</span>{' '}
+              producto{filtrados.length !== 1 ? 's' : ''}
+            </p>
+            {query && (
+              <div className="order-3 w-full sm:order-2 sm:mr-auto sm:w-auto">
                 <Link
                   href={hrefSinQ}
                   className="inline-flex items-center gap-2 border border-primary/40 bg-accent/30 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-white"
@@ -235,9 +235,11 @@ export default async function ProductosPage({ searchParams }: Props) {
                   <span>Búsqueda: &ldquo;{query}&rdquo;</span>
                   <span aria-hidden="true">×</span>
                 </Link>
-              )}
+              </div>
+            )}
+            <div className="order-2 sm:order-3">
+              <OrdenSelect valor={orden} />
             </div>
-            <OrdenSelect valor={orden} />
           </div>
 
           {/* Grid */}

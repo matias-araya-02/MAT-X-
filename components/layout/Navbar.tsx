@@ -224,10 +224,12 @@ export function Navbar({ whatsappHref = null }: Props) {
   const pathname = usePathname()
   const headerRef = useRef<HTMLElement>(null)
   const searchBtnRef = useRef<HTMLButtonElement>(null)
+  const favBtnRef = useRef<HTMLButtonElement>(null)
   const { totalItems, openCart } = useCartStore()
   const [mounted, setMounted] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [favoritosOpen, setFavoritosOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
   const cerrarMenu = useCallback(() => setMenuOpen(false), [])
@@ -237,6 +239,7 @@ export function Navbar({ whatsappHref = null }: Props) {
   useEffect(() => {
     setMenuOpen(false)
     setSearchOpen(false)
+    setFavoritosOpen(false)
   }, [pathname])
 
   useEffect(() => {
@@ -256,18 +259,25 @@ export function Navbar({ whatsappHref = null }: Props) {
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
-  // Cerrar barra de búsqueda al hacer clic fuera del header o apretar Escape
+  // Cerrar barra de búsqueda o favoritos al hacer clic fuera del header o apretar Escape
   useEffect(() => {
-    if (!searchOpen) return
+    if (!searchOpen && !favoritosOpen) return
     const onPointerDown = (e: PointerEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setSearchOpen(false)
+        setFavoritosOpen(false)
       }
     }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setSearchOpen(false)
-        searchBtnRef.current?.focus()
+        if (searchOpen) {
+          setSearchOpen(false)
+          searchBtnRef.current?.focus()
+        }
+        if (favoritosOpen) {
+          setFavoritosOpen(false)
+          favBtnRef.current?.focus()
+        }
       }
     }
     document.addEventListener('pointerdown', onPointerDown)
@@ -276,7 +286,7 @@ export function Navbar({ whatsappHref = null }: Props) {
       document.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [searchOpen])
+  }, [searchOpen, favoritosOpen])
 
   const cantidad = mounted ? totalItems() : 0
 
@@ -342,6 +352,7 @@ export function Navbar({ whatsappHref = null }: Props) {
             type="button"
             onClick={() => {
               setMenuOpen(false)
+              setFavoritosOpen(false)
               setSearchOpen((v) => !v)
             }}
             aria-expanded={searchOpen}
@@ -353,11 +364,24 @@ export function Navbar({ whatsappHref = null }: Props) {
             <Search size={22} strokeWidth={1.75} />
           </button>
 
-          <FavoritosMenu />
+          <FavoritosMenu
+            abierto={favoritosOpen}
+            btnRef={favBtnRef}
+            onToggle={() => {
+              setMenuOpen(false)
+              setSearchOpen(false)
+              setFavoritosOpen((v) => !v)
+            }}
+            onCerrar={() => setFavoritosOpen(false)}
+          />
 
           {/* Carrito */}
           <button
-            onClick={openCart}
+            onClick={() => {
+              setSearchOpen(false)
+              setFavoritosOpen(false)
+              openCart()
+            }}
             className="relative flex items-center justify-center p-2.5 text-muted transition-colors hover:text-primary md:p-2"
             aria-label="Abrir carrito"
           >

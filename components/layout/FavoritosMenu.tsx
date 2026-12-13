@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
+import type { RefObject } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { Heart, X } from 'lucide-react'
 import { useFavoritosStore, type ProductoFavorito } from '@/store/favoritos'
 import type { ProximoData } from '@/components/home/ProximoCard'
@@ -18,50 +18,34 @@ function Contador({ n }: { n: number }) {
   )
 }
 
-export function FavoritosMenu() {
-  const pathname = usePathname()
-  const rootRef = useRef<HTMLDivElement>(null)
-  const [abierto, setAbierto] = useState(false)
+interface Props {
+  abierto: boolean
+  onToggle: () => void
+  onCerrar: () => void
+  btnRef: RefObject<HTMLButtonElement | null>
+}
 
+type ItemFavorito =
+  | { tipo: 'producto'; data: ProductoFavorito }
+  | { tipo: 'proximo'; data: ProximoData }
+
+export function FavoritosMenu({ abierto, onToggle, onCerrar, btnRef }: Props) {
   const hidratado = useFavoritosStore((s) => s.hidratado)
   const ids = useFavoritosStore((s) => s.ids)
   const productos = useFavoritosStore((s) => s.productos)
   const proximos = useFavoritosStore((s) => s.proximos)
+  const descuentoTransferencia = useFavoritosStore((s) => s.descuentoTransferencia)
   const cargando = useFavoritosStore((s) => s.cargando)
   const error = useFavoritosStore((s) => s.error)
   const cargar = useFavoritosStore((s) => s.cargar)
   const quitar = useFavoritosStore((s) => s.quitar)
 
   const cantidad = ids.length
-  type ItemFavorito =
-    | { tipo: 'producto'; data: ProductoFavorito }
-    | { tipo: 'proximo'; data: ProximoData }
-
   const lista: ItemFavorito[] = ids.flatMap<ItemFavorito>((id) => {
     if (productos[id]) return [{ tipo: 'producto', data: productos[id] }]
     if (proximos[id]) return [{ tipo: 'proximo', data: proximos[id] }]
     return []
   })
-
-  // Se cierra al cambiar de página
-  useEffect(() => setAbierto(false), [pathname])
-
-  // Se cierra con Escape y con un click afuera
-  useEffect(() => {
-    if (!abierto) return
-    function onDown(e: MouseEvent) {
-      if (!rootRef.current?.contains(e.target as Node)) setAbierto(false)
-    }
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setAbierto(false)
-    }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [abierto])
 
   // Trae los datos de los favoritos solo cuando se abre el panel
   useEffect(() => {
@@ -71,7 +55,7 @@ export function FavoritosMenu() {
   const label = `Favoritos${cantidad > 0 ? ` (${cantidad})` : ''}`
 
   return (
-    <div ref={rootRef} className="relative">
+    <div className="relative">
       {/* Mobile: va directo a la página */}
       <Link
         href="/favoritos"
@@ -82,14 +66,17 @@ export function FavoritosMenu() {
         <Contador n={cantidad} />
       </Link>
 
-      {/* Desktop: abre el panel */}
+      {/* Desktop: abre el dropdown */}
       <button
+        ref={btnRef}
         type="button"
-        onClick={() => setAbierto((v) => !v)}
+        onClick={onToggle}
         aria-label={label}
         aria-expanded={abierto}
         aria-haspopup="true"
-        className="relative hidden p-2 text-muted transition-colors hover:text-primary md:flex"
+        className={`relative hidden p-2 transition-colors md:flex ${
+          abierto ? 'text-primary' : 'text-muted hover:text-primary'
+        }`}
       >
         <Heart size={22} strokeWidth={1.75} />
         <Contador n={cantidad} />
@@ -99,25 +86,31 @@ export function FavoritosMenu() {
         <div
           role="dialog"
           aria-label="Favoritos"
-          className="absolute right-0 top-full z-40 mt-2 hidden w-[22rem] border border-primary/20 bg-background shadow-xl md:block"
+          className="absolute right-0 top-full z-40 mt-2 hidden w-[26rem] border border-primary/20 bg-background shadow-xl md:block"
         >
-          <div className="flex items-center justify-between border-b border-primary/10 px-4 py-3">
-            <h2 className="font-heading text-sm font-bold uppercase tracking-wider">
+          {/* Cabecera */}
+          <div className="flex items-center gap-3 border-b border-primary/15 px-4 py-3">
+            <h2 className="flex items-center gap-2 font-heading text-sm font-bold uppercase tracking-wider text-text">
+              <span aria-hidden className="h-px w-4 bg-primary" />
               Favoritos
             </h2>
-            <span className="font-mono text-xs text-muted">
-              {cantidad} producto{cantidad !== 1 ? 's' : ''}
-            </span>
+            {cantidad > 0 && (
+              <span className="bg-primary/10 px-2 py-1 text-xs leading-none text-primary">
+                {cantidad} {cantidad === 1 ? 'producto' : 'productos'}
+              </span>
+            )}
           </div>
 
           {cantidad === 0 ? (
             <div className="px-4 py-8 text-center">
-              <p className="font-mono text-sm text-muted">
-                Todavía no guardaste nada.
+              <Heart size={36} strokeWidth={1.5} className="mx-auto mb-3 text-muted" />
+              <p className="text-sm text-muted">
+                Todavía no guardaste ningún producto.
               </p>
               <Link
                 href="/productos"
-                className="mt-3 inline-block font-mono text-xs uppercase tracking-wider text-primary hover:underline"
+                onClick={onCerrar}
+                className="btn-primary mt-4 inline-flex items-center justify-center !px-5 !py-2.5 text-xs"
               >
                 Ver productos
               </Link>
@@ -126,42 +119,102 @@ export function FavoritosMenu() {
             <>
               <ul
                 data-lenis-prevent
-                className="max-h-80 divide-y divide-primary/10 overflow-y-auto"
+                className="max-h-96 divide-y divide-primary/15 overflow-y-auto"
               >
                 {lista.map((item) => {
                   if (item.tipo === 'producto') {
                     const p = item.data
+                    const precioFinal = calcularPrecioFinal(p.precio, p.descuento)
+                    const tieneDescuento = (p.descuento ?? 0) > 0
+                    const precioTransferencia =
+                      descuentoTransferencia > 0
+                        ? Math.round(precioFinal * (1 - descuentoTransferencia / 100))
+                        : null
+                    const stockTotal =
+                      p.variantes.length > 0
+                        ? p.variantes.reduce((acc, v) => acc + v.stock, 0)
+                        : p.stock
+                    const sinStock = stockTotal === 0
+
                     return (
-                      <li key={p.id} className="flex items-center gap-3 p-3">
+                      <li
+                        key={p.id}
+                        className="flex items-center gap-2 pr-2 transition-colors hover:bg-primary/5"
+                      >
                         <Link
                           href={`/productos/${p.slug}`}
-                          className="flex min-w-0 flex-1 items-center gap-3"
+                          onClick={onCerrar}
+                          className="flex min-w-0 flex-1 items-center gap-3 p-3"
                         >
-                          <div className="relative h-14 w-14 shrink-0 border border-primary/10 bg-white">
-                            {p.imagenes[0] && (
+                          <div className="relative h-16 w-16 shrink-0 bg-white">
+                            {p.imagenes[0] ? (
                               <Image
                                 src={p.imagenes[0].url}
                                 alt=""
                                 fill
-                                sizes="56px"
+                                sizes="64px"
                                 className="object-contain p-1"
                               />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center bg-surface text-[10px] text-muted">
+                                MAT-X
+                              </div>
                             )}
                           </div>
-                          <div className="flex min-w-0 flex-col gap-1.5">
-                            {p.marca && (
-                              <p className="font-mono text-[11px] font-bold uppercase leading-none tracking-wider text-primary">
-                                {p.marca.nombre}
-                              </p>
-                            )}
-                            <p className="line-clamp-2 font-heading text-sm font-bold leading-none">
+
+                          <div className="min-w-0 flex-1 font-medium">
+                            {/* Marca / Categoría */}
+                            <div className="flex items-center gap-1.5 text-[10px] uppercase leading-none tracking-wider">
+                              {p.marca && (
+                                <span className="truncate font-bold text-primary">
+                                  {p.marca.nombre}
+                                </span>
+                              )}
+                              {p.marca && <span className="text-primary/40">/</span>}
+                              <span className="truncate text-muted">
+                                {p.categoria.nombre}
+                              </span>
+                              {sinStock && (
+                                <span className="ml-auto shrink-0 bg-zinc-800/80 px-1.5 py-0.5 text-white">
+                                  Sin stock
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Nombre */}
+                            <p className="mt-1 truncate text-sm font-semibold leading-tight text-text">
                               {p.nombre}
                             </p>
-                            <p className="font-sans text-sm font-bold leading-none text-text">
-                              ${calcularPrecioFinal(p.precio, p.descuento).toLocaleString('es-AR')}
-                            </p>
+
+                            {/* Precio + tachado + descuento */}
+                            <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                              <span className="text-base font-bold leading-none tabular-nums text-text">
+                                ${precioFinal.toLocaleString('es-AR')}
+                              </span>
+                              {tieneDescuento && (
+                                <>
+                                  <span className="text-[11px] leading-none text-muted line-through">
+                                    ${p.precio.toLocaleString('es-AR')}
+                                  </span>
+                                  <span className="bg-lime px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#09090B]">
+                                    -{p.descuento}%
+                                  </span>
+                                </>
+                              )}
+                            </div>
+
+                            {/* Transferencia */}
+                            {precioTransferencia !== null && (
+                              <p className="mt-1 flex w-fit max-w-full items-baseline gap-1 bg-green-50 px-1.5 py-0.5 text-[11px] leading-snug text-green-700">
+                                <span aria-hidden="true" className="text-primary">
+                                  ↳
+                                </span>
+                                ${precioTransferencia.toLocaleString('es-AR')} transferencia
+                              </p>
+                            )}
                           </div>
                         </Link>
+
                         <button
                           type="button"
                           onClick={() => quitar(p.id)}
@@ -176,30 +229,48 @@ export function FavoritosMenu() {
 
                   const p = item.data
                   return (
-                    <li key={p.id} className="flex items-center gap-3 p-3">
+                    <li
+                      key={p.id}
+                      className="flex items-center gap-2 pr-2 transition-colors hover:bg-primary/5"
+                    >
                       <Link
                         href="/#proximamente"
-                        className="flex min-w-0 flex-1 items-center gap-3"
+                        onClick={onCerrar}
+                        className="flex min-w-0 flex-1 items-center gap-3 p-3"
                       >
-                        <div className="relative h-14 w-14 shrink-0 border border-primary/10 bg-white">
+                        <div className="relative h-16 w-16 shrink-0 bg-white">
                           <Image
                             src={p.imagenUrl}
                             alt=""
                             fill
-                            sizes="56px"
+                            sizes="64px"
                             className="object-contain p-1"
                           />
                         </div>
-                        <div className="flex min-w-0 flex-col gap-1.5">
-                          {p.marca && (
-                            <p className="font-mono text-[11px] font-bold uppercase leading-none tracking-wider text-primary">
-                              {p.marca}
-                            </p>
-                          )}
-                          <p className="line-clamp-2 font-heading text-sm font-bold leading-none">
+
+                        <div className="min-w-0 flex-1 font-medium">
+                          <div className="flex items-center gap-1.5 text-[10px] uppercase leading-none tracking-wider">
+                            {p.marca && (
+                              <span className="truncate font-bold text-primary">
+                                {p.marca}
+                              </span>
+                            )}
+                            {p.marca && p.categoria && (
+                              <span className="text-primary/40">/</span>
+                            )}
+                            {p.categoria && (
+                              <span className="truncate text-muted">{p.categoria}</span>
+                            )}
+                            <span className="ml-auto shrink-0 bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                              Próximamente
+                            </span>
+                          </div>
+
+                          <p className="mt-1 truncate text-sm font-semibold leading-tight text-text">
                             {p.nombre}
                           </p>
-                          <p className="font-mono text-xs leading-none text-primary">
+
+                          <p className="mt-1 font-mono text-xs text-primary">
                             {p.precioEstimado
                               ? `$${p.precioEstimado.toLocaleString('es-AR')} est.`
                               : p.llegada
@@ -208,6 +279,7 @@ export function FavoritosMenu() {
                           </p>
                         </div>
                       </Link>
+
                       <button
                         type="button"
                         onClick={() => quitar(p.id)}
@@ -222,7 +294,7 @@ export function FavoritosMenu() {
 
                 {cargando && lista.length < cantidad && (
                   <li className="p-3">
-                    <div className="h-14 animate-pulse bg-surface" />
+                    <div className="h-16 animate-pulse bg-surface" />
                   </li>
                 )}
               </ul>
@@ -234,7 +306,11 @@ export function FavoritosMenu() {
               )}
 
               <div className="border-t border-primary/10 p-3">
-                <Link href="/favoritos" className="btn-primary block text-center">
+                <Link
+                  href="/favoritos"
+                  onClick={onCerrar}
+                  className="btn-primary block text-center"
+                >
                   Ver todos los favoritos
                 </Link>
               </div>

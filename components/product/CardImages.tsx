@@ -33,6 +33,7 @@ export function CardImages({ imagenes, nombre, href, children }: Props) {
     function alPresionar(e: React.PointerEvent<HTMLDivElement>) {
         seArrastro.current = false
         if (e.pointerType !== 'mouse' || e.button !== 0 || imagenes.length < 2) return
+        e.stopPropagation()
         const el = e.currentTarget
         window.clearTimeout(espera.current)
         arrastre.current = {
