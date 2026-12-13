@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import type { MouseEvent } from 'react'
 import { useFavoritosStore } from '@/store/favoritos'
-import { PixelHeart } from './PixelHeart'
+import { Heart } from 'lucide-react'
 
 interface Props {
   productoId: string
@@ -24,10 +24,11 @@ export function FavoritoButton({ productoId, nombre, variante = 'card' }: Props)
   }
 
   const corazon = (size: number, sizeClass = '') => (
-    <PixelHeart
+    <Heart
       key={activo ? 'on' : 'off'}
       size={size}
-      filled={activo}
+      strokeWidth={1.75}
+      fill={activo ? 'currentColor' : 'none'}
       className={`${animar && activo ? 'animate-heart-pop' : ''} ${sizeClass}`.trim()}
     />
   )

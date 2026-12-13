@@ -8,10 +8,8 @@ import { createPortal } from 'react-dom'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useCartStore } from '@/store/cart'
 import { useBloqueoScroll } from '@/hooks/useBloqueoScroll'
-import { ArrowRight, Menu, MessageCircle, X } from 'lucide-react'
+import { ArrowRight, Menu, MessageCircle, Search, ShoppingCart, X } from 'lucide-react'
 import { FavoritosMenu } from './FavoritosMenu'
-import { PixelCart } from './PixelCart'
-import { PixelSearch } from './PixelSearch'
 import { SearchStrip } from './SearchStrip'
 
 const CATEGORIAS = [
@@ -352,7 +350,7 @@ export function Navbar({ whatsappHref = null }: Props) {
             className={`relative flex items-center justify-center p-2.5 transition-colors md:p-2 ${searchOpen ? 'text-primary' : 'text-muted hover:text-primary'
               }`}
           >
-            <PixelSearch size={22} />
+            <Search size={22} strokeWidth={1.75} />
           </button>
 
           <FavoritosMenu />
@@ -363,7 +361,7 @@ export function Navbar({ whatsappHref = null }: Props) {
             className="relative flex items-center justify-center p-2.5 text-muted transition-colors hover:text-primary md:p-2"
             aria-label="Abrir carrito"
           >
-            <PixelCart size={22} />
+            <ShoppingCart size={22} strokeWidth={1.75} />
             {cantidad > 0 && (
               <span className="absolute right-0 top-0 grid h-4 min-w-[1rem] place-items-center rounded-full bg-primary px-1 font-sans text-[10px] font-bold leading-none tabular-nums text-white md:-right-0.5 md:-top-0.5">
                 {cantidad}

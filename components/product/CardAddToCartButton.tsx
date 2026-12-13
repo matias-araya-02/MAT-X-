@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useCartStore } from '@/store/cart'
-import { PixelCart } from '@/components/layout/PixelCart'
+import { ShoppingCart } from 'lucide-react'
 
 interface Props {
   productoId: string
@@ -54,7 +54,7 @@ export function CardAddToCartButton({ productoId, nombre, marca, precio, imagen,
         'Stock máximo'
       ) : (
         <>
-          <PixelCart size={14} className="shrink-0 sm:hidden" />
+          <ShoppingCart size={14} strokeWidth={2} className="shrink-0 sm:hidden" />
           <span className="sm:hidden">Agregar</span>
           <span className="hidden sm:inline">Agregar al carrito</span>
         </>

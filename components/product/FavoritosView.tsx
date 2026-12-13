@@ -6,7 +6,7 @@ import { useFavoritosStore, type ProductoFavorito } from '@/store/favoritos'
 import { ProductCard } from '@/components/product/ProductCard'
 import { ProximoCard, type ProximoData } from '@/components/home/ProximoCard'
 import { generarLinkAvisoWhatsApp } from '@/lib/whatsapp'
-import { PixelHeart } from '@/components/product/PixelHeart'
+import { Heart } from 'lucide-react'
 
 function Esqueleto() {
   return (
@@ -51,7 +51,7 @@ export function FavoritosView() {
   if (ids.length === 0) {
     return (
       <div className="py-20 text-center">
-        <PixelHeart size={40} className="mx-auto mb-4 text-primary/40" />
+        <Heart size={40} strokeWidth={1.5} className="mx-auto mb-4 text-primary/40" />
         <p className="font-mono text-muted">Todavía no guardaste ningún producto.</p>
         <Link href="/productos" className="btn-primary mt-6 inline-block">
           Ver productos

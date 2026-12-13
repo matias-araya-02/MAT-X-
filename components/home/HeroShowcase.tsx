@@ -298,9 +298,9 @@ export function HeroShowcase({ slides }: Props) {
     >
       <style>{ESTILOS}</style>
 
-      {/* Escenario (4/3 en celular para que el producto sea más grande; 16/11 desde sm) */}
+      {/* Escenario (3/2 en celular para que entre todo el hero sin cortarse; 16/11 desde sm) */}
       <div
-        className="relative aspect-[4/3] w-full touch-pan-y select-none overflow-hidden [container-type:inline-size] sm:aspect-[16/11]"
+        className="relative aspect-[3/2] w-full touch-pan-y select-none overflow-hidden [container-type:inline-size] sm:aspect-[16/11]"
         style={{ cursor: n > 1 ? (arrastrando ? 'grabbing' : 'grab') : undefined }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -437,7 +437,7 @@ export function HeroShowcase({ slides }: Props) {
       <div
         aria-live={corriendo ? 'off' : 'polite'}
         aria-atomic="true"
-        className="relative mx-4 mt-2 pt-4 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-primary/40 before:to-transparent sm:mx-auto sm:mt-4 sm:max-w-xl sm:pt-6"
+        className="relative mx-4 mt-1 pt-3 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-primary/40 before:to-transparent sm:mx-auto sm:mt-4 sm:max-w-xl sm:pt-6"
       >
         {/*
           Celular: una sola columna, todo alineado a la izquierda
@@ -498,7 +498,7 @@ export function HeroShowcase({ slides }: Props) {
 
       {/* Controles */}
       {n > 1 && (
-        <div className="mt-4 flex items-center justify-center gap-2 sm:mt-8">
+        <div className="mt-3 flex items-center justify-center gap-2 sm:mt-8">
           {VER.flechas && (
             <button
               type="button"

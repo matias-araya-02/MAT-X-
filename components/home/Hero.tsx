@@ -20,13 +20,7 @@ export function Hero({ slides = [] }: Props) {
   const conSlides = slides.length > 0
 
   return (
-    <section
-      className="
-        relative overflow-hidden
-        min-h-[calc(100svh-5.5rem)] max-sm:flex max-sm:flex-col max-sm:justify-center
-        sm:min-h-0 lg:min-h-[calc(100svh-6rem)]
-      "
-    >
+    <section className="relative overflow-hidden lg:min-h-[calc(100svh-6rem)]">
       {/*
         En celular el hero ocupa la pantalla menos el header (4rem) y deja asomar ~1.5rem
         de la sección siguiente (por eso 5.5rem). Si tu header mide distinto, ajustá ese valor.
@@ -56,7 +50,7 @@ export function Hero({ slides = [] }: Props) {
         />
       )}
 
-      <div className="container relative mx-auto w-full px-4 pb-4 pt-6 sm:py-12 md:pb-24 md:pt-16">
+      <div className="container relative mx-auto w-full px-4 pb-6 pt-5 sm:py-12 md:pb-24 md:pt-16">
         <div
           className={
             conSlides
@@ -74,8 +68,8 @@ export function Hero({ slides = [] }: Props) {
             {/* Con producto a la derecha el título se achica en pantallas medianas para que entre */}
             <h1
               className={`font-heading text-[clamp(2.25rem,12vw,3.5rem)] font-bold uppercase leading-[0.95] sm:text-6xl sm:leading-none ${conSlides
-                  ? 'md:text-8xl lg:text-6xl xl:text-7xl 2xl:text-8xl'
-                  : 'md:text-8xl'
+                ? 'md:text-8xl lg:text-6xl xl:text-7xl 2xl:text-8xl'
+                : 'md:text-8xl'
                 }`}
             >
               Subí el nivel
@@ -83,13 +77,8 @@ export function Hero({ slides = [] }: Props) {
               <span className="text-primary">de tu setup</span>
             </h1>
 
-            {/* Texto corto en celular, completo desde sm */}
             <p className="mt-3 max-w-xl font-mono text-sm text-muted sm:mt-6 md:text-base">
-              <span className="sm:hidden">Pedí por WhatsApp y enviamos a todo el país.</span>
-              <span className="hidden sm:inline">
-                Teclados, auriculares, cables y controladoras para gamers.
-                Pedí por WhatsApp y coordinamos el envío a todo el país.
-              </span>
+              Periféricos y accesorios pensados para transformar tu escritorio en un espacio único.
             </p>
 
             {/* Celular: botón compacto con flecha + botón con recuadro, ambos de 44px. Desde sm: tamaño normal */}

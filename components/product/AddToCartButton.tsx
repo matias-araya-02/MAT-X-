@@ -4,8 +4,7 @@ import { useState } from 'react'
 import { useCartStore } from '@/store/cart'
 import { calcularPrecioFinal } from '@/lib/pricing'
 import type { Producto, Variante, Imagen, Categoria, Marca } from '@prisma/client'
-import { Minus, Plus } from 'lucide-react'
-import { PixelCart } from '@/components/layout/PixelCart'
+import { Minus, Plus, ShoppingCart } from 'lucide-react'
 
 type ProductoConRelaciones = Producto & {
   categoria: Pick<Categoria, 'nombre' | 'slug'>
@@ -135,7 +134,7 @@ export function AddToCartButton({ producto, accionExtra }: Props) {
           disabled={!puedeAgregar}
           className="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
-          <PixelCart size={18} />
+          <ShoppingCart size={18} strokeWidth={2} />
           {!puedeAgregar
             ? tieneVariantes && !varianteSeleccionada
               ? 'Seleccioná una variante'

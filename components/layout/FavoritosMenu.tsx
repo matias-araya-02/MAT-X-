@@ -4,11 +4,10 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { X } from 'lucide-react'
+import { Heart, X } from 'lucide-react'
 import { useFavoritosStore, type ProductoFavorito } from '@/store/favoritos'
 import type { ProximoData } from '@/components/home/ProximoCard'
 import { calcularPrecioFinal } from '@/lib/pricing'
-import { PixelHeart } from '@/components/product/PixelHeart'
 
 function Contador({ n }: { n: number }) {
   if (n === 0) return null
@@ -79,7 +78,7 @@ export function FavoritosMenu() {
         aria-label={label}
         className="relative flex p-2 text-muted transition-colors hover:text-primary md:hidden"
       >
-        <PixelHeart size={22} />
+        <Heart size={22} strokeWidth={1.75} />
         <Contador n={cantidad} />
       </Link>
 
@@ -92,7 +91,7 @@ export function FavoritosMenu() {
         aria-haspopup="true"
         className="relative hidden p-2 text-muted transition-colors hover:text-primary md:flex"
       >
-        <PixelHeart size={22} />
+        <Heart size={22} strokeWidth={1.75} />
         <Contador n={cantidad} />
       </button>
 
