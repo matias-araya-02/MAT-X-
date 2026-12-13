@@ -75,10 +75,10 @@ export function ProductCard({ producto, descuentoTransferencia = 0 }: Props) {
         <div className="flex flex-col gap-2 px-2.5 pb-0 pt-0 sm:gap-3 sm:px-4">
           {/* Marca */}
           {producto.marca && (
-            <p className="font-mono text-[10px] font-bold uppercase leading-none tracking-wider text-primary sm:text-[13px]">
-              {producto.marca.nombre}
-            </p>
-          )}
+  <p className="w-fit max-w-full truncate bg-primary/10 px-1.5 py-1 text-[10px] font-semibold uppercase leading-none tracking-wider text-primary sm:px-2 sm:text-xs">
+    {producto.marca.nombre}
+  </p>
+)}
 
           {/* Nombre */}
           <h3 className="text-[13px] font-semibold leading-tight sm:text-base">
