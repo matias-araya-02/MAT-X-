@@ -126,7 +126,7 @@ export function CardImages({ imagenes, nombre, href, children }: Props) {
 
             {/* El alto se reserva siempre para que las cards queden alineadas */}
             {/* Con mouse, los puntos solo aparecen al pasar por las imágenes. En pantallas táctiles quedan siempre. */}
-            <div className="flex h-5 items-center justify-center gap-1.5 transition-opacity duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/imagenes:opacity-100 [@media(hover:hover)]:has-[:focus-visible]:opacity-100">
+            <div className="flex h-4 items-center justify-center gap-1 sm:h-5 sm:gap-1.5 transition-opacity duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/imagenes:opacity-100 [@media(hover:hover)]:has-[:focus-visible]:opacity-100">
                 {imagenes.length > 1 &&
                     imagenes.map((img, i) => (
                         <button
@@ -135,11 +135,11 @@ export function CardImages({ imagenes, nombre, href, children }: Props) {
                             onClick={() => irA(i)}
                             aria-label={`Ver imagen ${i + 1} de ${nombre}`}
                             aria-current={i === actual}
-                            className="group/punto flex h-5 items-center"
+                            className="group/punto flex h-4 items-center sm:h-5"
                         >
                             {/* Mismo estilo que los puntos de InfoBanner, en violeta */}
                             <span
-                                className={`block h-1.5 transition-all duration-300 ${i === actual ? 'w-5 bg-primary' : 'w-1.5 bg-primary/40 group-hover/punto:bg-primary/70'
+                                className={`block h-1 transition-all duration-300 sm:h-1.5 ${i === actual ? 'w-3 bg-primary sm:w-5' : 'w-1 bg-primary/40 group-hover/punto:bg-primary/70 sm:w-1.5'
                                     }`}
                             />
                         </button>
