@@ -193,7 +193,7 @@ function CategoriaCard({
           ? 'h-28 w-[44%] shrink-0 lg:h-24 lg:w-full lg:flex-1'
           : 'h-24 w-full flex-1 sm:h-24'
 
-  const escalaMobile = grande ? cat.imagenEscala : Math.max(cat.imagenEscala, 92)
+  const escala = grande ? cat.imagenEscala : Math.max(cat.imagenEscala, 92)
 
   return (
     <Link
@@ -223,9 +223,8 @@ function CategoriaCard({
         </div>
 
         <h3
-          className={`font-heading font-bold uppercase leading-tight tracking-normal text-text sm:tracking-wide ${
-            grande ? 'text-lg sm:text-xl lg:text-2xl' : 'text-[13px] sm:text-base lg:text-lg'
-          }`}
+          className={`font-heading font-bold uppercase leading-tight tracking-normal text-text sm:tracking-wide ${grande ? 'text-lg sm:text-xl lg:text-2xl' : 'text-[13px] sm:text-base lg:text-lg'
+            }`}
         >
           {cat.nombre}
         </h3>
@@ -244,8 +243,8 @@ function CategoriaCard({
             className="relative h-[var(--escala-mob)] w-[var(--escala-mob)] transition-transform duration-500 group-hover:scale-105 lg:h-[var(--escala-desk)] lg:w-[var(--escala-desk)]"
             style={
               {
-                '--escala-mob': `${escalaMobile}%`,
-                '--escala-desk': `${cat.imagenEscala}%`,
+                '--escala-mob': `${escala}%`,
+                '--escala-desk': `${escala}%`,
               } as CSSProperties
             }
           >
@@ -293,7 +292,7 @@ export function CategoryGrid({ categorias }: Props) {
         Categorías
       </h2>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:auto-rows-[168px] lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:auto-rows-[210px] lg:grid-cols-4">
         {visibles.map((cat, i) => {
           const layout = getClasesGrid(i, visibles.length)
           return (

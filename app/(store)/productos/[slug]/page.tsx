@@ -31,6 +31,16 @@ function renderInlineDescripcion(texto: string) {
   )
 }
 
+// Título de sección con la misma rayita que la home
+function TituloSeccion({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="mb-6 flex items-center gap-2 text-xl font-bold uppercase leading-none sm:gap-3 sm:text-2xl">
+      <span aria-hidden className="h-px w-5 shrink-0 bg-primary sm:w-8" />
+      {children}
+    </h2>
+  )
+}
+
 interface Props {
   params: Promise<{ slug: string }>
 }
@@ -118,7 +128,7 @@ export default async function ProductoDetallePage({ params }: Props) {
     : null
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-12">
+    <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-6 sm:py-12">
       {/* Breadcrumb */}
       <nav className="font-mono text-xs text-muted mb-8 flex flex-wrap items-center gap-1.5">
         <Link href="/" className="hover:text-primary transition-colors">Inicio</Link>
@@ -140,47 +150,48 @@ export default async function ProductoDetallePage({ params }: Props) {
         <span className="text-text">{producto.nombre}</span>
       </nav>
 
-      <div className="grid grid-cols-1 items-start gap-12 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2 md:gap-12">
         {/* Galería */}
         <Gallery imagenes={producto.imagenes} nombre={producto.nombre} />
 
         {/* Info */}
         <div className="space-y-6">
-          <div className="flex flex-col gap-6">
-            {/* Categoría label */}
-            <span className="card-label w-fit !px-2.5 !py-1 !text-[11px] leading-none">
-              {producto.categoria.nombre}
-            </span>
+          <div className="flex flex-col gap-5">
+            {/* Categoría, marca, nombre y SKU */}
+            <div className="flex flex-col items-start gap-3">
+              <span className="card-label w-fit !px-2.5 !py-1 !text-[11px] leading-none">
+                {producto.categoria.nombre}
+              </span>
 
-            {/* Marca */}
-            {producto.marca && (
-              <Link
-                href={`/productos?marca=${producto.marca.slug}`}
-                className="w-fit font-mono text-sm md:text-base text-primary font-bold uppercase leading-none tracking-wider hover:underline"
-              >
-                {producto.marca.nombre}
-              </Link>
-            )}
+              <div className="flex flex-col items-start gap-2">
+                {producto.marca && (
+                  <Link
+                    href={`/productos?marca=${producto.marca.slug}`}
+                    className="w-fit text-sm font-bold uppercase leading-none tracking-wider text-primary hover:underline md:text-base"
+                  >
+                    {producto.marca.nombre}
+                  </Link>
+                )}
 
-            {/* Nombre */}
-            <h1 className="font-heading text-4xl font-bold uppercase leading-none">
-              {producto.nombre}
-            </h1>
+                <h1 className="text-2xl font-bold uppercase leading-none sm:text-3xl md:text-4xl">
+                  {producto.nombre}
+                </h1>
 
-            {/* SKU */}
-            {producto.sku && (
-              <p className="font-mono text-xs text-muted leading-none">SKU: {producto.sku}</p>
-            )}
+                {producto.sku && (
+                  <p className="font-mono text-xs text-muted leading-none">SKU: {producto.sku}</p>
+                )}
+              </div>
+            </div>
 
             {/* Precio */}
             <div>
-              <div className="flex items-baseline gap-3">
-                <span className="font-sans text-4xl font-bold leading-none text-text">
+              <div className="flex flex-wrap items-baseline gap-3">
+                <span className="font-sans text-3xl font-bold leading-none text-text md:text-4xl">
                   ${precioFinal.toLocaleString('es-AR')}
                 </span>
                 {tieneDescuento && (
                   <>
-                    <span className="font-mono text-lg text-muted line-through">
+                    <span className="font-mono text-base text-muted line-through md:text-lg">
                       ${producto.precio.toLocaleString('es-AR')}
                     </span>
                     <span className="badge-discount">-{producto.descuento}%</span>
@@ -188,11 +199,8 @@ export default async function ProductoDetallePage({ params }: Props) {
                 )}
               </div>
               {precioTransferencia && (
-                <p className="mt-2.5 flex items-center gap-2 font-mono text-lg font-medium leading-snug text-green-600">
-                  <span
-                    className="-translate-y-1 text-base font-bold leading-none text-primary"
-                    aria-hidden="true"
-                  >
+                <p className="mt-3 flex w-fit max-w-full items-baseline gap-2 bg-green-50 px-2.5 py-1.5 text-sm font-medium leading-snug text-green-700 md:text-base">
+                  <span className="font-bold leading-none text-primary" aria-hidden="true">
                     ↳
                   </span>
                   <span>${precioTransferencia.toLocaleString('es-AR')} con transferencia</span>
@@ -202,8 +210,18 @@ export default async function ProductoDetallePage({ params }: Props) {
           </div>
 
           {/* Stock */}
-          <p className={`font-mono text-sm ${stockTotal > 0 ? 'text-muted' : 'text-red-500'}`}>
-            {stockTotal > 0 ? `En stock (${stockTotal} disponibles)` : 'Sin stock'}
+          <p className="flex items-center gap-2 text-sm font-medium">
+            <span
+              aria-hidden
+              className={`h-2 w-2 shrink-0 ${stockTotal > 0 ? 'bg-green-500' : 'bg-red-500'}`}
+            />
+            <span className={stockTotal > 0 ? 'text-muted' : 'text-red-500'}>
+              {stockTotal === 0
+                ? 'Sin stock'
+                : stockTotal === 1
+                  ? '¡Último disponible!'
+                  : `En stock (${stockTotal} disponibles)`}
+            </span>
           </p>
 
           {/* Selector variante + botón carrito + favoritos */}
@@ -220,11 +238,11 @@ export default async function ProductoDetallePage({ params }: Props) {
 
           {/* Info envío / beneficios */}
           {beneficios.length > 0 && (
-            <div className="border border-primary/20 p-4 space-y-2">
+            <div className="space-y-3 border border-primary/20 p-4">
               {beneficios.map((b, i) => {
                 const Icono = MAPA_ICONOS_BENEFICIO[b.icono]
                 return (
-                  <p key={i} className="flex items-center gap-2.5 font-mono text-xs text-muted">
+                  <p key={i} className="flex items-center gap-2.5 text-[13px] font-medium text-text/80">
                     <Icono size={16} strokeWidth={2} className="text-primary flex-shrink-0" />
                     {b.texto}
                   </p>
@@ -239,18 +257,18 @@ export default async function ProductoDetallePage({ params }: Props) {
       {(() => {
         const specs = Array.isArray(producto.especificaciones)
           ? (
-              producto.especificaciones as Array<{
-                grupo?: unknown
-                label?: unknown
-                value?: unknown
-              }>
-            ).filter(
-              (s): s is { grupo?: string; label: string; value: string } =>
-                typeof s?.label === 'string' &&
-                s.label.trim().length > 0 &&
-                typeof s?.value === 'string' &&
-                s.value.trim().length > 0
-            )
+            producto.especificaciones as Array<{
+              grupo?: unknown
+              label?: unknown
+              value?: unknown
+            }>
+          ).filter(
+            (s): s is { grupo?: string; label: string; value: string } =>
+              typeof s?.label === 'string' &&
+              s.label.trim().length > 0 &&
+              typeof s?.value === 'string' &&
+              s.value.trim().length > 0
+          )
           : []
 
         if (!producto.descripcion && specs.length === 0) return null
@@ -265,13 +283,11 @@ export default async function ProductoDetallePage({ params }: Props) {
         const grupos = Array.from(gruposMap.entries())
 
         return (
-          <section className="mt-16 border-t border-primary/20 pt-12 space-y-12">
+          <section className="mt-12 space-y-10 border-t border-primary/20 pt-8 md:mt-16 md:space-y-12 md:pt-12">
             {producto.descripcion && (
               <div>
-                <h2 className="font-heading text-2xl font-bold uppercase mb-4">
-                  Descripción
-                </h2>
-                <div className="border border-primary/20 bg-white p-6 space-y-4 font-sans text-sm md:text-base text-text/85 leading-relaxed">
+                <TituloSeccion>Descripción</TituloSeccion>
+                <div className="border border-primary/20 bg-white p-4 sm:p-6 space-y-4 font-sans text-sm sm:text-[15px] text-text/85 leading-relaxed">
                   {parsearBloquesDescripcion(producto.descripcion).map((bloque, bi) => {
                     if (bloque.tipo === 'lista-ul') {
                       return (
@@ -314,18 +330,16 @@ export default async function ProductoDetallePage({ params }: Props) {
 
             {grupos.length > 0 && (
               <div>
-                <h2 className="font-heading text-2xl font-bold uppercase mb-6">
-                  Especificaciones
-                </h2>
+                <TituloSeccion>Especificaciones</TituloSeccion>
                 <div className="border border-primary/20 bg-white divide-y divide-primary/15">
                   {grupos.map(([titulo, items], gi) => {
                     const ultimaFilaDesde =
                       items.length % 2 === 0 ? items.length - 2 : items.length - 1
 
                     return (
-                      <div key={`${titulo}-${gi}`} className="p-5 md:p-6">
+                      <div key={`${titulo}-${gi}`} className="p-4 sm:p-6">
                         {titulo && (
-                          <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-primary mb-3">
+                          <h3 className="mb-3 inline-block bg-surface px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-primary">
                             {titulo}
                           </h3>
                         )}
@@ -337,9 +351,8 @@ export default async function ProductoDetallePage({ params }: Props) {
                             return (
                               <div
                                 key={`${spec.label}-${ii}`}
-                                className={`grid grid-cols-[130px_1fr] sm:grid-cols-[160px_1fr] items-baseline gap-4 border-primary/10 py-3 ${
-                                  esUltimoItem ? 'border-b-0' : 'border-b'
-                                } ${esUltimaFilaDesktop ? 'md:border-b-0' : 'md:border-b'}`}
+                                className={`grid grid-cols-[130px_1fr] sm:grid-cols-[160px_1fr] items-baseline gap-4 border-primary/10 py-3 ${esUltimoItem ? 'border-b-0' : 'border-b'
+                                  } ${esUltimaFilaDesktop ? 'md:border-b-0' : 'md:border-b'}`}
                               >
                                 <dt className="font-mono text-xs uppercase tracking-wider text-muted">
                                   {spec.label}
@@ -363,10 +376,8 @@ export default async function ProductoDetallePage({ params }: Props) {
 
       {/* Productos relacionados */}
       {relacionados.length > 0 && (
-        <section className="mt-20">
-          <h2 className="font-heading text-2xl font-bold uppercase mb-6">
-            También te puede interesar
-          </h2>
+        <section className="mt-14 md:mt-20">
+          <TituloSeccion>También te puede interesar</TituloSeccion>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {relacionados.map((p) => (
               <ProductCard
