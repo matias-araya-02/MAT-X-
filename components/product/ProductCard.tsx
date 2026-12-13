@@ -1,9 +1,9 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { calcularPrecioFinal } from '@/lib/pricing'
 import type { Producto, Categoria, Marca, Imagen, Variante } from '@prisma/client'
 import { CardAddToCartButton } from './CardAddToCartButton'
 import { FavoritoButton } from './FavoritoButton'
+import { CardImages } from './CardImages'
 
 type ProductoCard = Producto & {
   categoria: Pick<Categoria, 'nombre' | 'slug'>
@@ -35,50 +35,40 @@ export function ProductCard({ producto, descuentoTransferencia = 0 }: Props) {
 
   return (
     <div className="product-card group relative flex h-full w-full flex-col bg-white">
-      <Link
-        href={`/productos/${producto.slug}`}
-        className="flex flex-none flex-col"
-      >
-        {/* Label etiqueta categoría */}
+      {/* Etiqueta categoría */}
+      <Link href={`/productos/${producto.slug}`}>
         <div className="card-label truncate px-2.5 py-0.5 text-[10px] sm:px-3 sm:py-1 sm:text-xs">
           {producto.categoria.nombre}
         </div>
+      </Link>
 
-        {/* Imagen */}
-        <div className="relative aspect-square bg-white">
-          {imagen ? (
-            <Image
-              src={imagen.url}
-              alt={imagen.alt ?? producto.nombre}
-              fill
-              className="object-contain p-2.5 transition-transform duration-300 group-hover:scale-105 sm:p-4"
-              sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-surface font-mono text-xs text-muted sm:text-sm">
-              Sin imagen
-            </div>
-          )}
-          {tieneDescuento && (
-            <span className="badge-discount absolute left-1.5 top-1.5 px-1.5 py-0.5 text-[10px] sm:left-2 sm:top-2 sm:px-2 sm:text-xs">
-              -{producto.descuento}%
-            </span>
-          )}
-          {sinStock && (
-            <span className="absolute bottom-1.5 left-1.5 bg-zinc-800/80 px-1.5 py-0.5 font-mono text-[10px] text-white sm:bottom-2 sm:left-2 sm:px-2 sm:text-xs">
-              Sin stock
-            </span>
-          )}
-        </div>
+      {/* Imágenes: se deslizan dentro de la card */}
+      <CardImages
+        imagenes={producto.imagenes}
+        nombre={producto.nombre}
+        href={`/productos/${producto.slug}`}
+      >
+        {tieneDescuento && (
+          <span className="badge-discount absolute left-1.5 top-1.5 px-1.5 py-0.5 text-[10px] sm:left-2 sm:top-2 sm:px-2 sm:text-xs">
+            -{producto.descuento}%
+          </span>
+        )}
+        {sinStock && (
+          <span className="absolute bottom-1.5 left-1.5 bg-zinc-800/80 px-1.5 py-0.5 font-mono text-[10px] text-white sm:bottom-2 sm:left-2 sm:px-2 sm:text-xs">
+            Sin stock
+          </span>
+        )}
+      </CardImages>
 
+      <Link href={`/productos/${producto.slug}`} className="flex flex-none flex-col">
         {/* Info: un único gap define la separación entre marca → nombre → precio → transferencia */}
         <div className="flex flex-col gap-2 px-2.5 pb-0 pt-0 sm:gap-3 sm:px-4">
           {/* Marca */}
           {producto.marca && (
-  <p className="w-fit max-w-full truncate bg-primary/10 px-1.5 py-1 text-[10px] font-semibold uppercase leading-none tracking-wider text-primary sm:px-2 sm:text-xs">
-    {producto.marca.nombre}
-  </p>
-)}
+            <p className="font-mono text-[10px] font-bold uppercase leading-none tracking-wider text-primary sm:text-[13px]">
+              {producto.marca.nombre}
+            </p>
+          )}
 
           {/* Nombre */}
           <h3 className="text-[13px] font-semibold leading-tight sm:text-base">
