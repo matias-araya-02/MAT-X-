@@ -11,6 +11,7 @@ export interface ShowcaseBannerData {
   botonTexto: string | null
   botonUrl: string | null
   imagenUrl: string | null
+  imagenEscala?: number
 }
 
 interface Props {
@@ -95,13 +96,21 @@ export function ShowcaseBanner({ banner }: Props) {
               aria-hidden="true"
               className="pointer-events-none absolute h-[135%] w-[135%] bg-[radial-gradient(closest-side,rgba(124,58,237,0.38)_0%,rgba(124,58,237,0.22)_45%,rgba(124,58,237,0.08)_72%,transparent_100%)]"
             />
-            <Image
-              src={banner.imagenUrl}
-              alt={banner.titulo}
-              fill
-              sizes="(min-width: 1024px) 512px, (min-width: 768px) 45vw, 90vw"
-              className="object-contain drop-shadow-[0_18px_28px_rgba(124,58,237,0.18)]"
-            />
+            <div
+              className="relative"
+              style={{
+                width: `${banner.imagenEscala ?? 100}%`,
+                height: `${banner.imagenEscala ?? 100}%`,
+              }}
+            >
+              <Image
+                src={banner.imagenUrl}
+                alt={banner.titulo}
+                fill
+                sizes="(min-width: 1024px) 512px, (min-width: 768px) 45vw, 90vw"
+                className="object-contain drop-shadow-[0_18px_28px_rgba(124,58,237,0.18)]"
+              />
+            </div>
           </div>
         )}
       </div>

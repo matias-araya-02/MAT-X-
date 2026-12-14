@@ -137,6 +137,7 @@ model BannerShowcase {
   botonUrl       String?
   imagenUrl      String?
   imagenPublicId String?
+  imagenEscala   Int      @default(100)
 }
 
 // Franja informativa debajo de ShowcaseBanner (con imagen de fondo opcional y sin parallax).

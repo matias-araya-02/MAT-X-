@@ -15,6 +15,7 @@ interface ShowcaseInicial {
   botonUrl: string | null
   imagenUrl: string | null
   imagenPublicId: string | null
+  imagenEscala?: number
 }
 
 interface Props {
@@ -76,6 +77,7 @@ export function ShowcaseForm({ inicial }: Props) {
   )
   const [imagenNueva, setImagenNueva] = useState<{ file: File; preview: string } | null>(null)
   const [imagenSubida, setImagenSubida] = useState<ImagenSubida | null>(null)
+  const [escala, setEscala] = useState(inicial?.imagenEscala ?? 100)
 
   const [loading, setLoading] = useState(false)
   const [progreso, setProgreso] = useState('')
@@ -197,6 +199,7 @@ export function ShowcaseForm({ inicial }: Props) {
           botonUrl: enlaceLimpio || null,
           imagenUrl: img?.url ?? null,
           imagenPublicId: img?.publicId ?? null,
+          imagenEscala: escala,
         }),
       })
 
@@ -248,13 +251,14 @@ export function ShowcaseForm({ inicial }: Props) {
         <div>
           <label className={ETIQUETA}>Imagen del producto (recomendado PNG sin fondo)</label>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-            <div className="relative h-40 w-56 flex-shrink-0 overflow-hidden border border-primary/20 bg-zinc-950">
+            <div className="relative flex h-40 w-56 flex-shrink-0 items-center justify-center overflow-hidden border border-primary/20 bg-zinc-950 p-3">
               {imagenMostrada ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={imagenMostrada}
                   alt=""
-                  className="absolute inset-0 h-full w-full object-contain p-3"
+                  className="object-contain"
+                  style={{ width: `${escala}%`, height: `${escala}%` }}
                 />
               ) : (
                 <span className="absolute inset-0 flex items-center justify-center font-mono text-xs text-zinc-400">
@@ -305,6 +309,27 @@ export function ShowcaseForm({ inicial }: Props) {
               )}
             </div>
           </div>
+
+          {imagenMostrada && (
+            <div className="mt-4">
+              <label className="mb-1 block font-mono text-xs uppercase tracking-wider text-muted">
+                Tamaño de la imagen: {escala}%
+              </label>
+              <input
+                type="range"
+                min={30}
+                max={150}
+                step={5}
+                value={escala}
+                onChange={(e) => {
+                  setEscala(Number(e.target.value))
+                  marcarCambio()
+                }}
+                disabled={loading}
+                className="w-full max-w-xs accent-primary"
+              />
+            </div>
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

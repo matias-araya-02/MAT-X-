@@ -33,6 +33,7 @@ const BodySchema = z
       .nullable()
       .optional(),
     imagenPublicId: z.string().trim().max(300).nullable().optional(),
+    imagenEscala: z.number().int().min(30).max(150).optional(),
   })
   .refine((d) => !!d.imagenUrl === !!d.imagenPublicId, {
     message: 'La imagen es inválida',
@@ -74,6 +75,7 @@ export async function PUT(req: NextRequest) {
       botonUrl: d.botonUrl?.trim() || null,
       imagenUrl: d.imagenUrl ?? null,
       imagenPublicId: d.imagenUrl ? (d.imagenPublicId ?? null) : null,
+      imagenEscala: d.imagenEscala ?? 100,
     }
 
     await prisma.bannerShowcase.upsert({

@@ -30,6 +30,7 @@ export default async function AdminShowcasePage() {
                 botonUrl: banner.botonUrl,
                 imagenUrl: banner.imagenUrl,
                 imagenPublicId: banner.imagenPublicId,
+                imagenEscala: banner.imagenEscala,
               }
             : null
         }

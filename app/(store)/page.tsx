@@ -122,6 +122,7 @@ async function getBannerShowcase(): Promise<ShowcaseBannerData | null> {
     botonTexto: b.botonTexto,
     botonUrl: b.botonUrl,
     imagenUrl: b.imagenUrl,
+    imagenEscala: b.imagenEscala,
   }
 }
 
