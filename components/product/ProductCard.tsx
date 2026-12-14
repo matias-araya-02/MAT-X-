@@ -8,7 +8,7 @@ import { CardImages } from './CardImages'
 type ProductoCard = Producto & {
   categoria: Pick<Categoria, 'nombre' | 'slug'>
   marca: Pick<Marca, 'nombre' | 'slug'> | null
-  imagenes: Pick<Imagen, 'url' | 'alt'>[]
+  imagenes: (Pick<Imagen, 'url' | 'alt'> & { escala?: number })[]
   variantes: Pick<Variante, 'id' | 'nombre' | 'precio' | 'stock'>[]
 }
 

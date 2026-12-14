@@ -80,6 +80,7 @@ model Imagen {
   publicId   String
   alt        String?
   orden      Int      @default(0)
+  escala     Int      @default(100)
   producto   Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
   productoId String
 

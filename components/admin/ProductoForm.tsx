@@ -81,6 +81,7 @@ interface ImagenPendiente {
   file: File
   preview: string
   subida: boolean
+  escala: number
 }
 
 interface Props {
@@ -317,6 +318,7 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
         file,
         preview: URL.createObjectURL(file),
         subida: false,
+        escala: 100,
       })
     }
 
@@ -430,6 +432,7 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
         const fd = new FormData()
         fd.append('file', item.file)
         fd.append('productoId', productoId!)
+        fd.append('escala', String(item.escala))
 
         try {
           const res = await fetch('/api/admin/upload', { method: 'POST', body: fd })
@@ -482,39 +485,62 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
           </div>
 
           {pendientes.length > 0 && (
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mb-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
               {pendientes.map((img, i) => (
-                <div
-                  key={img.id}
-                  className="relative group aspect-square bg-background border border-primary/10"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={img.preview}
-                    alt={img.file.name}
-                    className="absolute inset-0 h-full w-full object-contain p-1"
-                  />
-                  {!img.subida && !loading && (
-                    <button
-                      type="button"
-                      onClick={() => quitarPendiente(img.id)}
-                      className="absolute top-1 right-1 bg-red-500 text-white w-5 h-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                      title="Quitar"
-                      aria-label={`Quitar ${img.file.name}`}
-                    >
-                      <X size={12} />
-                    </button>
-                  )}
-                  {img.subida && (
-                    <span className="absolute top-1 right-1 bg-green-600 text-white w-5 h-5 rounded-full flex items-center justify-center">
-                      <Check size={12} />
-                    </span>
-                  )}
-                  {i === 0 && (
-                    <span className="absolute bottom-1 left-1 bg-primary text-white font-mono text-[10px] px-1.5 py-0.5">
-                      Principal
-                    </span>
-                  )}
+                <div key={img.id} className="border border-primary/10 bg-background p-1.5">
+                  <div className="relative group aspect-square overflow-hidden bg-white flex items-center justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={img.preview}
+                      alt={img.file.name}
+                      className="h-full w-full object-contain p-1"
+                      style={{
+                        transform: img.escala !== 100 ? `scale(${img.escala / 100})` : undefined,
+                      }}
+                    />
+                    {!img.subida && !loading && (
+                      <button
+                        type="button"
+                        onClick={() => quitarPendiente(img.id)}
+                        className="absolute top-1 right-1 bg-red-500 text-white w-5 h-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="Quitar"
+                        aria-label={`Quitar ${img.file.name}`}
+                      >
+                        <X size={12} />
+                      </button>
+                    )}
+                    {img.subida && (
+                      <span className="absolute top-1 right-1 bg-green-600 text-white w-5 h-5 rounded-full flex items-center justify-center">
+                        <Check size={12} />
+                      </span>
+                    )}
+                    {i === 0 && (
+                      <span className="absolute bottom-1 left-1 bg-primary text-white font-mono text-[10px] px-1.5 py-0.5">
+                        Principal
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1.5 px-0.5">
+                    <label className="block font-mono text-[10px] text-muted">
+                      Tamaño: {img.escala}%
+                    </label>
+                    <input
+                      type="range"
+                      min={30}
+                      max={150}
+                      step={5}
+                      value={img.escala}
+                      disabled={loading || img.subida}
+                      onChange={(e) => {
+                        const val = Number(e.target.value)
+                        setPendientes((prev) =>
+                          prev.map((p) => (p.id === img.id ? { ...p, escala: val } : p))
+                        )
+                      }}
+                      aria-label={`Tamaño de ${img.file.name}`}
+                      className="w-full accent-primary"
+                    />
+                  </div>
                 </div>
               ))}
             </div>

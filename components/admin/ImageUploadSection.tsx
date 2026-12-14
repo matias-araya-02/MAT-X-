@@ -10,6 +10,7 @@ interface ImagenData {
   publicId: string
   alt: string
   orden: number
+  escala: number
 }
 
 interface Props {
@@ -33,6 +34,7 @@ export function ImageUploadSection({ productoId, imagenesIniciales }: Props) {
           publicId: img.publicId,
           alt: img.alt ?? '',
           orden: img.orden,
+          escala: img.escala ?? 100,
         }))
       )
     }

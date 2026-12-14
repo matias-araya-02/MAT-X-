@@ -70,6 +70,7 @@ export default async function EditarProductoPage({ params }: Props) {
             publicId: img.publicId,
             alt: img.alt ?? '',
             orden: img.orden,
+            escala: img.escala,
           }))}
         />
       </div>

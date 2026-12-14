@@ -257,8 +257,10 @@ export function ShowcaseForm({ inicial }: Props) {
                 <img
                   src={imagenMostrada}
                   alt=""
-                  className="object-contain"
-                  style={{ width: `${escala}%`, height: `${escala}%` }}
+                  className="h-full w-full object-contain"
+                  style={{
+                    transform: escala !== 100 ? `scale(${escala / 100})` : undefined,
+                  }}
                 />
               ) : (
                 <span className="absolute inset-0 flex items-center justify-center font-mono text-xs text-zinc-400">

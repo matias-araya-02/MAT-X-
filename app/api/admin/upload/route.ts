@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { cloudinary } from '@/lib/cloudinary'
 import { prisma } from '@/lib/prisma'
+import { z } from 'zod'
 
 // Carpetas de Cloudinary permitidas (cualquier otro valor cae en productos)
 const CARPETAS: Record<string, string> = {
@@ -24,6 +26,11 @@ export async function POST(req: NextRequest) {
     const file = formData.get('file') as File | null
     const productoId = formData.get('productoId') as string | null
     const folderParam = formData.get('folder') as string | null
+    const escalaRaw = Number(formData.get('escala'))
+    const escala =
+      Number.isFinite(escalaRaw) && escalaRaw >= 30 && escalaRaw <= 150
+        ? Math.round(escalaRaw)
+        : 100
 
     // Carpeta de destino en Cloudinary (solo valores permitidos)
     const folder =
@@ -74,6 +81,7 @@ export async function POST(req: NextRequest) {
           publicId: result.public_id,
           alt: '',
           orden: count,
+          escala,
           productoId,
         },
       })
@@ -115,5 +123,35 @@ export async function DELETE(req: NextRequest) {
   } catch (error) {
     console.error('[DELETE /api/admin/upload]', error)
     return NextResponse.json({ error: 'Error al eliminar' }, { status: 500 })
+  }
+}
+
+const PatchImagenSchema = z.object({
+  imagenId: z.string().min(1),
+  escala: z.number().int().min(30).max(150),
+})
+
+// PATCH — actualizar escala de una imagen existente
+export async function PATCH(req: NextRequest) {
+  const session = await getServerSession(authOptions)
+  if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+
+  try {
+    const parsed = PatchImagenSchema.safeParse(await req.json())
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 })
+    }
+
+    const imagen = await prisma.imagen.update({
+      where: { id: parsed.data.imagenId },
+      data: { escala: parsed.data.escala },
+    })
+
+    revalidatePath('/')
+    revalidatePath('/productos')
+    return NextResponse.json({ ok: true, imagen })
+  } catch (error) {
+    console.error('[PATCH /api/admin/upload]', error)
+    return NextResponse.json({ error: 'Error al actualizar imagen' }, { status: 500 })
   }
 }

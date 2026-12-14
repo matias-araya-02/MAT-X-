@@ -97,10 +97,12 @@ export function ShowcaseBanner({ banner }: Props) {
               className="pointer-events-none absolute h-[135%] w-[135%] bg-[radial-gradient(closest-side,rgba(124,58,237,0.38)_0%,rgba(124,58,237,0.22)_45%,rgba(124,58,237,0.08)_72%,transparent_100%)]"
             />
             <div
-              className="relative"
+              className="relative h-full w-full"
               style={{
-                width: `${banner.imagenEscala ?? 100}%`,
-                height: `${banner.imagenEscala ?? 100}%`,
+                transform:
+                  (banner.imagenEscala ?? 100) !== 100
+                    ? `scale(${(banner.imagenEscala ?? 100) / 100})`
+                    : undefined,
               }}
             >
               <Image

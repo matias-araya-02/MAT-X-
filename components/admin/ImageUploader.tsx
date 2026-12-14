@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 
 interface ImagenData {
@@ -9,6 +9,7 @@ interface ImagenData {
   publicId: string
   alt: string
   orden: number
+  escala: number
 }
 
 interface Props {
@@ -20,6 +21,37 @@ interface Props {
 export function ImageUploader({ productoId, imagenes, onUpdate }: Props) {
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [escalas, setEscalas] = useState<Record<string, number>>({})
+  const timersRef = useRef<Record<string, number>>({})
+
+  useEffect(() => {
+    setEscalas(Object.fromEntries(imagenes.map((img) => [img.id, img.escala ?? 100])))
+  }, [imagenes])
+
+  useEffect(() => {
+    const timers = timersRef.current
+    return () => {
+      Object.values(timers).forEach((t) => window.clearTimeout(t))
+    }
+  }, [])
+
+  function handleEscalaChange(imagenId: string, nuevaEscala: number) {
+    setEscalas((prev) => ({ ...prev, [imagenId]: nuevaEscala }))
+    if (timersRef.current[imagenId]) window.clearTimeout(timersRef.current[imagenId])
+    timersRef.current[imagenId] = window.setTimeout(async () => {
+      try {
+        const res = await fetch('/api/admin/upload', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imagenId, escala: nuevaEscala }),
+        })
+        if (res.ok) onUpdate()
+        else setError('Error al guardar el tamaño de la imagen')
+      } catch {
+        setError('Error de conexión al guardar tamaño')
+      }
+    }, 250)
+  }
 
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files
@@ -86,31 +118,58 @@ export function ImageUploader({ productoId, imagenes, onUpdate }: Props) {
 
       {/* Grid de imágenes existentes */}
       {imagenes.length > 0 && (
-        <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mb-4">
-          {imagenes.map((img) => (
-            <div key={img.id} className="relative group aspect-square bg-background border border-primary/10">
-              <Image
-                src={img.url}
-                alt={img.alt || 'Producto'}
-                fill
-                className="object-contain p-1"
-                sizes="150px"
-              />
-              <button
-                type="button"
-                onClick={() => handleDelete(img.id, img.publicId)}
-                className="absolute top-1 right-1 bg-red-500 text-white w-5 h-5 rounded-full text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                title="Eliminar"
-              >
-                ✕
-              </button>
-              {img.orden === 0 && (
-                <span className="absolute bottom-1 left-1 bg-primary text-white font-mono text-[10px] px-1.5 py-0.5">
-                  Principal
-                </span>
-              )}
-            </div>
-          ))}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          {imagenes.map((img) => {
+            const escala = escalas[img.id] ?? img.escala ?? 100
+            return (
+              <div key={img.id} className="border border-primary/10 bg-background p-1.5">
+                <div className="relative group aspect-square overflow-hidden bg-white flex items-center justify-center">
+                  <div
+                    className="relative h-full w-full"
+                    style={{
+                      transform: escala !== 100 ? `scale(${escala / 100})` : undefined,
+                    }}
+                  >
+                    <Image
+                      src={img.url}
+                      alt={img.alt || 'Producto'}
+                      fill
+                      className="object-contain p-1"
+                      sizes="150px"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(img.id, img.publicId)}
+                    className="absolute top-1 right-1 bg-red-500 text-white w-5 h-5 rounded-full text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    title="Eliminar"
+                  >
+                    ✕
+                  </button>
+                  {img.orden === 0 && (
+                    <span className="absolute bottom-1 left-1 bg-primary text-white font-mono text-[10px] px-1.5 py-0.5">
+                      Principal
+                    </span>
+                  )}
+                </div>
+                <div className="mt-1.5 px-0.5">
+                  <label className="block font-mono text-[10px] text-muted">
+                    Tamaño: {escala}%
+                  </label>
+                  <input
+                    type="range"
+                    min={30}
+                    max={150}
+                    step={5}
+                    value={escala}
+                    onChange={(e) => handleEscalaChange(img.id, Number(e.target.value))}
+                    aria-label={`Tamaño de imagen ${img.orden + 1}`}
+                    className="w-full accent-primary"
+                  />
+                </div>
+              </div>
+            )
+          })}
         </div>
       )}
 

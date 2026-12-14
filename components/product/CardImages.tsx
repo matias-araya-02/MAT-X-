@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 interface Props {
-    imagenes: { url: string; alt: string | null }[]
+    imagenes: { url: string; alt: string | null; escala?: number }[]
     nombre: string
     href: string
     /** Badges de descuento / sin stock, que quedan fijos sobre las imágenes */
@@ -20,13 +20,42 @@ export function CardImages({ imagenes, nombre, href, children }: Props) {
     const arrastre = useRef<{ x: number; scroll: number; index: number } | null>(null)
     const seArrastro = useRef(false)
     const espera = useRef<number | undefined>(undefined)
+    const finScroll = useRef<number | undefined>(undefined)
 
-    useEffect(() => () => window.clearTimeout(espera.current), [])
+    const n = imagenes.length
+    const esInfinito = n > 1
+    const slides = esInfinito ? [imagenes[n - 1], ...imagenes, imagenes[0]] : imagenes
+
+    // Posicionar en la primera imagen real (índice 1 cuando hay clones)
+    useEffect(() => {
+        const el = pista.current
+        if (!el || !esInfinito) return
+        el.scrollLeft = el.clientWidth
+    }, [esInfinito, n])
+
+    useEffect(() => () => {
+        window.clearTimeout(espera.current)
+        window.clearTimeout(finScroll.current)
+    }, [])
 
     function irA(index: number) {
         const el = pista.current
         if (!el) return
-        el.scrollTo({ left: index * el.clientWidth, behavior: 'smooth' })
+        const destino = esInfinito ? index + 1 : index
+        el.scrollTo({ left: destino * el.clientWidth, behavior: 'smooth' })
+    }
+
+    function reajustarInfinito() {
+        const el = pista.current
+        if (!el || !esInfinito || arrastre.current) return
+        const w = el.clientWidth
+        if (w <= 0) return
+        const idx = Math.round(el.scrollLeft / w)
+        if (idx === 0) {
+            el.scrollTo({ left: n * w, behavior: 'auto' })
+        } else if (idx === n + 1) {
+            el.scrollTo({ left: w, behavior: 'auto' })
+        }
     }
 
     // Arrastre con mouse (en el celular ya se desliza solo)
@@ -63,11 +92,18 @@ export function CardImages({ imagenes, nombre, href, children }: Props) {
         if (!inicio) return
         arrastre.current = null
         if (!seArrastro.current) return
+        const el = pista.current
+        if (!el) return
         const dx = e.clientX - inicio.x
         // Con 40px de arrastre alcanza para pasar a la siguiente
         const paso = Math.abs(dx) > 40 ? (dx < 0 ? 1 : -1) : 0
-        irA(Math.max(0, Math.min(imagenes.length - 1, inicio.index + paso)))
-        espera.current = window.setTimeout(() => setLibre(false), 400)
+        const maxIdx = esInfinito ? n + 1 : n - 1
+        const destino = Math.max(0, Math.min(maxIdx, inicio.index + paso))
+        el.scrollTo({ left: destino * el.clientWidth, behavior: 'smooth' })
+        espera.current = window.setTimeout(() => {
+            setLibre(false)
+            reajustarInfinito()
+        }, 350)
     }
 
     return (
@@ -78,7 +114,16 @@ export function CardImages({ imagenes, nombre, href, children }: Props) {
                         ref={pista}
                         onScroll={(e) => {
                             const el = e.currentTarget
-                            setActual(Math.round(el.scrollLeft / el.clientWidth))
+                            const w = el.clientWidth
+                            if (w <= 0) return
+                            const idx = Math.round(el.scrollLeft / w)
+                            if (esInfinito) {
+                                setActual((idx - 1 + n) % n)
+                                window.clearTimeout(finScroll.current)
+                                finScroll.current = window.setTimeout(reajustarInfinito, 120)
+                            } else {
+                                setActual(idx)
+                            }
                         }}
                         onPointerDown={alPresionar}
                         onPointerMove={alMover}
@@ -96,20 +141,36 @@ export function CardImages({ imagenes, nombre, href, children }: Props) {
                         className={`flex h-full select-none overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${libre ? 'cursor-grabbing [&_a]:cursor-grabbing' : 'snap-x snap-mandatory'
                             }`}
                     >
-                        {imagenes.map((img, i) => (
+                        {slides.map((img, i) => (
                             <Link
-                                key={img.url}
+                                key={
+                                    esInfinito && i === 0
+                                        ? `clone-prev-${img.url}`
+                                        : esInfinito && i === slides.length - 1
+                                            ? `clone-next-${img.url}`
+                                            : img.url
+                                }
                                 href={href}
                                 tabIndex={-1}
-                                className="relative h-full w-full shrink-0 snap-center snap-always"
+                                className="flex h-full w-full shrink-0 snap-center snap-always items-center justify-center overflow-hidden p-2.5 sm:p-4"
                             >
-                                <Image
-                                    src={img.url}
-                                    alt={img.alt ?? nombre}
-                                    fill
-                                    className="object-contain p-2.5 sm:p-4"
-                                    sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-                                />
+                                <div
+                                    className="relative h-full w-full"
+                                    style={{
+                                        transform:
+                                            (img.escala ?? 100) !== 100
+                                                ? `scale(${(img.escala ?? 100) / 100})`
+                                                : undefined,
+                                    }}
+                                >
+                                    <Image
+                                        src={img.url}
+                                        alt={img.alt ?? nombre}
+                                        fill
+                                        className="object-contain"
+                                        sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+                                    />
+                                </div>
                             </Link>
                         ))}
                     </div>
@@ -127,7 +188,7 @@ export function CardImages({ imagenes, nombre, href, children }: Props) {
 
             {/* El alto se reserva siempre para que las cards queden alineadas */}
             {/* Con mouse, los puntos solo aparecen al pasar por las imágenes. En pantallas táctiles quedan siempre. */}
-            <div className="flex h-4 items-center justify-center gap-1 sm:h-5 sm:gap-1.5 transition-opacity duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/imagenes:opacity-100 [@media(hover:hover)]:has-[:focus-visible]:opacity-100">
+            <div className="mb-1.5 flex h-4 items-center justify-center gap-1 transition-opacity duration-200 sm:mb-2 sm:h-5 sm:gap-1.5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/imagenes:opacity-100 [@media(hover:hover)]:has-[:focus-visible]:opacity-100">
                 {imagenes.length > 1 &&
                     imagenes.map((img, i) => (
                         <button

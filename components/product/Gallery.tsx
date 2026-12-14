@@ -66,22 +66,32 @@ export function Gallery({ imagenes, nombre }: Props) {
         tabIndex={hayMultiples ? 0 : undefined}
         onKeyDown={onKeyDown}
         aria-label={`Galería de ${nombre}`}
-        className="group relative aspect-square cursor-zoom-in overflow-hidden bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="group relative flex aspect-square cursor-zoom-in items-center justify-center overflow-hidden bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
       >
-        <Image
-          src={imagenes[activa].url}
-          alt={imagenes[activa].alt ?? nombre}
-          fill
-          className="object-contain transition-transform duration-200 ease-out"
+        <div
+          className="relative h-full w-full"
           style={{
-            transform: zoom.activo ? `scale(${ZOOM})` : 'scale(1)',
-            transformOrigin: `${zoom.x}% ${zoom.y}%`,
+            transform:
+              (imagenes[activa].escala ?? 100) !== 100
+                ? `scale(${(imagenes[activa].escala ?? 100) / 100})`
+                : undefined,
           }}
-          sizes="(max-width: 768px) 100vw, 1000px"
-          priority
-        />
+        >
+          <Image
+            src={imagenes[activa].url}
+            alt={imagenes[activa].alt ?? nombre}
+            fill
+            className="object-contain transition-transform duration-200 ease-out"
+            style={{
+              transform: zoom.activo ? `scale(${ZOOM})` : 'scale(1)',
+              transformOrigin: `${zoom.x}% ${zoom.y}%`,
+            }}
+            sizes="(max-width: 768px) 100vw, 1000px"
+            priority
+          />
+        </div>
 
         {hayMultiples && (
           <>
