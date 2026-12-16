@@ -160,24 +160,26 @@ export function FiltrosSidebar({ categorias, marcas, precioMin, precioMax }: Pro
 
         <div className="flex-1 overflow-y-auto px-5 lg:flex-none lg:overflow-visible">
           {/* Categoría */}
-          <Grupo titulo="Categoría">
-            <ul className="space-y-2">
-              {categorias.map((cat) => (
-                <li key={cat.slug}>
-                  <label className="flex cursor-pointer items-center gap-2 font-sans text-sm text-muted transition-colors hover:text-text">
-                    <input
-                      type="checkbox"
-                      checked={categoriasSel.includes(cat.slug)}
-                      onChange={() => toggle('categoria', cat.slug, categoriasSel)}
-                      className="h-4 w-4 accent-primary"
-                    />
-                    <span className="flex-1">{cat.nombre}</span>
-                    <span className="font-mono text-xs">({cat.count})</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </Grupo>
+          {categorias.length > 0 && (
+            <Grupo titulo="Categoría">
+              <ul className="space-y-2">
+                {categorias.map((cat) => (
+                  <li key={cat.slug}>
+                    <label className="flex cursor-pointer items-center gap-2 font-sans text-sm text-muted transition-colors hover:text-text">
+                      <input
+                        type="checkbox"
+                        checked={categoriasSel.includes(cat.slug)}
+                        onChange={() => toggle('categoria', cat.slug, categoriasSel)}
+                        className="h-4 w-4 accent-primary"
+                      />
+                      <span className="flex-1">{cat.nombre}</span>
+                      <span className="font-mono text-xs">({cat.count})</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </Grupo>
+          )}
 
           {/* Marca */}
           {marcas.length > 0 && (

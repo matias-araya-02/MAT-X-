@@ -1,11 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ProductCard } from '@/components/product/ProductCard'
-import { ProximoCard, type ProximoData } from '@/components/home/ProximoCard'
 import { FiltrosSidebar } from '@/components/product/FiltrosSidebar'
 import { OrdenSelect } from '@/components/product/OrdenSelect'
 import { calcularPrecioFinal } from '@/lib/pricing'
-import { generarLinkAvisoWhatsApp } from '@/lib/whatsapp'
 import { prisma } from '@/lib/prisma'
 
 export const metadata: Metadata = {
@@ -37,17 +35,6 @@ async function getProductos() {
 async function getConfig() {
   const config = await prisma.config.findUnique({ where: { id: 1 } })
   return config?.descuentoTransferencia ?? 0
-}
-
-async function getProximos() {
-  return prisma.proximoIngreso.findMany({
-    where: { activo: true },
-    include: {
-      categoria: { select: { nombre: true, slug: true } },
-      marca: { select: { nombre: true, slug: true } },
-    },
-    orderBy: [{ orden: 'asc' }, { createdAt: 'desc' }],
-  })
 }
 
 interface Props {
@@ -84,106 +71,60 @@ export default async function ProductosPage({ searchParams }: Props) {
   const query = sp.q?.trim() ?? ''
   const terminosBusqueda = normalizarTexto(query).split(/\s+/).filter(Boolean)
 
-  const [categorias, marcas, todos, proximosRaw, descuentoTransferencia] = await Promise.all([
+  const [categorias, marcas, todos, descuentoTransferencia] = await Promise.all([
     getCategorias(),
     getMarcas(),
     getProductos(),
-    getProximos(),
     getConfig(),
   ])
 
-  type CatalogItem =
-    | {
-        tipo: 'producto'
-        id: string
-        categoriaSlug: string | null
-        marcaSlug: string | null
-        precio: number | null
-        producto: (typeof todos)[number]
-      }
-    | {
-        tipo: 'proximo'
-        id: string
-        categoriaSlug: string | null
-        marcaSlug: string | null
-        precio: number | null
-        proximo: ProximoData
-      }
-
-  const itemsCatalogo: CatalogItem[] = [
-    ...todos.map((p) => ({
-      tipo: 'producto' as const,
-      id: p.id,
-      categoriaSlug: p.categoria.slug,
-      marcaSlug: p.marca?.slug ?? null,
-      precio: calcularPrecioFinal(p.precio, p.descuento),
-      producto: p,
-    })),
-    ...proximosRaw.map((it) => ({
-      tipo: 'proximo' as const,
-      id: it.id,
-      categoriaSlug: it.categoria?.slug ?? null,
-      marcaSlug: it.marca?.slug ?? null,
-      precio: it.precioEstimado ?? null,
-      proximo: {
-        id: it.id,
-        nombre: it.nombre,
-        categoria: it.categoria?.nombre ?? null,
-        marca: it.marca?.nombre ?? null,
-        llegada: it.llegada,
-        precioEstimado: it.precioEstimado,
-        imagenUrl: it.imagenUrl,
-      },
-    })),
-  ]
-
-  // Opciones del panel (calculadas sobre todo el catálogo activo + próximos ingresos)
-  const categoriasFacet = categorias.map((c) => ({
-    nombre: c.nombre,
-    slug: c.slug,
-    count: itemsCatalogo.filter((item) => item.categoriaSlug === c.slug).length,
+  const itemsCatalogo = todos.map((producto) => ({
+    producto,
+    precioFinal: calcularPrecioFinal(producto.precio, producto.descuento),
   }))
 
-  // Solo se muestran las marcas que tienen al menos un producto o próximo ingreso activo
+  // Solo se muestran categorías y marcas que tengan al menos un producto activo
+  const categoriasFacet = categorias
+    .map((c) => ({
+      nombre: c.nombre,
+      slug: c.slug,
+      count: itemsCatalogo.filter(({ producto }) => producto.categoria.slug === c.slug).length,
+    }))
+    .filter((c) => c.count > 0)
+
   const marcasFacet = marcas
     .map((m) => ({
       nombre: m.nombre,
       slug: m.slug,
-      count: itemsCatalogo.filter((item) => item.marcaSlug === m.slug).length,
+      count: itemsCatalogo.filter(({ producto }) => producto.marca?.slug === m.slug).length,
     }))
     .filter((m) => m.count > 0)
 
-  const precios = itemsCatalogo
-    .map((x) => x.precio)
-    .filter((p): p is number => p !== null)
+  const precios = itemsCatalogo.map((x) => x.precioFinal)
   const precioMin = precios.length ? Math.min(...precios) : 0
   const precioMax = precios.length ? Math.max(...precios) : 0
 
   // Filtrado
-  const filtrados = itemsCatalogo.filter((item) => {
-    if (categoriasSel.length && (!item.categoriaSlug || !categoriasSel.includes(item.categoriaSlug))) {
+  const filtrados = itemsCatalogo.filter(({ producto, precioFinal }) => {
+    if (categoriasSel.length && !categoriasSel.includes(producto.categoria.slug)) {
       return false
     }
-    if (marcasSel.length && (!item.marcaSlug || !marcasSel.includes(item.marcaSlug))) {
+    if (marcasSel.length && (!producto.marca?.slug || !marcasSel.includes(producto.marca.slug))) {
       return false
     }
-    if (min !== undefined && (item.precio === null || item.precio < min)) return false
-    if (max !== undefined && (item.precio === null || item.precio > max)) return false
+    if (min !== undefined && precioFinal < min) return false
+    if (max !== undefined && precioFinal > max) return false
     if (terminosBusqueda.length) {
       const textoItem = normalizarTexto(
-        item.tipo === 'producto'
-          ? [
-              item.producto.nombre,
-              item.producto.marca?.nombre,
-              item.producto.categoria.nombre,
-              item.producto.descripcion,
-              item.producto.sku,
-            ]
-              .filter(Boolean)
-              .join(' ')
-          : [item.proximo.nombre, item.proximo.marca, item.proximo.categoria]
-              .filter(Boolean)
-              .join(' ')
+        [
+          producto.nombre,
+          producto.marca?.nombre,
+          producto.categoria.nombre,
+          producto.descripcion,
+          producto.sku,
+        ]
+          .filter(Boolean)
+          .join(' ')
       )
       if (!terminosBusqueda.every((t) => textoItem.includes(t))) return false
     }
@@ -198,14 +139,11 @@ export default async function ProductosPage({ searchParams }: Props) {
   if (sp.orden) paramsSinQ.set('orden', sp.orden)
   const hrefSinQ = paramsSinQ.toString() ? `/productos?${paramsSinQ.toString()}` : '/productos'
 
-  // Orden (por defecto: productos recientes primero, luego próximos ingresos)
   if (orden === 'precio-asc') {
-    filtrados.sort(
-      (a, b) => (a.precio ?? Number.MAX_SAFE_INTEGER) - (b.precio ?? Number.MAX_SAFE_INTEGER)
-    )
+    filtrados.sort((a, b) => a.precioFinal - b.precioFinal)
   }
   if (orden === 'precio-desc') {
-    filtrados.sort((a, b) => (b.precio ?? -1) - (a.precio ?? -1))
+    filtrados.sort((a, b) => b.precioFinal - a.precioFinal)
   }
 
   return (
@@ -245,21 +183,13 @@ export default async function ProductosPage({ searchParams }: Props) {
           {/* Grid */}
           {filtrados.length > 0 ? (
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-              {filtrados.map((item) =>
-                item.tipo === 'producto' ? (
-                  <ProductCard
-                    key={item.id}
-                    producto={item.producto}
-                    descuentoTransferencia={descuentoTransferencia}
-                  />
-                ) : (
-                  <ProximoCard
-                    key={item.id}
-                    item={item.proximo}
-                    href={generarLinkAvisoWhatsApp(item.proximo.nombre, item.proximo.marca)}
-                  />
-                )
-              )}
+              {filtrados.map(({ producto }) => (
+                <ProductCard
+                  key={producto.id}
+                  producto={producto}
+                  descuentoTransferencia={descuentoTransferencia}
+                />
+              ))}
             </div>
           ) : (
             <div className="py-20 text-center">
