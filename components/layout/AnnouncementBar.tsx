@@ -12,7 +12,7 @@ export function AnnouncementBar() {
 
   return (
     <div className="bg-primary text-white overflow-hidden py-2">
-      <div className="flex w-max whitespace-nowrap animate-marquee ![animation-duration:60s] md:![animation-duration:70s]">
+      <div className="flex w-max whitespace-nowrap animate-marquee [animation-duration:36s] md:[animation-duration:45s]">
         <div className="flex items-center font-mono text-xs font-bold uppercase tracking-wider">
           {items.map((item, i) => {
             const Icon = item.icon

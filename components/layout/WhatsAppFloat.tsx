@@ -9,20 +9,13 @@ import { useCartStore } from '@/store/cart'
 const OPCIONES_RAPIDAS = [
   {
     id: 'asesoramiento',
-    etiqueta: 'Asesoramiento en periféricos',
-    mensaje: 'Hola MAT-X! Necesito asesoramiento para elegir un periférico.',
+    etiqueta: 'Asesoramiento para elegir',
+    mensaje: 'Hola MAT-X! Necesito asesoramiento para elegir un producto.',
   },
   {
     id: 'envios-pagos',
-    etiqueta: 'Envíos y 10% OFF transferencia',
-    mensaje:
-      'Hola MAT-X! Quería consultar por envíos y pago con transferencia.',
-  },
-  {
-    id: 'cables-pedidos',
-    etiqueta: 'Cables coiled / estado de pedido',
-    mensaje:
-      'Hola MAT-X! Quería consultar por cables coiled o el estado de un pedido.',
+    etiqueta: 'Consultar por envíos y pagos',
+    mensaje: 'Hola MAT-X! Quería consultar por envíos y medios de pago.',
   },
 ] as const
 
@@ -195,20 +188,19 @@ export function WhatsAppFloat() {
     <div
       ref={contenedorRef}
       aria-hidden={!visible}
-      className={`fixed bottom-4 right-4 z-30 flex flex-col items-end gap-3 transition-all duration-300 ease-out md:bottom-5 md:right-5 motion-reduce:transition-none ${
-        visible
-          ? 'translate-y-0 opacity-100 pointer-events-auto'
-          : 'translate-y-4 opacity-0 pointer-events-none'
-      }`}
+      className={`fixed bottom-4 right-4 z-30 flex flex-col items-end gap-3 transition-all duration-300 ease-out md:bottom-5 md:right-5 motion-reduce:transition-none ${visible
+        ? 'translate-y-0 opacity-100 pointer-events-auto'
+        : 'translate-y-4 opacity-0 pointer-events-none'
+        }`}
     >
-      {/* Mini Popover Neo-Brutalista */}
+      {/* Mini Popover */}
       {abierto && (
         <div
           id="whatsapp-float-panel"
           role="dialog"
           aria-label="Consultas por WhatsApp"
           data-lenis-prevent
-          className="w-[calc(100vw-2rem)] max-w-[330px] border border-primary bg-background text-text shadow-[6px_6px_0_0_#7C3AED]"
+          className="w-[calc(100vw-2rem)] max-w-[330px] border border-primary/25 bg-white text-text shadow-[0_14px_30px_-10px_rgba(124,58,237,0.22)]"
         >
           {/* Cabecera */}
           <div className="flex items-center justify-between bg-primary px-4 py-3 text-white">
@@ -233,7 +225,7 @@ export function WhatsAppFloat() {
           </div>
 
           {/* Sub-barra */}
-          <div className="border-b border-dashed border-primary/30 bg-surface px-4 py-2">
+          <div className="border-b border-dashed border-primary/20 bg-white px-4 py-2">
             <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
               Respuesta directa · Mendoza y envíos
             </p>
@@ -249,7 +241,7 @@ export function WhatsAppFloat() {
                     `Hola MAT-X! Estoy viendo "${productoActual}" y quería hacerles una consulta.`
                   )
                 }
-                className="group flex w-full items-center justify-between gap-2 border border-primary bg-accent/40 px-3 py-2 text-left transition-colors hover:bg-primary hover:text-white"
+                className="group flex w-full items-center justify-between gap-2 border border-primary/40 bg-primary/5 px-3 py-2 text-left transition-colors hover:border-primary hover:bg-primary hover:text-white"
               >
                 <div className="min-w-0">
                   <span className="block font-mono text-[10px] font-bold uppercase tracking-widest text-primary group-hover:text-lime">
@@ -272,7 +264,7 @@ export function WhatsAppFloat() {
                   key={op.id}
                   type="button"
                   onClick={() => abrirWhatsApp(op.mensaje)}
-                  className="group flex w-full items-center justify-between gap-2 border border-primary/20 bg-surface px-3 py-2 text-left font-mono text-xs text-text transition-colors hover:border-primary hover:bg-accent/30"
+                  className="group flex w-full items-center justify-between gap-2 border border-primary/20 bg-white px-3 py-2.5 text-left font-mono text-xs text-text transition-colors hover:border-primary"
                 >
                   <span>{op.etiqueta}</span>
                   <ArrowUpRight
@@ -287,7 +279,7 @@ export function WhatsAppFloat() {
           {/* Input directo */}
           <form
             onSubmit={handleSubmit}
-            className="flex items-stretch border-t border-dashed border-primary/30 bg-surface p-3 gap-2"
+            className="flex items-stretch gap-2 border-t border-dashed border-primary/20 bg-white p-3"
           >
             <input
               ref={inputRef}
