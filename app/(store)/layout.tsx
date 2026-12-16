@@ -17,6 +17,11 @@ export default async function StoreLayout({
     where: { id: 1 },
     select: { descuentoTransferencia: true },
   })
+  const categoriasNavbar = await prisma.categoria.findMany({
+    where: { productos: { some: { activo: true } } },
+    select: { nombre: true, slug: true },
+    orderBy: [{ orden: 'asc' }, { nombre: 'asc' }],
+  })
 
   return (
     <>
@@ -24,7 +29,7 @@ export default async function StoreLayout({
       <LogoLoader />
       <SmoothScroll />
       <AnnouncementBar />
-      <Navbar />
+      <Navbar categorias={categoriasNavbar} />
       <main className="min-h-screen">{children}</main>
       <Footer />
       <CartDrawer descuentoTransferencia={config?.descuentoTransferencia ?? 0} />

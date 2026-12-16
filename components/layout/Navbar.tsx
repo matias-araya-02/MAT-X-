@@ -12,14 +12,9 @@ import { ArrowRight, Menu, MessageCircle, Search, ShoppingCart, X } from 'lucide
 import { FavoritosMenu } from './FavoritosMenu'
 import { SearchStrip } from './SearchStrip'
 
-const CATEGORIAS = [
-  { nombre: 'Teclados', slug: 'teclados' },
-  { nombre: 'Auriculares', slug: 'auriculares' },
-  { nombre: 'Cables', slug: 'cables' },
-  { nombre: 'Controladoras', slug: 'controladoras' },
-]
-
 interface Props {
+  /** Categorías con al menos un producto activo, obtenidas en el layout del store. */
+  categorias: { nombre: string; slug: string }[]
   /** Link de WhatsApp para el pie del panel mobile (si es null/undefined, no se muestra el botón) */
   whatsappHref?: string | null
 }
@@ -81,10 +76,11 @@ function ItemNav(props: ItemProps) {
 interface PanelProps {
   abierto: boolean
   onCerrar: () => void
+  categorias: { nombre: string; slug: string }[]
   whatsappHref?: string | null
 }
 
-function PanelMovil({ abierto, onCerrar, whatsappHref }: PanelProps) {
+function PanelMovil({ abierto, onCerrar, categorias, whatsappHref }: PanelProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const cerrarRef = useRef<HTMLButtonElement>(null)
 
@@ -128,7 +124,7 @@ function PanelMovil({ abierto, onCerrar, whatsappHref }: PanelProps) {
     // transición de visibility) lo saca del orden de tabulación y de los lectores de pantalla.
     <div
       id="menu-mobile"
-      className={`fixed inset-0 z-[60] md:hidden transition-[visibility] duration-300 ${abierto ? 'visible' : 'invisible'
+      className={`fixed inset-0 z-[60] lg:hidden transition-[visibility] duration-300 ${abierto ? 'visible' : 'invisible'
         }`}
     >
       {/* Fondo oscuro */}
@@ -172,7 +168,7 @@ function PanelMovil({ abierto, onCerrar, whatsappHref }: PanelProps) {
         {/* Links */}
         <nav aria-label="Navegación" className="flex-1 overflow-y-auto px-4 py-5">
           <ul>
-            {CATEGORIAS.map((cat) => (
+            {categorias.map((cat) => (
               <li key={cat.slug}>
                 <ItemNav
                   href={`/productos?categoria=${cat.slug}`}
@@ -220,7 +216,7 @@ function PanelMovil({ abierto, onCerrar, whatsappHref }: PanelProps) {
 }
 
 // ── Navbar ────────────────────────────────────────────────────────────────
-export function Navbar({ whatsappHref = null }: Props) {
+export function Navbar({ categorias, whatsappHref = null }: Props) {
   const pathname = usePathname()
   const headerRef = useRef<HTMLElement>(null)
   const searchBtnRef = useRef<HTMLButtonElement>(null)
@@ -251,7 +247,7 @@ export function Navbar({ whatsappHref = null }: Props) {
 
   // Si la pantalla pasa a desktop con el panel abierto (rotar, redimensionar), se cierra
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)')
+    const mq = window.matchMedia('(min-width: 1024px)')
     const onChange = () => {
       if (mq.matches) setMenuOpen(false)
     }
@@ -311,7 +307,7 @@ export function Navbar({ whatsappHref = null }: Props) {
             aria-controls="menu-mobile"
             aria-haspopup="dialog"
             aria-label="Abrir menú"
-            className="-ml-2.5 mr-1 p-2.5 text-muted transition-colors hover:text-primary md:hidden"
+            className="-ml-2.5 mr-1 p-2.5 text-muted transition-colors hover:text-primary lg:hidden"
           >
             <Menu size={22} strokeWidth={2} />
           </button>
@@ -329,8 +325,8 @@ export function Navbar({ whatsappHref = null }: Props) {
         </div>
 
         {/* Categorías (desktop) */}
-        <ul className="hidden items-center gap-8 md:flex">
-          {CATEGORIAS.map((cat) => (
+        <ul className="hidden items-center gap-6 lg:flex xl:gap-8">
+          {categorias.map((cat) => (
             <li key={cat.slug}>
               <ItemNav href={`/productos?categoria=${cat.slug}`} slug={cat.slug} variante="desktop">
                 {cat.nombre}
@@ -407,7 +403,12 @@ export function Navbar({ whatsappHref = null }: Props) {
       {/* Panel lateral mobile: va en un portal para quedar por encima de todo (botón de WhatsApp flotante, etc.) */}
       {mounted &&
         createPortal(
-          <PanelMovil abierto={menuOpen} onCerrar={cerrarMenu} whatsappHref={whatsappHref} />,
+          <PanelMovil
+            abierto={menuOpen}
+            onCerrar={cerrarMenu}
+            categorias={categorias}
+            whatsappHref={whatsappHref}
+          />,
           document.body,
         )}
     </header>
