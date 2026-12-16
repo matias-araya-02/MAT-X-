@@ -159,8 +159,6 @@ function CategoriaCard({
   cat: Categoria
   index: number
 } & GridLayout) {
-  const cantidad = cat._count?.productos ?? 0
-
   const layoutContenedor = grande
     ? horizontalDesktop
       ? 'min-h-[168px] flex-row items-center justify-between gap-4 lg:min-h-[168px]'
@@ -228,12 +226,6 @@ function CategoriaCard({
         >
           {cat.nombre}
         </h3>
-
-        {cantidad > 0 && (
-          <p className="mt-1 font-mono text-xs text-zinc-600 sm:text-[13px]">
-            {cantidad} {cantidad === 1 ? 'producto' : 'productos'}
-          </p>
-        )}
       </div>
 
       {/* Imagen */}
