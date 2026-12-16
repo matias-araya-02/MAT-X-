@@ -1,7 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Check, CheckCircle2, Landmark, XCircle } from 'lucide-react'
 import { prisma } from '@/lib/prisma'
+import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
+import { CopiarLinkButton } from '@/components/pedido/CopiarLinkButton'
+import { CopiarTextoButton } from '@/components/pedido/CopiarTextoButton'
 
 interface Props {
   params: Promise<{ codigo: string }>
@@ -10,21 +14,37 @@ interface Props {
 export const metadata: Metadata = {
   title: 'Resumen del Pedido — MAT-X',
   description: 'Detalle de tu consulta en MAT-X.',
+  robots: { index: false },
 }
 
-const ESTADO_LABELS: Record<string, { label: string; color: string }> = {
-  CONSULTA:   { label: 'Consulta enviada',  color: 'text-blue-600 bg-blue-50' },
-  CONFIRMADO: { label: 'Confirmado',        color: 'text-green-600 bg-green-50' },
-  PAGADO:     { label: 'Pago recibido',     color: 'text-green-700 bg-green-100' },
-  ENVIADO:    { label: 'En camino',         color: 'text-violet-600 bg-violet-50' },
-  ENTREGADO:  { label: 'Entregado ✓',      color: 'text-gray-600 bg-gray-100' },
-  CANCELADO:  { label: 'Cancelado',         color: 'text-red-600 bg-red-50' },
+const ESTADO_LABELS: Record<string, { label: string; color: string; paso: number }> = {
+  CONSULTA: { label: 'Consulta enviada', color: 'bg-primary/10 text-primary', paso: 1 },
+  CONFIRMADO: { label: 'Confirmado', color: 'bg-green-50 text-green-700', paso: 2 },
+  PAGADO: { label: 'Pago recibido', color: 'bg-green-50 text-green-700', paso: 2 },
+  ENVIADO: { label: 'Listo / En camino', color: 'bg-primary/10 text-primary', paso: 2 },
+  ENTREGADO: { label: 'Entregado', color: 'bg-green-50 text-green-700', paso: 3 },
+  CANCELADO: { label: 'Cancelado', color: 'bg-red-50 text-red-600', paso: 0 },
 }
+
+const PASOS = [
+  { n: 1, titulo: 'Consulta enviada', detalle: 'Recibimos tu detalle' },
+  { n: 2, titulo: 'Coordinamos por WhatsApp', detalle: 'Pago y punto de entrega' },
+  { n: 3, titulo: 'Retiro / Entrega', detalle: 'Pedido entregado' },
+] as const
+
+// Estados en los que todavía tiene sentido mostrar los datos para transferir
+const ESTADOS_PENDIENTES_DE_PAGO = ['CONSULTA', 'CONFIRMADO']
+
+const money = (n: number) => `$${n.toLocaleString('es-AR')}`
 
 export default async function PedidoPage({ params }: Props) {
   const { codigo } = await params
 
-  const pedido = await prisma.pedido.findUnique({ where: { codigo } })
+  const [pedido, config] = await Promise.all([
+    prisma.pedido.findUnique({ where: { codigo } }),
+    prisma.config.findUnique({ where: { id: 1 } }),
+  ])
+
   if (!pedido) notFound()
 
   const items = pedido.items as Array<{
@@ -35,99 +55,254 @@ export default async function PedidoPage({ params }: Props) {
     subtotal?: number
   }>
 
-  const estado = ESTADO_LABELS[pedido.estado] ?? { label: pedido.estado, color: 'text-gray-500 bg-gray-100' }
-  const waNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER
+  const estado = ESTADO_LABELS[pedido.estado] ?? {
+    label: pedido.estado,
+    color: 'bg-primary/10 text-primary',
+    paso: 1,
+  }
+  const cancelado = pedido.estado === 'CANCELADO'
+
+  const waNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '').replace(/\D/g, '')
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '')
+  const alias = process.env.NEXT_PUBLIC_ALIAS_TRANSFERENCIA ?? ''
+  const titular = process.env.NEXT_PUBLIC_TITULAR_TRANSFERENCIA ?? ''
+
+  const descuentoTransferencia = config?.descuentoTransferencia ?? 0
+  const totalTransferencia =
+    descuentoTransferencia > 0
+      ? Math.round(pedido.total * (1 - descuentoTransferencia / 100))
+      : null
+  const ahorro = totalTransferencia !== null ? pedido.total - totalTransferencia : 0
+
+  const mostrarDatosPago =
+    totalTransferencia !== null &&
+    alias !== '' &&
+    ESTADOS_PENDIENTES_DE_PAGO.includes(pedido.estado)
+
+  // Mensaje de WhatsApp con el detalle completo del pedido
+  const lineasItems = items.map((item) => {
+    const variante = item.variante ? ` (${item.variante})` : ''
+    const subtotal = item.subtotal ?? item.precio * item.cantidad
+    return `• ${item.nombre}${variante} x${item.cantidad} — ${money(subtotal)}`
+  })
+  const mensajeWa = [
+    `Hola! Te consulto por mi pedido #${pedido.numero} (código: ${pedido.codigo})`,
+    '',
+    ...lineasItems,
+    '',
+    `Total efectivo / tarjeta: ${money(pedido.total)}`,
+    ...(totalTransferencia !== null
+      ? [`Total con transferencia (${descuentoTransferencia}% OFF): ${money(totalTransferencia)}`]
+      : []),
+    ...(siteUrl ? ['', `${siteUrl}/pedido/${pedido.codigo}`] : []),
+  ].join('\n')
+  const waHref = waNumber
+    ? `https://wa.me/${waNumber}?text=${encodeURIComponent(mensajeWa)}`
+    : null
 
   return (
-    <div className="container mx-auto px-4 py-12 max-w-2xl">
+    <div className="mx-auto w-full max-w-2xl px-4 pb-28 pt-6 sm:py-12">
       {/* Encabezado */}
       <div className="mb-8 text-center">
-        <div className="text-5xl mb-4">🎮</div>
-        <h1 className="font-heading text-3xl font-bold uppercase mb-2">
-          ¡Consulta enviada!
+        <div
+          className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center border ${cancelado
+              ? 'border-red-200 bg-red-50'
+              : 'border-primary/25 bg-primary/5 text-primary'
+            }`}
+        >
+          {cancelado ? (
+            <XCircle size={28} strokeWidth={1.75} className="text-red-500" />
+          ) : (
+            <CheckCircle2 size={28} strokeWidth={1.75} />
+          )}
+        </div>
+        <h1 className="font-heading text-2xl font-bold uppercase tracking-wide sm:text-3xl">
+          {cancelado ? 'Pedido cancelado' : '¡Consulta enviada!'}
         </h1>
-        <p className="font-mono text-muted">
-          Te vamos a contactar por WhatsApp para confirmar el pedido.
+        <p className="mt-2 text-sm text-muted">
+          {cancelado
+            ? 'Este pedido fue cancelado. Podés escribirnos por WhatsApp ante cualquier duda.'
+            : 'Coordinamos el pago y la entrega directamente por WhatsApp.'}
         </p>
       </div>
 
-      {/* Card del pedido */}
-      <div className="bg-surface border border-primary/20 p-6 space-y-6">
-        {/* Info básica */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-primary/10">
+      {/* Comprobante */}
+      <div className="border border-primary/20 bg-white">
+        {/* Cabecera */}
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-primary/15 p-5 sm:p-6">
           <div>
-            <p className="font-mono text-xs text-muted uppercase tracking-wider">Pedido</p>
-            <p className="font-heading font-bold text-xl">#{pedido.numero}</p>
-          </div>
-          <div className="text-right">
-            <p className="font-mono text-xs text-muted uppercase tracking-wider">Estado</p>
-            <span className={`font-mono text-sm font-semibold px-3 py-1 rounded-full ${estado.color}`}>
-              {estado.label}
-            </span>
-          </div>
-          <div className="w-full">
-            <p className="font-mono text-xs text-muted">Código: <span className="text-text">{pedido.codigo}</span></p>
-            <p className="font-mono text-xs text-muted">
-              Fecha: {new Date(pedido.createdAt).toLocaleDateString('es-AR', {
-                day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            <p className="font-mono text-xs uppercase tracking-wider text-muted">
+              Número de pedido
+            </p>
+            <p className="mt-0.5 font-heading text-2xl font-bold leading-none text-text">
+              #{pedido.numero}
+            </p>
+            <p className="mt-2 font-mono text-xs text-muted">
+              {new Date(pedido.createdAt).toLocaleDateString('es-AR', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
               })}
             </p>
           </div>
+          <div className="flex flex-col items-end gap-2">
+            <span className={`px-2.5 py-1 font-mono text-xs font-semibold ${estado.color}`}>
+              {estado.label}
+            </span>
+            <CopiarLinkButton />
+          </div>
         </div>
 
+        {/* Pasos con barra de progreso segmentada */}
+        {!cancelado && (
+          <div className="border-b border-primary/15 px-5 py-5 sm:px-6">
+            <ol className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-3">
+              {PASOS.map((p) => {
+                const completado = estado.paso > p.n || (estado.paso === 3 && p.n === 3)
+                const activo = estado.paso === p.n && !completado
+                return (
+                  <li
+                    key={p.n}
+                    className={`flex items-start gap-2.5 border-t-2 pt-3 ${completado || activo ? 'border-primary' : 'border-primary/15'
+                      }`}
+                  >
+                    <span
+                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-xs font-bold ${completado
+                          ? 'bg-primary text-white'
+                          : activo
+                            ? 'border border-primary bg-primary/10 text-primary'
+                            : 'border border-primary/20 text-muted'
+                        }`}
+                    >
+                      {completado ? <Check size={12} strokeWidth={2.5} /> : p.n}
+                    </span>
+                    <div className="min-w-0">
+                      <p
+                        className={`text-sm font-semibold leading-tight ${completado || activo ? 'text-text' : 'text-muted'
+                          }`}
+                      >
+                        {p.titulo}
+                      </p>
+                      <p className="mt-1 text-xs leading-tight text-muted">{p.detalle}</p>
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
+        )}
+
         {/* Items */}
-        <div>
-          <h2 className="font-heading font-bold text-sm uppercase tracking-wider text-muted mb-3">
+        <div className="p-5 sm:p-6">
+          <h2 className="mb-3 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-muted">
+            <span aria-hidden className="h-px w-4 bg-primary" />
             Productos consultados
           </h2>
-          <div className="space-y-3">
+          <div className="divide-y divide-primary/10">
             {items.map((item, i) => (
-              <div key={i} className="flex justify-between items-start gap-4">
-                <div className="flex-1">
-                  <p className="font-heading font-semibold text-sm">{item.nombre}</p>
+              <div
+                key={i}
+                className="flex items-start justify-between gap-4 py-3 first:pt-1 last:pb-0"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="font-heading text-sm font-semibold text-text">{item.nombre}</p>
                   {item.variante && (
-                    <p className="font-mono text-xs text-muted">{item.variante}</p>
+                    <p className="mt-0.5 font-mono text-xs text-muted">{item.variante}</p>
                   )}
-                  <p className="font-mono text-xs text-muted">
-                    {item.cantidad} × ${item.precio.toLocaleString('es-AR')}
+                  <p className="mt-0.5 font-mono text-xs text-muted">
+                    {item.cantidad} × {money(item.precio)}
                   </p>
                 </div>
-                <p className="font-mono font-bold text-sm whitespace-nowrap">
-                  ${(item.subtotal ?? item.precio * item.cantidad).toLocaleString('es-AR')}
+                <p className="whitespace-nowrap font-sans text-sm font-bold tabular-nums text-text">
+                  {money(item.subtotal ?? item.precio * item.cantidad)}
                 </p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Total */}
-        <div className="border-t border-primary/10 pt-4 flex justify-between items-center">
-          <span className="font-heading font-bold uppercase">Total</span>
-          <span className="font-mono font-bold text-xl text-primary">
-            ${pedido.total.toLocaleString('es-AR')}
-          </span>
+        {/* Totales */}
+        <div className="space-y-2 border-t border-primary/15 p-5 sm:p-6">
+          {totalTransferencia !== null ? (
+            <>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <p className="font-mono text-xs uppercase tracking-wider text-muted">
+                    Con transferencia ({descuentoTransferencia}% OFF)
+                  </p>
+                  <p className="mt-0.5 font-sans text-2xl font-bold tabular-nums text-text">
+                    {money(totalTransferencia)}
+                  </p>
+                </div>
+                <span className="bg-green-50 px-2 py-1 font-mono text-xs font-medium text-green-700">
+                  Ahorrás {money(ahorro)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between pt-1 text-xs text-muted">
+                <span>Precio con efectivo / tarjeta</span>
+                <span className="font-mono font-medium tabular-nums text-text">
+                  {money(pedido.total)}
+                </span>
+              </div>
+            </>
+          ) : (
+            <div className="flex items-center justify-between">
+              <span className="font-heading font-bold uppercase">Total</span>
+              <span className="font-sans text-2xl font-bold tabular-nums text-primary">
+                {money(pedido.total)}
+              </span>
+            </div>
+          )}
+          {!cancelado && (
+            <p className="pt-2 text-xs text-muted">
+              El precio final lo confirma el vendedor por WhatsApp.
+            </p>
+          )}
         </div>
+
+        {/* Datos para transferir */}
+        {mostrarDatosPago && totalTransferencia !== null && (
+          <div className="border-t border-primary/15 bg-primary/5 p-5 sm:p-6">
+            <h2 className="mb-3 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-primary">
+              <Landmark size={14} strokeWidth={2} />
+              Datos para transferir
+            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-mono text-xs uppercase tracking-wider text-muted">Alias</p>
+                <p className="break-all font-mono text-base font-bold text-text">{alias}</p>
+                {titular && <p className="mt-0.5 text-xs text-muted">Titular: {titular}</p>}
+              </div>
+              <CopiarTextoButton texto={alias} label="Copiar alias" labelCopiado="Alias copiado" />
+            </div>
+            <p className="mt-3 text-xs text-muted">
+              Monto a transferir:{' '}
+              <strong className="font-mono text-text">{money(totalTransferencia)}</strong>.
+              Antes de pagar, confirmá el pedido por WhatsApp y mandá el comprobante ahí.
+            </p>
+          </div>
+        )}
 
         {/* Notas */}
         {pedido.notas && (
-          <div className="bg-background p-3 font-mono text-sm text-muted">
-            <span className="font-semibold">Notas:</span> {pedido.notas}
+          <div className="border-t border-primary/15 px-5 py-3.5 font-mono text-xs text-muted sm:px-6">
+            <span className="font-bold text-text">Notas:</span> {pedido.notas}
           </div>
         )}
       </div>
 
-      {/* Acciones */}
-      <div className="mt-6 flex flex-col sm:flex-row gap-3">
-        {waNumber && (
+      {/* Acciones (desktop; en mobile el botón de WhatsApp va fijo abajo) */}
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        {waHref && (
           <a
-            href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Hola! Quiero consultar sobre mi pedido #${pedido.numero} (código: ${pedido.codigo})`)}`}
+            href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary flex-1 text-center flex items-center justify-center gap-2"
+            className="btn-primary hidden flex-1 items-center justify-center gap-2 text-center sm:flex"
           >
-            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-            </svg>
+            <WhatsAppIcon size={18} />
             Escribir por WhatsApp
           </a>
         )}
@@ -136,9 +311,26 @@ export default async function PedidoPage({ params }: Props) {
         </Link>
       </div>
 
-      <p className="font-mono text-xs text-muted text-center mt-6">
-        Guardá este código: <strong>{pedido.codigo}</strong> — lo podés usar para hacer seguimiento.
+      <p className="mt-5 text-center font-mono text-xs text-muted">
+        Guardá este link o mencioná el pedido{' '}
+        <strong className="text-text">#{pedido.numero}</strong> al momento de retirar o coordinar
+        tu entrega.
       </p>
+
+      {/* CTA fijo en mobile */}
+      {waHref && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-primary/20 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:hidden">
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary flex w-full items-center justify-center gap-2 text-center"
+          >
+            <WhatsAppIcon size={18} />
+            Escribir por WhatsApp
+          </a>
+        </div>
+      )}
     </div>
   )
 }
