@@ -165,7 +165,9 @@ export function WhatsAppFloat() {
 
   if (!mounted) return null
 
-  const visible = !loaderActivo && scrolleado && !footerVisible && !isCartOpen
+  const enPedido = pathname.startsWith('/pedido')
+
+  const visible = !loaderActivo && scrolleado && !footerVisible && !isCartOpen && !enPedido
 
   function abrirWhatsApp(mensaje: string) {
     window.open(construirUrlWhatsApp(mensaje), '_blank', 'noopener,noreferrer')

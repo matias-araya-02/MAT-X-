@@ -5,6 +5,8 @@ interface ItemConPrecio {
   productoId: string
   varianteId?: string
   nombre: string
+  marca?: string
+  imagen?: string
   variante?: string
   precio: number
   cantidad: number
@@ -25,12 +27,21 @@ export async function calcularTotal(items: PedidoItem[]): Promise<{
   for (const item of items) {
     const producto = await prisma.producto.findUnique({
       where: { id: item.productoId },
-      include: { variantes: true },
+      include: {
+        variantes: true,
+        marca: true,
+        // Imagen principal: la de menor "orden"
+        imagenes: { orderBy: { orden: 'asc' }, take: 1 },
+      },
     })
 
     if (!producto || !producto.activo) {
       throw new Error(`Producto no disponible: ${item.productoId}`)
     }
+
+    // Datos de presentación que se guardan en el pedido para mostrarlos en /pedido/[codigo]
+    const marca = producto.marca?.nombre
+    const imagen = producto.imagenes[0]?.url
 
     const tieneVariantes = producto.variantes.length > 0
 
@@ -56,6 +67,8 @@ export async function calcularTotal(items: PedidoItem[]): Promise<{
         productoId: producto.id,
         varianteId: variante.id,
         nombre: producto.nombre,
+        marca,
+        imagen,
         variante: variante.nombre,
         precio: precioFinal,
         cantidad: item.cantidad,
@@ -72,6 +85,8 @@ export async function calcularTotal(items: PedidoItem[]): Promise<{
       itemsConPrecio.push({
         productoId: producto.id,
         nombre: producto.nombre,
+        marca,
+        imagen,
         precio: precioFinal,
         cantidad: item.cantidad,
         subtotal: precioFinal * item.cantidad,
