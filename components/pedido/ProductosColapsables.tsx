@@ -1,14 +1,10 @@
 'use client'
 
 import { useId, useState } from 'react'
-import Image from 'next/image'
-import { ChevronDown, Package } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 
 interface Props {
   cantidadTotal: number
-  /** URLs de las miniaturas de la cabecera (null = sin imagen) */
-  miniaturas: Array<string | null>
-  miniaturasExtra: number
   abiertoPorDefecto: boolean
   /** Filas de productos, renderizadas en el servidor */
   children: React.ReactNode
@@ -16,8 +12,6 @@ interface Props {
 
 export function ProductosColapsables({
   cantidadTotal,
-  miniaturas,
-  miniaturasExtra,
   abiertoPorDefecto,
   children,
 }: Props) {
@@ -42,47 +36,16 @@ export function ProductosColapsables({
             </span>
           </span>
 
-          <span className="flex shrink-0 items-center gap-2.5">
-            {/* Miniaturas: solo con la lista cerrada */}
-            {!abierto && (
-              <span className="flex items-center gap-1" aria-hidden="true">
-                {miniaturas.map((src, i) => (
-                  <span
-                    key={i}
-                    className="relative flex h-8 w-8 items-center justify-center border border-primary/15 bg-white"
-                  >
-                    {src ? (
-                      <Image
-                        src={src}
-                        alt=""
-                        fill
-                        sizes="32px"
-                        className="object-contain p-0.5"
-                      />
-                    ) : (
-                      <Package size={14} strokeWidth={1.5} className="text-primary/30" />
-                    )}
-                  </span>
-                ))}
-                {miniaturasExtra > 0 && (
-                  <span className="flex h-8 min-w-8 items-center justify-center border border-primary/15 bg-primary/5 px-1 font-mono text-[11px] font-bold text-primary">
-                    +{miniaturasExtra}
-                  </span>
-                )}
-              </span>
-            )}
-
-            <span className="flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-primary">
-              <span className="hidden sm:inline">{abierto ? 'Ocultar' : 'Ver detalle'}</span>
-              <ChevronDown
-                size={16}
-                strokeWidth={2}
-                aria-hidden="true"
-                className={`transition-transform duration-300 motion-reduce:transition-none ${
-                  abierto ? 'rotate-180' : ''
-                }`}
-              />
-            </span>
+          <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-primary">
+            <span className="hidden sm:inline">{abierto ? 'Ocultar' : 'Ver detalle'}</span>
+            <ChevronDown
+              size={16}
+              strokeWidth={2}
+              aria-hidden="true"
+              className={`transition-transform duration-300 motion-reduce:transition-none ${
+                abierto ? 'rotate-180' : ''
+              }`}
+            />
           </span>
         </button>
       </h2>
@@ -95,7 +58,8 @@ export function ProductosColapsables({
         }`}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="pt-4">{children}</div>
+          {/* Aire entre el título y el primer producto */}
+          <div className="pt-6 sm:pt-7">{children}</div>
         </div>
       </div>
     </section>

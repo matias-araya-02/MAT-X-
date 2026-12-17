@@ -39,8 +39,6 @@ const ESTADOS_PENDIENTES_DE_PAGO = ['CONSULTA', 'CONFIRMADO']
 
 // Hasta esta cantidad de productos, la lista arranca abierta; con más, arranca cerrada
 const MAX_ITEMS_ABIERTO = 3
-// Miniaturas que se muestran en la cabecera cuando la lista está cerrada
-const MAX_MINIATURAS = 3
 
 const money = (n: number) => `$${n.toLocaleString('es-AR')}`
 
@@ -66,8 +64,6 @@ export default async function PedidoPage({ params }: Props) {
 
   const cantidadTotal = items.reduce((acc, i) => acc + i.cantidad, 0)
   const abiertoPorDefecto = items.length <= MAX_ITEMS_ABIERTO
-  const miniaturas = items.slice(0, MAX_MINIATURAS).map((i) => i.imagen ?? null)
-  const miniaturasExtra = items.length - miniaturas.length
 
   const estado = ESTADO_LABELS[pedido.estado] ?? {
     label: pedido.estado,
@@ -116,7 +112,7 @@ export default async function PedidoPage({ params }: Props) {
     : null
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-28 pt-6 sm:py-12">
+    <div className="mx-auto w-full max-w-2xl px-4 pb-12 pt-6 sm:py-12">
       {/* Encabezado */}
       <div className="mb-8 text-center">
         <div
@@ -144,8 +140,8 @@ export default async function PedidoPage({ params }: Props) {
 
       {/* Comprobante */}
       <div className="border border-primary/20 bg-white">
-        {/* Cabecera */}
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-primary/15 p-5 sm:p-6">
+        {/* Cabecera: en mobile, estado y "Copiar link" van en una fila debajo de los datos */}
+        <div className="flex flex-col gap-4 border-b border-primary/15 p-5 sm:flex-row sm:items-start sm:justify-between sm:gap-3 sm:p-6">
           <div>
             <p className="font-mono text-xs uppercase tracking-wider text-muted">
               Número de pedido
@@ -163,7 +159,7 @@ export default async function PedidoPage({ params }: Props) {
               })}
             </p>
           </div>
-          <div className="flex flex-col items-end gap-2">
+          <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-end">
             <span className={`px-2.5 py-1 font-mono text-xs font-semibold ${estado.color}`}>
               {estado.label}
             </span>
@@ -171,27 +167,36 @@ export default async function PedidoPage({ params }: Props) {
           </div>
         </div>
 
-        {/* Pasos con barra de progreso segmentada */}
+        {/* Pasos: línea de tiempo vertical en mobile, barra segmentada en desktop */}
         {!cancelado && (
           <div className="border-b border-primary/15 px-5 py-5 sm:px-6">
-            <ol className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-3">
+            <ol className="flex flex-col gap-4 sm:grid sm:grid-cols-3 sm:gap-3">
               {PASOS.map((p) => {
                 const completado = estado.paso > p.n || (estado.paso === 3 && p.n === 3)
                 const activo = estado.paso === p.n && !completado
                 return (
                   <li
                     key={p.n}
-                    className={`flex items-start gap-2.5 border-t-2 pt-3 ${
-                      completado || activo ? 'border-primary' : 'border-primary/15'
+                    className={`relative flex items-start gap-2.5 sm:border-t-2 sm:pt-3 ${
+                      completado || activo ? 'sm:border-primary' : 'sm:border-primary/15'
                     }`}
                   >
+                    {/* Hilo que conecta con el paso siguiente (solo mobile) */}
+                    {p.n < PASOS.length && (
+                      <span
+                        aria-hidden
+                        className={`absolute -bottom-4 left-[9px] top-6 w-px sm:hidden ${
+                          completado ? 'bg-primary' : 'bg-primary/20'
+                        }`}
+                      />
+                    )}
                     <span
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-xs font-bold ${
+                      className={`relative mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-xs font-bold ${
                         completado
                           ? 'bg-primary text-white'
                           : activo
                             ? 'border border-primary bg-primary/10 text-primary'
-                            : 'border border-primary/20 text-muted'
+                            : 'border border-primary/20 bg-white text-muted'
                       }`}
                     >
                       {completado ? <Check size={12} strokeWidth={2.5} /> : p.n}
@@ -216,8 +221,6 @@ export default async function PedidoPage({ params }: Props) {
         {/* Productos: lista desplegable con animación (imagen | datos | precios) */}
         <ProductosColapsables
           cantidadTotal={cantidadTotal}
-          miniaturas={miniaturas}
-          miniaturasExtra={miniaturasExtra}
           abiertoPorDefecto={abiertoPorDefecto}
         >
           {items.map((item, i) => {
@@ -229,18 +232,18 @@ export default async function PedidoPage({ params }: Props) {
                 key={i}
                 className="flex gap-3 border-b border-primary/20 py-4 first:pt-0 last:border-b-0 last:pb-0 sm:gap-4"
               >
-                {/* Imagen o placeholder */}
-                <div className="relative h-20 w-20 shrink-0 self-start border border-primary/15 bg-white sm:h-24 sm:w-24">
+                {/* Imagen (sin borde) o placeholder */}
+                <div className="relative h-20 w-20 shrink-0 self-start sm:h-24 sm:w-24">
                   {item.imagen ? (
                     <Image
                       src={item.imagen}
                       alt={item.nombre}
                       fill
                       sizes="(min-width: 640px) 96px, 80px"
-                      className="object-contain p-1.5"
+                      className="object-contain"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-primary/30">
+                    <div className="flex h-full w-full items-center justify-center bg-primary/5 text-primary/30">
                       <Package size={28} strokeWidth={1.5} aria-hidden />
                     </div>
                   )}
@@ -312,7 +315,7 @@ export default async function PedidoPage({ params }: Props) {
 
           {totalTransferencia !== null && (
             <div className="mt-3 flex items-center justify-between border-t border-primary/20 pt-2 text-xs">
-              <span className="text-muted">Precio con efectivo / tarjeta</span>
+              <span className="text-muted">Precio con efectivo</span>
               <span className="font-semibold tabular-nums text-text">{money(pedido.total)}</span>
             </div>
           )}
@@ -355,14 +358,14 @@ export default async function PedidoPage({ params }: Props) {
         )}
       </div>
 
-      {/* Acciones (desktop; en mobile el botón de WhatsApp va fijo abajo) */}
+      {/* Acciones: en línea en todas las pantallas (apiladas en mobile, lado a lado en desktop) */}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         {waHref && (
           <a
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary hidden flex-1 items-center justify-center gap-2 text-center sm:flex"
+            className="btn-primary flex flex-1 items-center justify-center gap-2 text-center"
           >
             <WhatsAppIcon size={18} />
             Escribir por WhatsApp
@@ -378,21 +381,6 @@ export default async function PedidoPage({ params }: Props) {
         <strong className="text-text">#{pedido.numero}</strong> al momento de retirar o coordinar
         tu entrega.
       </p>
-
-      {/* CTA fijo en mobile */}
-      {waHref && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-primary/20 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:hidden">
-          <a
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-primary flex w-full items-center justify-center gap-2 text-center"
-          >
-            <WhatsAppIcon size={18} />
-            Escribir por WhatsApp
-          </a>
-        </div>
-      )}
     </div>
   )
 }
