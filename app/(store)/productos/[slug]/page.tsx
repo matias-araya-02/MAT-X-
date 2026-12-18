@@ -34,8 +34,8 @@ function renderInlineDescripcion(texto: string) {
 // Título de sección con la misma rayita que la home
 function TituloSeccion({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="mb-6 flex items-center gap-2 text-xl font-bold uppercase leading-none sm:gap-3 sm:text-2xl max-sm:gap-3 max-sm:text-2xl">
-      <span aria-hidden className="h-px w-5 shrink-0 bg-primary sm:w-8 max-sm:w-6" />
+    <h2 className="mb-6 flex items-center gap-2 text-xl font-bold uppercase leading-none sm:gap-3 sm:text-2xl">
+      <span aria-hidden className="h-px w-5 shrink-0 bg-primary sm:w-8" />
       {children}
     </h2>
   )
@@ -155,30 +155,30 @@ export default async function ProductoDetallePage({ params }: Props) {
         <Gallery imagenes={producto.imagenes} nombre={producto.nombre} />
 
         {/* Info */}
-        <div className="space-y-6 max-sm:space-y-7">
-          <div className="flex flex-col gap-5 max-sm:gap-6">
+        <div className="space-y-6">
+          <div className="flex flex-col gap-5">
             {/* Categoría, marca, nombre y SKU */}
-            <div className="flex flex-col items-start gap-3 max-sm:gap-3.5">
-              <span className="card-label w-fit !px-2.5 !py-1 !text-[11px] leading-none max-sm:!text-xs">
+            <div className="flex flex-col items-start gap-3">
+              <span className="card-label w-fit !px-2.5 !py-1 !text-[11px] leading-none">
                 {producto.categoria.nombre}
               </span>
 
-              <div className="flex flex-col items-start gap-2 max-sm:gap-2.5">
+              <div className="flex flex-col items-start gap-2">
                 {producto.marca && (
                   <Link
                     href={`/productos?marca=${producto.marca.slug}`}
-                    className="w-fit text-sm font-bold uppercase leading-none tracking-wider text-primary hover:underline md:text-base max-sm:text-base"
+                    className="w-fit text-sm font-bold uppercase leading-none tracking-wider text-primary hover:underline md:text-base"
                   >
                     {producto.marca.nombre}
                   </Link>
                 )}
 
-                <h1 className="text-2xl font-bold uppercase leading-none sm:text-3xl md:text-4xl max-sm:text-3xl max-sm:leading-tight">
+                <h1 className="text-2xl font-bold uppercase leading-none sm:text-3xl md:text-4xl">
                   {producto.nombre}
                 </h1>
 
                 {producto.sku && (
-                  <p className="font-mono text-xs text-muted leading-none max-sm:text-[13px]">SKU: {producto.sku}</p>
+                  <p className="font-mono text-xs text-muted leading-none">SKU: {producto.sku}</p>
                 )}
               </div>
             </div>
@@ -186,12 +186,12 @@ export default async function ProductoDetallePage({ params }: Props) {
             {/* Precio */}
             <div>
               <div className="flex flex-wrap items-baseline gap-3">
-                <span className="font-sans text-3xl font-bold leading-none text-text md:text-4xl max-sm:text-4xl">
+                <span className="font-sans text-3xl font-bold leading-none text-text md:text-4xl">
                   ${precioFinal.toLocaleString('es-AR')}
                 </span>
                 {tieneDescuento && (
                   <>
-                    <span className="font-mono text-base text-muted line-through md:text-lg max-sm:text-lg">
+                    <span className="font-mono text-base text-muted line-through md:text-lg">
                       ${producto.precio.toLocaleString('es-AR')}
                     </span>
                     <span className="badge-discount">-{producto.descuento}%</span>
@@ -199,7 +199,7 @@ export default async function ProductoDetallePage({ params }: Props) {
                 )}
               </div>
               {precioTransferencia && (
-                <p className="mt-3 flex w-fit max-w-full items-baseline gap-2 bg-green-50 px-2.5 py-1.5 text-sm font-medium leading-snug text-green-700 md:text-base max-sm:mt-3.5 max-sm:px-3 max-sm:py-2 max-sm:text-base">
+                <p className="mt-3 flex w-fit max-w-full items-baseline gap-2 bg-green-50 px-2.5 py-1.5 text-sm font-medium leading-snug text-green-700 md:text-base">
                   <span className="font-bold leading-none text-primary" aria-hidden="true">
                     ↳
                   </span>
@@ -210,10 +210,10 @@ export default async function ProductoDetallePage({ params }: Props) {
           </div>
 
           {/* Stock */}
-          <p className="flex items-center gap-2 text-sm font-medium max-sm:text-[15px]">
+          <p className="flex items-center gap-2 text-sm font-medium">
             <span
               aria-hidden
-              className={`h-2 w-2 shrink-0 max-sm:h-2.5 max-sm:w-2.5 ${stockTotal > 0 ? 'bg-green-500' : 'bg-red-500'}`}
+              className={`h-2 w-2 shrink-0 ${stockTotal > 0 ? 'bg-green-500' : 'bg-red-500'}`}
             />
             <span className={stockTotal > 0 ? 'text-muted' : 'text-red-500'}>
               {stockTotal === 0
@@ -238,12 +238,12 @@ export default async function ProductoDetallePage({ params }: Props) {
 
           {/* Info envío / beneficios */}
           {beneficios.length > 0 && (
-            <div className="space-y-3 border border-primary/20 p-4 max-sm:space-y-4 max-sm:p-5">
+            <div className="space-y-3 border border-primary/20 p-4">
               {beneficios.map((b, i) => {
                 const Icono = MAPA_ICONOS_BENEFICIO[b.icono]
                 return (
-                  <p key={i} className="flex items-center gap-2.5 text-[13px] font-medium text-text/80 max-sm:gap-3 max-sm:text-sm">
-                    <Icono size={16} strokeWidth={2} className="text-primary flex-shrink-0 max-sm:h-[18px] max-sm:w-[18px]" />
+                  <p key={i} className="flex items-center gap-2.5 text-[13px] font-medium text-text/80">
+                    <Icono size={16} strokeWidth={2} className="text-primary flex-shrink-0" />
                     {b.texto}
                   </p>
                 )
@@ -287,7 +287,7 @@ export default async function ProductoDetallePage({ params }: Props) {
             {producto.descripcion && (
               <div>
                 <TituloSeccion>Descripción</TituloSeccion>
-                <div className="border border-primary/20 bg-white p-4 sm:p-6 space-y-4 font-sans text-sm sm:text-[15px] text-text/85 leading-relaxed max-sm:p-5 max-sm:text-[15px]">
+                <div className="border border-primary/20 bg-white p-4 sm:p-6 space-y-4 font-sans text-sm sm:text-[15px] text-text/85 leading-relaxed">
                   {parsearBloquesDescripcion(producto.descripcion).map((bloque, bi) => {
                     if (bloque.tipo === 'lista-ul') {
                       return (
@@ -337,7 +337,7 @@ export default async function ProductoDetallePage({ params }: Props) {
                       items.length % 2 === 0 ? items.length - 2 : items.length - 1
 
                     return (
-                      <div key={`${titulo}-${gi}`} className="p-4 sm:p-6 max-sm:p-5">
+                      <div key={`${titulo}-${gi}`} className="p-4 sm:p-6">
                         {titulo && (
                           <h3 className="mb-3 inline-block bg-primary/10 px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-primary">
                             {titulo}
@@ -351,13 +351,13 @@ export default async function ProductoDetallePage({ params }: Props) {
                             return (
                               <div
                                 key={`${spec.label}-${ii}`}
-                                className={`grid grid-cols-[130px_1fr] sm:grid-cols-[160px_1fr] items-baseline gap-4 border-primary/10 py-3 max-sm:py-3.5 ${esUltimoItem ? 'border-b-0' : 'border-b'
+                                className={`grid grid-cols-[130px_1fr] sm:grid-cols-[160px_1fr] items-baseline gap-4 border-primary/10 py-3 ${esUltimoItem ? 'border-b-0' : 'border-b'
                                   } ${esUltimaFilaDesktop ? 'md:border-b-0' : 'md:border-b'}`}
                               >
-                                <dt className="font-mono text-xs uppercase tracking-wider text-muted max-sm:text-[13px]">
+                                <dt className="font-mono text-xs uppercase tracking-wider text-muted">
                                   {spec.label}
                                 </dt>
-                                <dd className="font-sans text-sm font-semibold text-text max-sm:text-[15px]">
+                                <dd className="font-sans text-sm font-semibold text-text">
                                   {spec.value}
                                 </dd>
                               </div>
