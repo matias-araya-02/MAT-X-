@@ -220,7 +220,7 @@ export default async function ProductoDetallePage({ params }: Props) {
                 ? 'Sin stock'
                 : stockTotal === 1
                   ? '¡Último disponible!'
-                  : `En stock (${stockTotal} disponibles)`}
+                  : 'En stock'}
             </span>
           </p>
 
