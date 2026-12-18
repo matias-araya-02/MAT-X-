@@ -134,28 +134,55 @@ export function FiltrosSidebar({ categorias, marcas, precioMin, precioMax }: Pro
           abierto ? 'visible translate-x-0' : 'invisible translate-x-full'
         } ${isPending ? 'opacity-60' : ''}`}
       >
-        <div className="card-label flex h-16 shrink-0 items-center justify-between bg-white px-5 text-text lg:h-auto lg:bg-primary lg:px-3 lg:py-1 lg:text-white">
-          <span>Filtros</span>
-          <div className="flex items-center gap-2">
+        {/* Header mobile: mismo estilo que el del carrito */}
+        <div className="flex shrink-0 items-center justify-between border-b border-primary/20 px-5 py-4 lg:hidden">
+          <div className="flex min-w-0 items-center gap-3">
+            <h2 className="flex items-center gap-3 text-xl font-bold uppercase leading-none tracking-wide text-text">
+              <span aria-hidden className="h-px w-6 bg-primary" />
+              Filtros
+            </h2>
             {cantidadActivos > 0 && (
-              <button
-                type="button"
-                onClick={limpiar}
-                className="font-mono text-[11px] uppercase tracking-wider text-primary underline-offset-2 hover:underline lg:text-white"
-              >
-                Limpiar
-              </button>
+              <span className="whitespace-nowrap bg-primary/10 px-2 py-1 text-xs leading-none text-primary">
+                {cantidadActivos} {cantidadActivos === 1 ? 'activo' : 'activos'}
+              </span>
             )}
+          </div>
+          <button
+            ref={cerrarRef}
+            type="button"
+            onClick={() => setAbierto(false)}
+            aria-label="Cerrar filtros"
+            className="-mr-2.5 p-2.5 text-muted transition-colors hover:text-text"
+          >
+            <X size={20} strokeWidth={2} />
+          </button>
+        </div>
+
+        {/* Limpiar (solo mobile y solo si hay filtros activos) */}
+        {cantidadActivos > 0 && (
+          <div className="shrink-0 border-b border-primary/20 px-5 lg:hidden">
             <button
-              ref={cerrarRef}
               type="button"
-              onClick={() => setAbierto(false)}
-              aria-label="Cerrar filtros"
-              className="-mr-2.5 p-2.5 text-muted transition-colors hover:text-text lg:hidden"
+              onClick={limpiar}
+              className="flex min-h-11 items-center font-mono text-xs uppercase tracking-wider text-primary underline-offset-2 hover:underline"
             >
-              <X size={20} strokeWidth={2} />
+              Limpiar filtros
             </button>
           </div>
+        )}
+
+        {/* Header desktop: igual que antes */}
+        <div className="card-label hidden shrink-0 items-center justify-between bg-primary px-3 py-1 text-white lg:flex">
+          <span>Filtros</span>
+          {cantidadActivos > 0 && (
+            <button
+              type="button"
+              onClick={limpiar}
+              className="font-mono text-[11px] uppercase tracking-wider text-white underline-offset-2 hover:underline"
+            >
+              Limpiar
+            </button>
+          )}
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 lg:flex-none lg:overflow-visible">
