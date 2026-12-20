@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { cloudinary } from '@/lib/cloudinary'
@@ -108,6 +109,9 @@ export async function PATCH(
       await borrarLogo(existente.logoPublicId)
     }
 
+    revalidatePath('/')
+    revalidatePath('/productos')
+
     return NextResponse.json({ ok: true, marca })
   } catch (error) {
     console.error('[PATCH /api/admin/marcas/[id]]', error)
@@ -145,6 +149,9 @@ export async function DELETE(
 
     await prisma.marca.delete({ where: { id } })
     await borrarLogo(marca.logoPublicId)
+
+    revalidatePath('/')
+    revalidatePath('/productos')
 
     return NextResponse.json({ ok: true })
   } catch (error) {

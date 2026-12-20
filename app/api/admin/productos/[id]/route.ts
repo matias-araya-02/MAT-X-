@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
@@ -53,6 +54,9 @@ export async function PATCH(
         ...(typeof body.destacado === 'boolean' && { destacado: body.destacado }),
       },
     })
+    revalidatePath('/')
+    revalidatePath('/productos')
+    revalidatePath(`/productos/${producto.slug}`)
     return NextResponse.json({ ok: true, activo: producto.activo, destacado: producto.destacado })
   }
 
@@ -120,6 +124,10 @@ export async function PATCH(
       include: { variantes: true, categoria: true },
     })
 
+    revalidatePath('/')
+    revalidatePath('/productos')
+    if (productoFinal?.slug) revalidatePath(`/productos/${productoFinal.slug}`)
+
     return NextResponse.json({ ok: true, producto: productoFinal })
   } catch (error) {
     console.error('[PATCH /api/admin/productos/[id]]', error)
@@ -152,6 +160,9 @@ export async function DELETE(
   if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   const { id } = await params
-  await prisma.producto.delete({ where: { id } })
+  const eliminado = await prisma.producto.delete({ where: { id } })
+  revalidatePath('/')
+  revalidatePath('/productos')
+  revalidatePath(`/productos/${eliminado.slug}`)
   return NextResponse.json({ ok: true })
 }

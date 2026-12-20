@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { prisma } from '@/lib/prisma'
@@ -63,6 +64,9 @@ export async function PATCH(req: NextRequest) {
         ...(beneficiosProducto !== undefined && { beneficiosProducto }),
       },
     })
+
+    revalidatePath('/')
+    revalidatePath('/productos')
 
     return NextResponse.json(config)
   } catch (error) {
