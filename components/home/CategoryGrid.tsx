@@ -10,6 +10,7 @@ interface Categoria {
   descripcion: string | null
   imagenUrl: string | null
   imagenEscala: number
+  imagenEscalaMobile: number | null
   _count?: { productos: number }
 }
 
@@ -191,7 +192,12 @@ function CategoriaCard({
           ? 'h-28 w-[44%] shrink-0 lg:h-24 lg:w-full lg:flex-1'
           : 'h-24 w-full flex-1 sm:h-24'
 
-  const escala = grande ? cat.imagenEscala : Math.max(cat.imagenEscala, 92)
+  // Desktop: misma lógica de siempre (las tarjetas chicas tienen piso de 92%).
+  const escalaDesktop = grande ? cat.imagenEscala : Math.max(cat.imagenEscala, 92)
+
+  // Mobile: si cargaste un valor propio se respeta tal cual (sin piso).
+  // Si no hay valor, se usa el de desktop para que todo se vea como antes.
+  const escalaMobile = cat.imagenEscalaMobile ?? escalaDesktop
 
   return (
     <Link
@@ -235,8 +241,8 @@ function CategoriaCard({
             className="relative h-[var(--escala-mob)] w-[var(--escala-mob)] transition-transform duration-500 group-hover:scale-105 lg:h-[var(--escala-desk)] lg:w-[var(--escala-desk)]"
             style={
               {
-                '--escala-mob': `${escala}%`,
-                '--escala-desk': `${escala}%`,
+                '--escala-mob': `${escalaMobile}%`,
+                '--escala-desk': `${escalaDesktop}%`,
               } as CSSProperties
             }
           >
@@ -302,4 +308,4 @@ export function CategoryGrid({ categorias }: Props) {
       </div>
     </section>
   )
-} 
+}

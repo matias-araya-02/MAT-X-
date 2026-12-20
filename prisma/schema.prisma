@@ -9,16 +9,17 @@ datasource db {
 }
 
 model Categoria {
-  id               String           @id @default(cuid())
-  nombre           String
-  slug             String           @unique
-  descripcion      String?
-  imagenUrl        String?
-  imagenPublicId   String?
-  imagenEscala     Int              @default(70)
-  orden            Int              @default(0)
-  productos        Producto[]
-  proximosIngresos ProximoIngreso[]
+  id                 String           @id @default(cuid())
+  nombre             String
+  slug               String           @unique
+  descripcion        String?
+  imagenUrl          String?
+  imagenPublicId     String?
+  imagenEscala       Int              @default(70)
+  imagenEscalaMobile Int? // null = mobile usa la misma escala que desktop
+  orden              Int              @default(0)
+  productos          Producto[]
+  proximosIngresos   ProximoIngreso[]
 }
 
 model Marca {

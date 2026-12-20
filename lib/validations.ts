@@ -50,6 +50,7 @@ export const categoriaSchema = z
       .optional(),
     imagenPublicId: z.string().trim().min(1).max(200).nullable().optional(),
     imagenEscala: z.number().int().min(20).max(100),
+    imagenEscalaMobile: z.number().int().min(20).max(100).nullable().optional(),
     orden: z.number().int().min(0).max(999),
   })
   .refine((d) => !!d.imagenUrl === !!d.imagenPublicId, {

@@ -130,8 +130,8 @@ export function Gallery({ imagenes, nombre }: Props) {
               key={img.id}
               aria-hidden={!esActiva}
               className={`absolute inset-0 ${saltoDeExtremo
-                  ? ''
-                  : 'transition-transform duration-500 ease-out motion-reduce:transition-none'
+                ? ''
+                : 'transition-transform duration-500 ease-out motion-reduce:transition-none'
                 }`}
               style={{ transform: `translateX(${offset * 100}%)` }}
             >
@@ -209,8 +209,8 @@ export function Gallery({ imagenes, nombre }: Props) {
               aria-label={`Ver imagen ${i + 1}`}
               aria-current={i === activa}
               className={`relative h-16 w-16 border bg-white transition-colors ${i === activa
-                  ? 'border-primary ring-1 ring-primary'
-                  : 'border-primary/20 hover:border-primary/50'
+                ? 'border-primary ring-1 ring-primary'
+                : 'border-primary/20 hover:border-primary/50'
                 }`}
             >
               <Image
@@ -226,4 +226,4 @@ export function Gallery({ imagenes, nombre }: Props) {
       )}
     </div>
   )
-}
+} 

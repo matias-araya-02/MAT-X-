@@ -18,7 +18,16 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       )
     }
-    const { nombre, slug, descripcion, imagenUrl, imagenPublicId, imagenEscala, orden } = parsed.data
+    const {
+      nombre,
+      slug,
+      descripcion,
+      imagenUrl,
+      imagenPublicId,
+      imagenEscala,
+      imagenEscalaMobile,
+      orden,
+    } = parsed.data
 
     const categoria = await prisma.categoria.create({
       data: {
@@ -28,6 +37,7 @@ export async function POST(req: NextRequest) {
         imagenUrl: imagenUrl || null,
         imagenPublicId: imagenPublicId || null,
         imagenEscala,
+        imagenEscalaMobile: imagenEscalaMobile ?? null,
         orden,
       },
     })

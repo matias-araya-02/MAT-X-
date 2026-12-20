@@ -86,6 +86,7 @@ async function getCategorias() {
       descripcion: true,
       imagenUrl: true,
       imagenEscala: true,
+      imagenEscalaMobile: true,
       _count: { select: { productos: { where: { activo: true } } } },
     },
     orderBy: [{ orden: 'asc' }, { nombre: 'asc' }],

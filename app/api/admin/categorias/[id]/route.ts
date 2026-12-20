@@ -29,7 +29,16 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
         { status: 400 }
       )
     }
-    const { nombre, slug, descripcion, imagenUrl, imagenPublicId, imagenEscala, orden } = parsed.data
+    const {
+      nombre,
+      slug,
+      descripcion,
+      imagenUrl,
+      imagenPublicId,
+      imagenEscala,
+      imagenEscalaMobile,
+      orden,
+    } = parsed.data
 
     const anterior = await prisma.categoria.findUnique({
       where: { id },
@@ -48,6 +57,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
         imagenUrl: imagenUrl || null,
         imagenPublicId: imagenPublicId || null,
         imagenEscala,
+        imagenEscalaMobile: imagenEscalaMobile ?? null,
         orden,
       },
     })

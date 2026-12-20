@@ -22,6 +22,7 @@ export default async function EditarCategoriaPage({ params }: Props) {
       imagenUrl: true,
       imagenPublicId: true,
       imagenEscala: true,
+      imagenEscalaMobile: true,
       orden: true,
     },
   })

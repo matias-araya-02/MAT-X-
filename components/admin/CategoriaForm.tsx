@@ -12,6 +12,7 @@ interface CategoriaData {
   imagenUrl: string | null
   imagenPublicId: string | null
   imagenEscala: number
+  imagenEscalaMobile: number | null
   orden: number
 }
 
@@ -66,6 +67,10 @@ export function CategoriaForm({ categoria, ordenSugerido = 0 }: Props) {
   const [autoSlug, setAutoSlug] = useState(!isEditing)
   const [descripcion, setDescripcion] = useState(categoria?.descripcion ?? '')
   const [escala, setEscala] = useState(categoria?.imagenEscala ?? 70)
+  // null = mobile usa la misma escala que desktop
+  const [escalaMobile, setEscalaMobile] = useState<number | null>(
+    categoria?.imagenEscalaMobile ?? null
+  )
   const [orden, setOrden] = useState(categoria?.orden ?? ordenSugerido)
   const [loading, setLoading] = useState(false)
   const [progreso, setProgreso] = useState('')
@@ -182,6 +187,7 @@ export function CategoriaForm({ categoria, ordenSugerido = 0 }: Props) {
             imagenUrl: imagen?.url ?? null,
             imagenPublicId: imagen?.publicId ?? null,
             imagenEscala: escala,
+            imagenEscalaMobile: escalaMobile,
             orden,
           }),
         }
@@ -204,6 +210,7 @@ export function CategoriaForm({ categoria, ordenSugerido = 0 }: Props) {
   }
 
   const imagenMostrada = imagenNueva?.preview ?? imagenActual?.url ?? null
+  const escalaMobileEfectiva = escalaMobile ?? escala
 
   return (
     <form onSubmit={handleSubmit} className="max-w-xl space-y-6">
@@ -272,21 +279,54 @@ export function CategoriaForm({ categoria, ordenSugerido = 0 }: Props) {
         </label>
 
         <div className="flex items-start gap-4">
-          <div className="relative aspect-[4/3] w-48 border border-primary/20 bg-white">
-            {imagenMostrada ? (
-              <div className="absolute inset-0 flex items-center justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={imagenMostrada}
-                  alt={nombre ? `Imagen de ${nombre}` : 'Imagen'}
-                  className="object-contain"
-                  style={{ width: `${escala}%`, height: `${escala}%` }}
-                />
+          <div className="space-y-3">
+            {/* Vista previa desktop */}
+            <div>
+              <div className="relative aspect-[4/3] w-48 border border-primary/20 bg-white">
+                {imagenMostrada ? (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={imagenMostrada}
+                      alt={nombre ? `Imagen de ${nombre}` : 'Imagen'}
+                      className="object-contain"
+                      style={{ width: `${escala}%`, height: `${escala}%` }}
+                    />
+                  </div>
+                ) : (
+                  <span className="absolute inset-0 flex items-center justify-center font-mono text-xs text-muted">
+                    Sin imagen
+                  </span>
+                )}
               </div>
-            ) : (
-              <span className="absolute inset-0 flex items-center justify-center font-mono text-xs text-muted">
-                Sin imagen
-              </span>
+              {imagenMostrada && (
+                <p className="font-mono text-[10px] text-muted uppercase tracking-wider mt-1">
+                  Desktop
+                </p>
+              )}
+            </div>
+
+            {/* Vista previa mobile */}
+            {imagenMostrada && (
+              <div>
+                <div className="relative aspect-[4/3] w-28 border border-primary/20 bg-white">
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={imagenMostrada}
+                      alt=""
+                      className="object-contain"
+                      style={{
+                        width: `${escalaMobileEfectiva}%`,
+                        height: `${escalaMobileEfectiva}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+                <p className="font-mono text-[10px] text-muted uppercase tracking-wider mt-1">
+                  Mobile
+                </p>
+              </div>
             )}
           </div>
 
@@ -325,20 +365,56 @@ export function CategoriaForm({ categoria, ordenSugerido = 0 }: Props) {
         </div>
 
         {imagenMostrada && (
-          <div className="mt-4">
-            <label className="block font-mono text-xs text-muted uppercase tracking-wider mb-1">
-              Tamaño en la tarjeta: {escala}%
-            </label>
-            <input
-              type="range"
-              min={20}
-              max={100}
-              step={5}
-              value={escala}
-              onChange={(e) => setEscala(Number(e.target.value))}
-              disabled={loading}
-              className="w-full max-w-xs accent-primary"
-            />
+          <div className="mt-4 space-y-4">
+            {/* Escala desktop */}
+            <div>
+              <label className="block font-mono text-xs text-muted uppercase tracking-wider mb-1">
+                Tamaño en desktop: {escala}%
+              </label>
+              <input
+                type="range"
+                min={20}
+                max={100}
+                step={5}
+                value={escala}
+                onChange={(e) => setEscala(Number(e.target.value))}
+                disabled={loading}
+                className="w-full max-w-xs accent-primary"
+              />
+            </div>
+
+            {/* Escala mobile */}
+            <div>
+              <label className="block font-mono text-xs text-muted uppercase tracking-wider mb-1">
+                Tamaño en mobile: {escalaMobileEfectiva}%
+                {escalaMobile === null && ' (igual que desktop)'}
+              </label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="range"
+                  min={20}
+                  max={100}
+                  step={5}
+                  value={escalaMobileEfectiva}
+                  onChange={(e) => setEscalaMobile(Number(e.target.value))}
+                  disabled={loading}
+                  className="w-full max-w-xs accent-primary"
+                />
+                {escalaMobile !== null && (
+                  <button
+                    type="button"
+                    onClick={() => setEscalaMobile(null)}
+                    disabled={loading}
+                    className="font-mono text-xs text-primary hover:underline whitespace-nowrap disabled:opacity-50"
+                  >
+                    Usar el de desktop
+                  </button>
+                )}
+              </div>
+              <p className="font-mono text-xs text-muted mt-1">
+                Mové este slider para darle a mobile un tamaño propio. Desktop no cambia.
+              </p>
+            </div>
           </div>
         )}
 
