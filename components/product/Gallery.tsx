@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Imagen } from '@prisma/client'
@@ -13,9 +13,15 @@ interface Props {
 // Nivel de zoom al pasar el cursor (2 = el doble)
 const ZOOM = 2
 
+// Distancia mínima (px) para que un deslizamiento con el dedo cambie de imagen
+const UMBRAL_SWIPE = 50
+
 export function Gallery({ imagenes, nombre }: Props) {
-  const [activa, setActiva] = useState(0)
+  // "previa" se guarda para saber qué imágenes pueden animarse y cuáles deben "saltar" sin animación
+  const [pos, setPos] = useState({ activa: 0, previa: 0 })
   const [zoom, setZoom] = useState({ activo: false, x: 50, y: 50 })
+  const touchInicioX = useRef<number | null>(null)
+  const touchDeltaX = useRef(0)
 
   if (imagenes.length === 0) {
     return (
@@ -25,14 +31,29 @@ export function Gallery({ imagenes, nombre }: Props) {
     )
   }
 
-  const hayMultiples = imagenes.length > 1
+  const total = imagenes.length
+  const hayMultiples = total > 1
+  const { activa, previa } = pos
+
+  function irA(i: number) {
+    setPos((p) => ({ activa: i, previa: p.activa }))
+  }
 
   function anterior() {
-    setActiva((i) => (i - 1 + imagenes.length) % imagenes.length)
+    setPos((p) => ({ activa: (p.activa - 1 + total) % total, previa: p.activa }))
   }
 
   function siguiente() {
-    setActiva((i) => (i + 1) % imagenes.length)
+    setPos((p) => ({ activa: (p.activa + 1) % total, previa: p.activa }))
+  }
+
+  // Posición de la imagen i respecto de la activa, en "pantallas":
+  // 0 = visible, 1 = esperando a la derecha, -1 = esperando a la izquierda.
+  // Con 3 o más imágenes es circular: la última queda a la izquierda de la primera.
+  function offsetDe(i: number, actual: number) {
+    if (total < 3) return i - actual
+    const mitad = Math.floor(total / 2)
+    return ((i - actual + total + mitad) % total) - mitad
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
@@ -59,6 +80,26 @@ export function Gallery({ imagenes, nombre }: Props) {
     setZoom((z) => ({ ...z, activo: false }))
   }
 
+  // Swipe en pantallas táctiles
+  function onTouchStart(e: React.TouchEvent<HTMLDivElement>) {
+    touchInicioX.current = e.touches[0].clientX
+    touchDeltaX.current = 0
+  }
+
+  function onTouchMove(e: React.TouchEvent<HTMLDivElement>) {
+    if (touchInicioX.current === null) return
+    touchDeltaX.current = e.touches[0].clientX - touchInicioX.current
+  }
+
+  function onTouchEnd() {
+    if (hayMultiples && Math.abs(touchDeltaX.current) > UMBRAL_SWIPE) {
+      if (touchDeltaX.current < 0) siguiente()
+      else anterior()
+    }
+    touchInicioX.current = null
+    touchDeltaX.current = 0
+  }
+
   return (
     <div className="space-y-4">
       {/* Imagen principal */}
@@ -66,32 +107,59 @@ export function Gallery({ imagenes, nombre }: Props) {
         tabIndex={hayMultiples ? 0 : undefined}
         onKeyDown={onKeyDown}
         aria-label={`Galería de ${nombre}`}
-        className="group relative flex aspect-square cursor-zoom-in items-center justify-center overflow-hidden bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="group relative aspect-square cursor-zoom-in touch-pan-y overflow-hidden bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
       >
-        <div
-          className="relative h-full w-full"
-          style={{
-            transform:
-              (imagenes[activa].escala ?? 100) !== 100
-                ? `scale(${(imagenes[activa].escala ?? 100) / 100})`
-                : undefined,
-          }}
-        >
-          <Image
-            src={imagenes[activa].url}
-            alt={imagenes[activa].alt ?? nombre}
-            fill
-            className="object-contain transition-transform duration-200 ease-out"
-            style={{
-              transform: zoom.activo ? `scale(${ZOOM})` : 'scale(1)',
-              transformOrigin: `${zoom.x}% ${zoom.y}%`,
-            }}
-            sizes="(max-width: 768px) 100vw, 1000px"
-            priority
-          />
-        </div>
+        {imagenes.map((img, i) => {
+          const esActiva = i === activa
+          const escala = img.escala ?? 100
+
+          const offset = offsetDe(i, activa)
+          const offsetPrevio = offsetDe(i, previa)
+
+          // Si la imagen "da la vuelta" de un extremo al otro, se reubica sin animar
+          // (está fuera de la vista), así no cruza por encima de las demás.
+          const saltoDeExtremo = Math.abs(offset - offsetPrevio) > Math.floor(total / 2)
+
+          return (
+            <div
+              key={img.id}
+              aria-hidden={!esActiva}
+              className={`absolute inset-0 ${saltoDeExtremo
+                  ? ''
+                  : 'transition-transform duration-500 ease-out motion-reduce:transition-none'
+                }`}
+              style={{ transform: `translateX(${offset * 100}%)` }}
+            >
+              <div
+                className="relative h-full w-full"
+                style={{
+                  transform: escala !== 100 ? `scale(${escala / 100})` : undefined,
+                }}
+              >
+                <Image
+                  src={img.url}
+                  alt={img.alt ?? nombre}
+                  fill
+                  className="object-contain transition-transform duration-200 ease-out"
+                  style={{
+                    // El zoom solo se aplica a la imagen visible
+                    transform: esActiva && zoom.activo ? `scale(${ZOOM})` : 'scale(1)',
+                    transformOrigin: `${zoom.x}% ${zoom.y}%`,
+                  }}
+                  sizes="(max-width: 768px) 100vw, 1000px"
+                  priority={i === 0}
+                  loading={i === 0 ? undefined : 'eager'}
+                  draggable={false}
+                />
+              </div>
+            </div>
+          )
+        })}
 
         {hayMultiples && (
           <>
@@ -124,7 +192,7 @@ export function Gallery({ imagenes, nombre }: Props) {
             </button>
 
             <span className="pointer-events-none absolute bottom-3 right-3 z-10 border border-primary/15 bg-white/90 px-2 py-0.5 font-mono text-xs text-muted">
-              {activa + 1} / {imagenes.length}
+              {activa + 1} / {total}
             </span>
           </>
         )}
@@ -137,14 +205,13 @@ export function Gallery({ imagenes, nombre }: Props) {
             <button
               key={img.id}
               type="button"
-              onClick={() => setActiva(i)}
+              onClick={() => irA(i)}
               aria-label={`Ver imagen ${i + 1}`}
               aria-current={i === activa}
-              className={`relative h-16 w-16 border bg-white transition-colors ${
-                i === activa
+              className={`relative h-16 w-16 border bg-white transition-colors ${i === activa
                   ? 'border-primary ring-1 ring-primary'
                   : 'border-primary/20 hover:border-primary/50'
-              }`}
+                }`}
             >
               <Image
                 src={img.url}
