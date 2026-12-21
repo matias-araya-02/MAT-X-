@@ -380,7 +380,7 @@ export function FeaturedBannersArc({ items }: Props) {
     <div className="md:hidden">
       <div
         ref={wrapperRef}
-        className="relative -mx-4 h-[324px] overflow-hidden sm:h-[420px]"
+        className="relative isolate z-0 -mx-4 h-[324px] overflow-hidden sm:h-[420px]"
       >
         <div
           ref={stageRef}
