@@ -17,6 +17,7 @@ interface SlideInicial {
   activo: boolean
   imagenUrl: string
   imagenPublicId: string
+  imagenEscala: number
 }
 
 interface Props {
@@ -41,6 +42,7 @@ interface SlideEstado {
   productoId: string
   palabra: string
   activo: boolean
+  imagenEscala: number
   actual: ImagenSubida | null
   nueva: ImagenNueva | null
   subida: ImagenSubida | null // subida en un intento de guardado que falló
@@ -73,6 +75,7 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
       productoId: s.productoId,
       palabra: s.palabra ?? '',
       activo: s.activo,
+      imagenEscala: s.imagenEscala ?? 100,
       actual: { url: s.imagenUrl, publicId: s.imagenPublicId },
       nueva: null,
       subida: null,
@@ -116,6 +119,7 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
         productoId: '',
         palabra: '',
         activo: true,
+        imagenEscala: 100,
         actual: null,
         nueva: null,
         subida: null,
@@ -194,6 +198,7 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
         activo: boolean
         imagenUrl: string
         imagenPublicId: string
+        imagenEscala: number
       }[] = []
 
       for (let i = 0; i < slides.length; i++) {
@@ -240,6 +245,7 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
           activo: s.activo,
           imagenUrl: imagen.url,
           imagenPublicId: imagen.publicId,
+          imagenEscala: s.imagenEscala,
         })
       }
 
@@ -349,13 +355,35 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
                       <img
                         src={imagenMostrada}
                         alt=""
-                        className="absolute inset-0 h-full w-full object-contain p-2"
+                        style={{
+                          transform:
+                            s.imagenEscala !== 100 ? `scale(${s.imagenEscala / 100})` : undefined,
+                        }}
+                        className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-150"
                       />
                     ) : (
                       <span className="absolute inset-0 flex items-center justify-center font-mono text-xs text-muted">
                         Sin imagen
                       </span>
                     )}
+                  </div>
+
+                  <div className="mt-2.5 w-44">
+                    <div className="mb-1 flex items-center justify-between font-mono text-[11px] text-muted">
+                      <span>Tamaño</span>
+                      <span className="font-bold text-text">{s.imagenEscala}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={40}
+                      max={160}
+                      step={5}
+                      value={s.imagenEscala}
+                      disabled={loading}
+                      onChange={(e) => actualizar(s.key, { imagenEscala: Number(e.target.value) })}
+                      aria-label={`Tamaño de imagen del slide ${i + 1}`}
+                      className="w-full accent-primary"
+                    />
                   </div>
 
                   <label

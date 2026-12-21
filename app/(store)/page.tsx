@@ -150,6 +150,7 @@ async function getHeroSlides() {
       id: true,
       palabra: true,
       imagenUrl: true,
+      imagenEscala: true,
       producto: {
         select: {
           nombre: true,
@@ -246,6 +247,7 @@ export default async function HomePage() {
       categoria: categoria.nombre,
       marca: marca?.nombre ?? null,
       imagenUrl: s.imagenUrl,
+      imagenEscala: s.imagenEscala,
       // Palabra de fondo: la elegida, o el nombre si es corto, o la categoría
       palabra: (s.palabra?.trim() || (nombre.length <= 12 ? nombre : categoria.nombre)).toUpperCase(),
       precio,

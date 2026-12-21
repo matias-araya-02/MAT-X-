@@ -19,6 +19,7 @@ export interface HeroSlideData {
   categoria: string
   marca: string | null
   imagenUrl: string
+  imagenEscala?: number
   palabra: string
   precio: number
   precioFinal: number
@@ -400,15 +401,25 @@ export function HeroShowcase({ slides }: Props) {
                   pointerEvents: esActivo || esVecino ? 'auto' : 'none',
                 }}
               >
-                <Image
-                  src={s.imagenUrl}
-                  alt={esActivo ? s.nombre : ''}
-                  fill
-                  priority={i === 0}
-                  draggable={false}
-                  sizes="(min-width: 1024px) 40vw, 100vw"
-                  className="object-contain drop-shadow-[0_20px_26px_rgba(24,24,27,0.18)]"
-                />
+                <div
+                  className="relative h-full w-full"
+                  style={{
+                    transform:
+                      (s.imagenEscala ?? 100) !== 100
+                        ? `scale(${(s.imagenEscala ?? 100) / 100})`
+                        : undefined,
+                  }}
+                >
+                  <Image
+                    src={s.imagenUrl}
+                    alt={esActivo ? s.nombre : ''}
+                    fill
+                    priority={i === 0}
+                    draggable={false}
+                    sizes="(min-width: 1024px) 40vw, 100vw"
+                    className="object-contain drop-shadow-[0_20px_26px_rgba(24,24,27,0.18)]"
+                  />
+                </div>
 
                 {esActivo && (
                   <Link

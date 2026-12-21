@@ -175,6 +175,7 @@ model HeroSlide {
   palabra        String? // palabra gigante de fondo; si es null se usa el nombre del producto
   imagenUrl      String
   imagenPublicId String
+  imagenEscala   Int      @default(100)
   producto       Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
   productoId     String
   createdAt      DateTime @default(now())
