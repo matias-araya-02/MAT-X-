@@ -14,7 +14,7 @@ function Esqueleto() {
       {Array.from({ length: 4 }).map((_, i) => (
         <div
           key={i}
-          className="aspect-[3/4] animate-pulse border border-primary/10 bg-surface"
+          className="skeleton-shimmer aspect-[3/4] border border-primary/10"
         />
       ))}
     </div>

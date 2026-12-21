@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react'
+import { iniciarProgresoNavegacion } from '@/components/layout/NavigationProgress'
 
 interface Props {
   categorias: { nombre: string; slug: string; count: number }[]
@@ -55,8 +56,10 @@ export function FiltrosSidebar({ categorias, marcas, precioMin, precioMax }: Pro
       else next.delete(clave)
     }
     const qs = next.toString()
+    const urlDestino = qs ? `${pathname}?${qs}` : pathname
+    iniciarProgresoNavegacion(urlDestino)
     startTransition(() => {
-      router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+      router.push(urlDestino, { scroll: false })
     })
   }
 

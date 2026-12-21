@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useTransition } from 'react'
+import { iniciarProgresoNavegacion } from '@/components/layout/NavigationProgress'
 
 const OPCIONES = [
     { valor: 'recientes', label: 'Más recientes' },
@@ -20,8 +21,10 @@ export function OrdenSelect({ valor }: { valor: string }) {
         if (nuevo === 'recientes') next.delete('orden')
         else next.set('orden', nuevo)
         const qs = next.toString()
+        const urlDestino = qs ? `${pathname}?${qs}` : pathname
+        iniciarProgresoNavegacion(urlDestino)
         startTransition(() => {
-            router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+            router.push(urlDestino, { scroll: false })
         })
     }
 

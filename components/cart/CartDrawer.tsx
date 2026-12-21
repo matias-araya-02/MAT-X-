@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCartStore } from '@/store/cart'
+import { iniciarProgresoNavegacion } from '@/components/layout/NavigationProgress'
 import { useBloqueoScroll } from '@/hooks/useBloqueoScroll'
 import type { CartItem as CartItemType } from '@/store/cart'
 import { CartItem } from './CartItem'
@@ -159,7 +160,9 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
       clearCart()
       closeCart()
       window.open(data.whatsappUrl, '_blank')
-      router.push(`/pedido/${data.pedidoCodigo}`)
+      const urlDestino = `/pedido/${data.pedidoCodigo}`
+      iniciarProgresoNavegacion(urlDestino)
+      router.push(urlDestino)
     } catch {
       setError('Error de conexión. Intentá de nuevo.')
     } finally {

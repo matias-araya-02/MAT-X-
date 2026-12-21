@@ -1,9 +1,11 @@
+import { Suspense } from 'react'
 import { AnnouncementBar } from '@/components/layout/AnnouncementBar'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { CartDrawer } from '@/components/cart/CartDrawer'
 import { SmoothScroll } from '@/components/layout/SmoothScroll'
 import { LogoLoader } from '@/components/layout/LogoLoader'
+import { NavigationProgress } from '@/components/layout/NavigationProgress'
 import { FavoritosSync } from '@/components/layout/FavoritosSync'
 import { WhatsAppFloat } from '@/components/layout/WhatsAppFloat'
 import { prisma } from '@/lib/prisma'
@@ -25,6 +27,9 @@ export default async function StoreLayout({
 
   return (
     <>
+      <Suspense fallback={null}>
+        <NavigationProgress />
+      </Suspense>
       <FavoritosSync />
       <LogoLoader />
       <SmoothScroll />

@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowUpRight, X } from 'lucide-react'
 import { useBloqueoScroll } from '@/hooks/useBloqueoScroll'
+import { iniciarProgresoNavegacion } from './NavigationProgress'
 
 interface ResultadoProducto {
   id: string
@@ -123,12 +124,16 @@ export function SearchStrip({ abierto, onCerrar }: Props) {
     e?.preventDefault()
     if (!queryLimpia) return
     if (indiceActivo >= 0 && resultados[indiceActivo]) {
+      const urlDestino = `/productos/${resultados[indiceActivo].slug}`
       onCerrar()
-      router.push(`/productos/${resultados[indiceActivo].slug}`)
+      iniciarProgresoNavegacion(urlDestino)
+      router.push(urlDestino)
       return
     }
+    const urlDestino = `/productos?q=${encodeURIComponent(queryLimpia)}`
     onCerrar()
-    router.push(`/productos?q=${encodeURIComponent(queryLimpia)}`)
+    iniciarProgresoNavegacion(urlDestino)
+    router.push(urlDestino)
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {

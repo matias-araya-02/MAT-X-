@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { iniciarProgresoNavegacion } from '@/components/layout/NavigationProgress'
 
 export interface FeaturedBannerItem {
   id: string
@@ -408,7 +409,9 @@ export function FeaturedBannersArc({ items }: Props) {
 
       if (Math.abs(relX) <= C * 0.52) {
         const idx = modPositivo(Math.round(positionRef.current), total)
-        router.push(`/productos/${items[idx].producto.slug}`)
+        const urlDestino = `/productos/${items[idx].producto.slug}`
+        iniciarProgresoNavegacion(urlDestino)
+        router.push(urlDestino)
         return
       }
       // Si tocó una tarjeta lateral que asoma, la centra
@@ -434,7 +437,9 @@ export function FeaturedBannersArc({ items }: Props) {
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       const idx = modPositivo(Math.round(targetRef.current), total)
-      router.push(`/productos/${items[idx].producto.slug}`)
+      const urlDestino = `/productos/${items[idx].producto.slug}`
+      iniciarProgresoNavegacion(urlDestino)
+      router.push(urlDestino)
     }
   }
 
