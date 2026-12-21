@@ -156,24 +156,24 @@ export default async function ProductoDetallePage({ params }: Props) {
 
         {/* Info */}
         <div className="space-y-6">
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-6">
             {/* Categoría, marca, nombre y SKU */}
-            <div className="flex flex-col items-start gap-3">
-              <span className="card-label w-fit !px-2.5 !py-1 !text-[11px] leading-none">
+            <div className="flex flex-col items-start gap-4">
+              <span className="card-label w-fit px-3 py-1.5 text-xs leading-none">
                 {producto.categoria.nombre}
               </span>
 
-              <div className="flex flex-col items-start gap-2">
+              <div className="flex flex-col items-start gap-3">
                 {producto.marca && (
                   <Link
                     href={`/productos?marca=${producto.marca.slug}`}
-                    className="w-fit text-sm font-bold uppercase leading-none tracking-wider text-primary hover:underline md:text-base"
+                    className="w-fit text-base font-bold uppercase leading-none tracking-wider text-primary hover:underline"
                   >
                     {producto.marca.nombre}
                   </Link>
                 )}
 
-                <h1 className="text-2xl font-bold uppercase leading-none sm:text-3xl md:text-4xl">
+                <h1 className="text-3xl font-bold uppercase leading-none sm:text-4xl">
                   {producto.nombre}
                 </h1>
 
@@ -186,12 +186,12 @@ export default async function ProductoDetallePage({ params }: Props) {
             {/* Precio */}
             <div>
               <div className="flex flex-wrap items-baseline gap-3">
-                <span className="font-sans text-3xl font-bold leading-none text-text md:text-4xl">
+                <span className="font-sans text-4xl font-bold leading-none text-text">
                   ${precioFinal.toLocaleString('es-AR')}
                 </span>
                 {tieneDescuento && (
                   <>
-                    <span className="font-mono text-base text-muted line-through md:text-lg">
+                    <span className="font-mono text-lg text-muted line-through">
                       ${producto.precio.toLocaleString('es-AR')}
                     </span>
                     <span className="badge-discount">-{producto.descuento}%</span>
@@ -199,7 +199,7 @@ export default async function ProductoDetallePage({ params }: Props) {
                 )}
               </div>
               {precioTransferencia && (
-                <p className="mt-3 flex w-fit max-w-full items-baseline gap-2 bg-green-50 px-2.5 py-1.5 text-sm font-medium leading-snug text-green-700 md:text-base">
+                <p className="mt-3 flex w-fit max-w-full items-baseline gap-2 bg-green-50 px-2.5 py-1.5 text-base font-medium leading-snug text-green-700">
                   <span className="font-bold leading-none text-primary" aria-hidden="true">
                     ↳
                   </span>
@@ -210,10 +210,10 @@ export default async function ProductoDetallePage({ params }: Props) {
           </div>
 
           {/* Stock */}
-          <p className="flex items-center gap-2 text-sm font-medium">
+          <p className="flex items-center gap-2 text-base font-medium md:text-sm">
             <span
               aria-hidden
-              className={`h-2 w-2 shrink-0 ${stockTotal > 0 ? 'bg-green-500' : 'bg-red-500'}`}
+              className={`h-2.5 w-2.5 shrink-0 md:h-2 md:w-2 ${stockTotal > 0 ? 'bg-green-500' : 'bg-red-500'}`}
             />
             <span className={stockTotal > 0 ? 'text-muted' : 'text-red-500'}>
               {stockTotal === 0
