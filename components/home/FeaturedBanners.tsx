@@ -14,7 +14,7 @@ export function FeaturedBanners({ items }: Props) {
       aria-label="Destacados"
       className="mx-auto w-full max-w-7xl px-4 py-6 md:py-16"
     >
-      <h2 className="mb-3 text-center font-heading text-xl font-bold uppercase leading-none sm:mb-6 sm:text-3xl md:mb-8 md:text-left md:text-4xl">
+      <h2 className="mb-5 text-center font-heading text-xl font-bold uppercase leading-none sm:mb-8 sm:text-3xl md:text-left md:text-4xl">
         Destacados
       </h2>
 
