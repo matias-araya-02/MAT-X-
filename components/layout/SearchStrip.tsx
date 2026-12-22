@@ -228,13 +228,13 @@ export function SearchStrip({ abierto, onCerrar }: Props) {
                     {[0, 1, 2, 3].map((i) => (
                       <div
                         key={i}
-                        className="flex animate-pulse items-center gap-3 border-b border-primary/20 py-3"
+                        className="flex items-center gap-3 border-b border-primary/20 py-3"
                       >
-                        <div className="h-16 w-16 bg-primary/10 sm:h-20 sm:w-20" />
+                        <div className="skeleton-shimmer-neutral h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
                         <div className="flex-1 space-y-2">
-                          <div className="h-4 w-24 bg-primary/10" />
-                          <div className="h-3 w-44 bg-primary/10" />
-                          <div className="h-4 w-32 bg-primary/10" />
+                          <div className="skeleton-shimmer-neutral h-4 w-24" />
+                          <div className="skeleton-shimmer-neutral h-3 w-44" />
+                          <div className="skeleton-shimmer-neutral h-4 w-32" />
                         </div>
                       </div>
                     ))}
