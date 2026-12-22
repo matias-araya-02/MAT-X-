@@ -41,6 +41,7 @@ const RESPETAR_MOVIMIENTO_REDUCIDO = false
 
 // ── Qué se muestra (poné true para volver a mostrar algo) ─────────────────
 const VER = {
+  palabraFondo: false, // palabra gigante de fondo detrás del producto
   flechas: false, // flechas ← → junto a los puntos
   numero: false, // número de slide ("01") delante de la categoría
   badgeDescuento: true, // etiqueta "-15%" cuando hay descuento
@@ -52,7 +53,7 @@ const VER = {
 const OPACIDAD_PALABRA = 0.08 // palabra gigante de fondo (desde sm)
 const OPACIDAD_PALABRA_MOVIL = 0.12 // palabra gigante de fondo (celular)
 const OPACIDAD_VECINOS = 0.2 // productos que asoman a los costados
-const OPACIDAD_RESPLANDOR = 0.2 // resplandor violeta detrás del producto
+const OPACIDAD_RESPLANDOR = 0.28 // resplandor violeta detrás del producto
 const OPACIDAD_SOMBRA = 0.16 // sombra en el piso
 
 // ── Arrastre ──────────────────────────────────────────────────────────────
@@ -67,9 +68,9 @@ const UMBRAL_ARRASTRE = 0.12
 const PALABRA_TOP = 6
 const PALABRA_TOP_MOVIL = 6
 // Zona donde se dibuja el producto. Subir PRODUCTO_TOP lo baja y deja más lugar a la palabra
-const PRODUCTO_TOP = 16
-const PRODUCTO_TOP_MOVIL = 12
-const PRODUCTO_BOTTOM = 3
+const PRODUCTO_TOP = 12
+const PRODUCTO_TOP_MOVIL = 8
+const PRODUCTO_BOTTOM = 2
 
 // Ancho de cada slide como fracción del escenario (debe coincidir con las clases w-[...] del JSX)
 const ANCHO_SLIDE = 0.76
@@ -321,44 +322,46 @@ export function HeroShowcase({ slides }: Props) {
 
         {/* Palabra gigante de fondo: detrás del producto en celular, arriba desde sm
             (la intensidad la da este contenedor) */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 [opacity:var(--palabra-op-m)] [top:var(--palabra-top-m)] sm:[opacity:var(--palabra-op)] sm:[top:var(--palabra-top)]"
-          style={
-            {
-              '--palabra-top': `${PALABRA_TOP}%`,
-              '--palabra-top-m': `${PALABRA_TOP_MOVIL}%`,
-              '--palabra-op': OPACIDAD_PALABRA,
-              '--palabra-op-m': OPACIDAD_PALABRA_MOVIL,
-            } as CSSProperties
-          }
-        >
-          {slides.map((s, i) => {
-            const largo = Math.max(s.palabra.length, 3)
-            const ajuste = (96 / (largo * 0.8)).toFixed(2)
-            return (
-              <span
-                key={s.id}
-                className="absolute inset-x-0 top-0 block select-none whitespace-nowrap text-center font-heading font-bold uppercase leading-none tracking-tight"
-                style={{
-                  // Mismo violeta que "primary" (#7C3AED)
-                  color: 'rgb(124 58 237)',
-                  fontSize: `min(30cqw, ${ajuste}cqw)`,
-                  opacity: i === active ? 1 : 0,
-                  transform: i === active ? 'translateY(0)' : 'translateY(14px)',
-                  transition: transicionPalabra,
-                }}
-              >
-                {s.palabra}
-              </span>
-            )
-          })}
-        </div>
+        {VER.palabraFondo && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 [opacity:var(--palabra-op-m)] [top:var(--palabra-top-m)] sm:[opacity:var(--palabra-op)] sm:[top:var(--palabra-top)]"
+            style={
+              {
+                '--palabra-top': `${PALABRA_TOP}%`,
+                '--palabra-top-m': `${PALABRA_TOP_MOVIL}%`,
+                '--palabra-op': OPACIDAD_PALABRA,
+                '--palabra-op-m': OPACIDAD_PALABRA_MOVIL,
+              } as CSSProperties
+            }
+          >
+            {slides.map((s, i) => {
+              const largo = Math.max(s.palabra.length, 3)
+              const ajuste = (96 / (largo * 0.8)).toFixed(2)
+              return (
+                <span
+                  key={s.id}
+                  className="absolute inset-x-0 top-0 block select-none whitespace-nowrap text-center font-heading font-bold uppercase leading-none tracking-tight"
+                  style={{
+                    // Mismo violeta que "primary" (#7C3AED)
+                    color: 'rgb(124 58 237)',
+                    fontSize: `min(30cqw, ${ajuste}cqw)`,
+                    opacity: i === active ? 1 : 0,
+                    transform: i === active ? 'translateY(0)' : 'translateY(14px)',
+                    transition: transicionPalabra,
+                  }}
+                >
+                  {s.palabra}
+                </span>
+              )
+            })}
+          </div>
+        )}
 
         {/* Sombra en el piso */}
         <div
           aria-hidden
-          className="pointer-events-none absolute bottom-[8%] left-1/2 h-[7%] w-[58%] -translate-x-1/2 rounded-[50%]"
+          className="pointer-events-none absolute bottom-[5%] left-1/2 h-[7%] w-[58%] -translate-x-1/2 rounded-[50%]"
           style={{
             background: `radial-gradient(closest-side, rgba(24,24,27,${OPACIDAD_SOMBRA}), transparent)`,
           }}
@@ -448,7 +451,7 @@ export function HeroShowcase({ slides }: Props) {
       <div
         aria-live={corriendo ? 'off' : 'polite'}
         aria-atomic="true"
-        className="relative mx-4 mt-1 pt-3 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-primary/40 before:to-transparent sm:mx-auto sm:mt-4 sm:max-w-xl sm:pt-6"
+        className="relative mx-4 mt-0 pt-3 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-primary/40 before:to-transparent sm:mx-auto sm:mt-0 sm:max-w-xl sm:pt-4"
       >
         {/*
           Celular: una sola columna, todo alineado a la izquierda
