@@ -96,14 +96,22 @@
     inset: -6px;
   }
 
-  /* Hover: el botón vuelve a su lugar centrado y tapa la placa por completo */
-  .btn-cart:hover:not(:disabled),
-  .btn-neo:hover:not(:disabled),
+  /* Active: al presionar en cualquier dispositivo (vuelve apenas se suelta) */
   .btn-cart:active:not(:disabled),
   .btn-neo:active:not(:disabled) {
     background-color: var(--cart-bg-hover);
     transform: translate(0, 0);
     box-shadow: none;
+  }
+
+  /* Hover: solo en dispositivos con puntero preciso (evita el :hover pegado en touch) */
+  @media (hover: hover) and (pointer: fine) {
+    .btn-cart:hover:not(:disabled),
+    .btn-neo:hover:not(:disabled) {
+      background-color: var(--cart-bg-hover);
+      transform: translate(0, 0);
+      box-shadow: none;
+    }
   }
 
   .btn-cart:disabled,
