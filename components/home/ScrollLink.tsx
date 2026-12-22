@@ -17,7 +17,7 @@ function easeOutCubic(t: number) {
   return 1 - Math.pow(1 - t, 3)
 }
 
-export function ScrollLink({ href, className, offset = -64, children }: Props) {
+export function ScrollLink({ href, className, offset = 0, children }: Props) {
   function handleClick(e: MouseEvent<HTMLAnchorElement>) {
     if (!href.startsWith('#')) return
 
@@ -26,7 +26,7 @@ export function ScrollLink({ href, className, offset = -64, children }: Props) {
 
     e.preventDefault()
 
-    // Intentar con Lenis si está disponible
+    // Intentar con Lenis si está disponible (Lenis ya descuenta scroll-margin-top)
     const lenis = (window as unknown as { __lenis?: Lenis }).__lenis
     if (lenis) {
       lenis.scrollTo(target, { offset, duration: DURACION_MS / 1000 })
@@ -34,8 +34,9 @@ export function ScrollLink({ href, className, offset = -64, children }: Props) {
     }
 
     // Animación manual con rAF (ignora prefers-reduced-motion del SO)
+    const scrollMargin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0
     const startY = window.scrollY
-    const endY = target.getBoundingClientRect().top + window.scrollY + offset
+    const endY = target.getBoundingClientRect().top + window.scrollY - scrollMargin + offset
     const diff = endY - startY
     let startTime: number | null = null
 
