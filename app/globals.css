@@ -200,3 +200,30 @@
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.5s linear infinite;
 }
+
+/* Parallax nativo en el hilo de composición (evita saltos al frenar el scroll en mobile) */
+@keyframes parallax-shift {
+  from {
+    transform: translate3d(0, calc(var(--parallax-shift, 0%) * -1), 0);
+  }
+  to {
+    transform: translate3d(0, var(--parallax-shift, 0%), 0);
+  }
+}
+
+@supports (animation-timeline: view()) and (view-timeline-name: --x) and (overflow: clip) {
+  .parallax-clip {
+    overflow: clip;
+  }
+
+  .parallax-root {
+    view-timeline-name: --parallax-view;
+    view-timeline-axis: block;
+  }
+
+  .parallax-layer {
+    animation: parallax-shift linear both;
+    animation-timeline: --parallax-view;
+    animation-range: cover 0% cover 100%;
+  }
+}

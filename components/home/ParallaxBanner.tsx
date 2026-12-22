@@ -37,7 +37,7 @@ export function ParallaxBanner({ banner }: Props) {
 
   const seccion = (
     <section
-      className="relative h-[clamp(210px,calc(var(--alto)*0.56),290px)] w-full overflow-hidden bg-zinc-900 sm:h-[calc(var(--alto)*0.75)] md:h-[var(--alto)]"
+      className="parallax-clip relative h-[clamp(210px,calc(var(--alto)*0.56),290px)] w-full overflow-hidden bg-zinc-900 sm:h-[calc(var(--alto)*0.75)] md:h-[var(--alto)]"
       style={{ '--alto': `${altura}px` } as CSSProperties}
     >
       <ParallaxImage src={imagenUrl} intensidad={intensidad} />
