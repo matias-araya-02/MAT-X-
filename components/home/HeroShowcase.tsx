@@ -53,8 +53,8 @@ const VER = {
 const OPACIDAD_PALABRA = 0.08 // palabra gigante de fondo (desde sm)
 const OPACIDAD_PALABRA_MOVIL = 0.12 // palabra gigante de fondo (celular)
 const OPACIDAD_VECINOS = 0.2 // productos que asoman a los costados
-const OPACIDAD_RESPLANDOR = 0.28 // resplandor violeta detrás del producto
-const OPACIDAD_SOMBRA = 0.16 // sombra en el piso
+const OPACIDAD_RESPLANDOR = 0.22 // resplandor violeta detrás del producto
+const OPACIDAD_SOMBRA = 0.08 // sombra en el piso
 
 // ── Arrastre ──────────────────────────────────────────────────────────────
 // Píxeles que hay que mover antes de empezar a arrastrar (menos que eso es un click)
@@ -302,7 +302,7 @@ export function HeroShowcase({ slides }: Props) {
 
       {/* Escenario (3/2 en celular para que entre todo el hero sin cortarse; 16/11 desde sm) */}
       <div
-        className="relative aspect-[3/2] w-full touch-pan-y select-none overflow-hidden [container-type:inline-size] sm:aspect-[16/11]"
+        className="relative aspect-[3/2] w-full touch-pan-y select-none overflow-x-clip [container-type:inline-size] sm:aspect-[16/11]"
         style={{ cursor: n > 1 ? (arrastrando ? 'grabbing' : 'grab') : undefined }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -314,7 +314,7 @@ export function HeroShowcase({ slides }: Props) {
         {/* Resplandor violeta */}
         <div
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-[55%] h-[80%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+          className="pointer-events-none absolute left-1/2 top-[52%] h-[76%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full"
           style={{
             background: `radial-gradient(closest-side, rgba(124,58,237,${OPACIDAD_RESPLANDOR}), transparent)`,
           }}
@@ -361,7 +361,7 @@ export function HeroShowcase({ slides }: Props) {
         {/* Sombra en el piso */}
         <div
           aria-hidden
-          className="pointer-events-none absolute bottom-[5%] left-1/2 h-[7%] w-[58%] -translate-x-1/2 rounded-[50%]"
+          className="pointer-events-none absolute bottom-[6%] left-1/2 h-[5%] w-[48%] -translate-x-1/2 rounded-[50%]"
           style={{
             background: `radial-gradient(closest-side, rgba(24,24,27,${OPACIDAD_SOMBRA}), transparent)`,
           }}
@@ -420,7 +420,7 @@ export function HeroShowcase({ slides }: Props) {
                     priority={i === 0}
                     draggable={false}
                     sizes="(min-width: 1024px) 40vw, 100vw"
-                    className="object-contain drop-shadow-[0_20px_26px_rgba(24,24,27,0.18)]"
+                    className="object-contain drop-shadow-[0_10px_16px_rgba(24,24,27,0.1)]"
                   />
                 </div>
 
