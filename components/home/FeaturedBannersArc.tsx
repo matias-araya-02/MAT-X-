@@ -23,6 +23,10 @@ interface RingPanel {
   item: FeaturedBannerItem
 }
 
+// Tiempo de espera tras soltar el carrusel antes de retomar el loop
+// (se suma al delay de 1.6s del primer paso del loop → ~3.6s en total)
+const AUTOPLAY_REANUDAR_MS = 2000
+
 function modPositivo(n: number, len: number): number {
   return ((n % len) + len) % len
 }
@@ -66,10 +70,12 @@ export function FeaturedBannersArc({ items }: Props) {
   const sizeRef = useRef({ w: 390, h: 330 })
   const reducedMotionRef = useRef(false)
   const pausedRef = useRef(false)
+  const manualPausedRef = useRef(false)
 
   const timelineRef = useRef<gsap.core.Timeline | null>(null)
   const manualTweenRef = useRef<gsap.core.Tween | null>(null)
   const wheelTimerRef = useRef<number | null>(null)
+  const resumeTimerRef = useRef<number | null>(null)
 
   const dragRef = useRef<{
     pointerId: number
@@ -177,10 +183,31 @@ export function FeaturedBannersArc({ items }: Props) {
     timelineRef.current = tl
   }, [aplicarGeometria, ringCount])
 
+  const cancelarReanudacion = useCallback(() => {
+    if (resumeTimerRef.current !== null) {
+      window.clearTimeout(resumeTimerRef.current)
+      resumeTimerRef.current = null
+    }
+  }, [])
+
   const pausarAutoplay = useCallback(() => {
+    cancelarReanudacion()
     pausedRef.current = true
     timelineRef.current?.pause()
-  }, [])
+  }, [cancelarReanudacion])
+
+  const programarReanudacion = useCallback(() => {
+    cancelarReanudacion()
+    if (ringCount <= 1 || reducedMotionRef.current || manualPausedRef.current) return
+
+    resumeTimerRef.current = window.setTimeout(() => {
+      resumeTimerRef.current = null
+      if (reducedMotionRef.current || manualPausedRef.current || dragRef.current) return
+      pausedRef.current = false
+      manualTweenRef.current?.kill()
+      crearTimelineLoop()
+    }, AUTOPLAY_REANUDAR_MS)
+  }, [cancelarReanudacion, crearTimelineLoop, ringCount])
 
   const moverA = useCallback(
     (nuevoTargetS: number, snapFinal = false) => {
@@ -217,16 +244,17 @@ export function FeaturedBannersArc({ items }: Props) {
     const sync = () => {
       reducedMotionRef.current = mq.matches
       if (mq.matches) {
+        cancelarReanudacion()
         timelineRef.current?.kill()
         timelineRef.current = null
-      } else if (!pausedRef.current) {
+      } else if (!pausedRef.current && !manualPausedRef.current) {
         crearTimelineLoop()
       }
     }
     sync()
     mq.addEventListener('change', sync)
     return () => mq.removeEventListener('change', sync)
-  }, [crearTimelineLoop])
+  }, [cancelarReanudacion, crearTimelineLoop])
 
   // Observar tamaño del contenedor y recalcular geometría 3D en resize
   useEffect(() => {
@@ -257,6 +285,7 @@ export function FeaturedBannersArc({ items }: Props) {
       timelineRef.current?.kill()
       manualTweenRef.current?.kill()
       if (wheelTimerRef.current !== null) window.clearTimeout(wheelTimerRef.current)
+      if (resumeTimerRef.current !== null) window.clearTimeout(resumeTimerRef.current)
     }
   }, [aplicarGeometria, crearTimelineLoop])
 
@@ -281,12 +310,13 @@ export function FeaturedBannersArc({ items }: Props) {
       if (wheelTimerRef.current !== null) window.clearTimeout(wheelTimerRef.current)
       wheelTimerRef.current = window.setTimeout(() => {
         moverA(Math.round(targetSRef.current), true)
+        programarReanudacion()
       }, 180)
     }
 
     stage.addEventListener('wheel', onWheel, { passive: false })
     return () => stage.removeEventListener('wheel', onWheel)
-  }, [moverA, pausarAutoplay, ringCount])
+  }, [moverA, pausarAutoplay, programarReanudacion, ringCount])
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if (!e.isPrimary || ringCount <= 1) return
@@ -334,10 +364,12 @@ export function FeaturedBannersArc({ items }: Props) {
 
       // Si tocó una tarjeta lateral que asoma, la centra
       moverA(Math.round(targetSRef.current) + (relX > 0 ? 1 : -1), true)
+      programarReanudacion()
       return
     }
 
     moverA(Math.round(targetSRef.current), true)
+    programarReanudacion()
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
@@ -347,16 +379,21 @@ export function FeaturedBannersArc({ items }: Props) {
       e.preventDefault()
       pausarAutoplay()
       moverA(Math.round(targetSRef.current) + 1, true)
+      programarReanudacion()
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault()
       pausarAutoplay()
       moverA(Math.round(targetSRef.current) - 1, true)
+      programarReanudacion()
     } else if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault()
-      if (pausedRef.current) {
+      if (pausedRef.current || manualPausedRef.current) {
+        manualPausedRef.current = false
         pausedRef.current = false
+        cancelarReanudacion()
         crearTimelineLoop()
       } else {
+        manualPausedRef.current = true
         pausarAutoplay()
       }
     }
@@ -370,6 +407,7 @@ export function FeaturedBannersArc({ items }: Props) {
     if (delta > total / 2) delta -= total
     if (delta < -total / 2) delta += total
     moverA(Math.round(targetSRef.current) + delta, true)
+    programarReanudacion()
   }
 
   if (total === 0) return null
