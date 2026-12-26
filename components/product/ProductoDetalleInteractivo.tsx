@@ -405,14 +405,14 @@ export function ProductoDetalleInteractivo({
                               }
                               aria-label={`${op.nombre}: ${val}${sinStockTotal ? ' (sin stock)' : ''}`}
                               aria-pressed={estaSeleccionado}
-                              className={`relative h-9 w-9 rounded-full transition-all flex items-center justify-center disabled:opacity-35 disabled:cursor-not-allowed ${
+                              className={`relative h-9 w-9 transition-all flex items-center justify-center disabled:opacity-35 disabled:cursor-not-allowed ${
                                 estaSeleccionado
                                   ? 'ring-2 ring-primary ring-offset-2'
                                   : 'hover:ring-2 hover:ring-primary/40 hover:ring-offset-1'
                               }`}
                             >
                               <span
-                                className={`h-full w-full rounded-full border ${
+                                className={`h-full w-full border ${
                                   claro ? 'border-zinc-400' : 'border-black/15'
                                 } ${noDisponibleConActual ? 'opacity-50' : ''}`}
                                 style={{ backgroundColor: hex }}

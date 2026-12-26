@@ -528,7 +528,7 @@ export function VariantesSection({
                       >
                         {op.tipo === 'color' && (
                           <label
-                            className={`relative h-3.5 w-3.5 rounded-full cursor-pointer shrink-0 border ${
+                            className={`relative h-3.5 w-3.5 cursor-pointer shrink-0 border ${
                               esColorClaro(val.hex ?? '#000000')
                                 ? 'border-zinc-400'
                                 : 'border-black/15'
@@ -852,7 +852,7 @@ export function VariantesSection({
                               >
                                 {hex && (
                                   <span
-                                    className={`h-2.5 w-2.5 rounded-full shrink-0 border ${
+                                    className={`h-2.5 w-2.5 shrink-0 border ${
                                       esColorClaro(hex)
                                         ? 'border-zinc-400'
                                         : 'border-black/15'

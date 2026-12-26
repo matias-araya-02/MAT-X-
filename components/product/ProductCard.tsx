@@ -93,7 +93,7 @@ export function ProductCard({ producto, descuentoTransferencia = 0 }: Props) {
                 <span
                   key={color.valor}
                   title={color.valor}
-                  className={`h-3 w-3 sm:h-3.5 sm:w-3.5 rounded-full shrink-0 border ${
+                  className={`h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 border ${
                     esColorClaro(color.hex) ? 'border-zinc-400' : 'border-black/15'
                   }`}
                   style={{ backgroundColor: color.hex }}
