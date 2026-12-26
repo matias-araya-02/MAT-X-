@@ -1,12 +1,9 @@
 import Link from 'next/link'
 import { calcularPrecioFinal } from '@/lib/pricing'
-import { esColorClaro, extraerColoresCard } from '@/lib/variantes'
 import type { Producto, Categoria, Marca, Imagen, Variante } from '@prisma/client'
 import { CardAddToCartButton } from './CardAddToCartButton'
 import { FavoritoButton } from './FavoritoButton'
 import { CardImages } from './CardImages'
-
-const MAX_COLORES_CARD = 6
 
 type ProductoCard = Producto & {
   categoria: Pick<Categoria, 'nombre' | 'slug'>
@@ -35,11 +32,6 @@ export function ProductCard({ producto, descuentoTransferencia = 0 }: Props) {
     ? producto.variantes.reduce((acc, v) => acc + v.stock, 0)
     : producto.stock
   const sinStock = stockTotal === 0
-
-  // Puntitos de color (si el producto tiene alguna opción de tipo "color")
-  const colores = extraerColoresCard(producto.opcionesVariante)
-  const coloresVisibles = colores.slice(0, MAX_COLORES_CARD)
-  const coloresExtra = colores.length - coloresVisibles.length
 
   return (
     <div className="product-card group relative flex h-full w-full flex-col bg-white">
@@ -82,30 +74,6 @@ export function ProductCard({ producto, descuentoTransferencia = 0 }: Props) {
           <h3 className="text-[13px] font-semibold leading-tight sm:text-base">
             {producto.nombre}
           </h3>
-
-          {/* Puntitos de color */}
-          {coloresVisibles.length > 0 && (
-            <div
-              className="flex flex-wrap items-center gap-1.5"
-              aria-label={`Colores disponibles: ${colores.map((c) => c.valor).join(', ')}`}
-            >
-              {coloresVisibles.map((color) => (
-                <span
-                  key={color.valor}
-                  title={color.valor}
-                  className={`h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 border ${
-                    esColorClaro(color.hex) ? 'border-zinc-400' : 'border-black/15'
-                  }`}
-                  style={{ backgroundColor: color.hex }}
-                />
-              ))}
-              {coloresExtra > 0 && (
-                <span className="font-mono text-[10px] leading-none text-muted">
-                  +{coloresExtra}
-                </span>
-              )}
-            </div>
-          )}
 
           {/* Precio principal + transferencia */}
           <div>
