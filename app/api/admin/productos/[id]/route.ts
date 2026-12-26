@@ -4,36 +4,8 @@ import { getServerSession } from 'next-auth'
 import { Prisma } from '@prisma/client'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { prisma } from '@/lib/prisma'
-import { z } from 'zod'
-
-const VarianteSchema = z.object({
-  id: z.string().optional(), // si tiene id, se actualiza; si no, se crea
-  nombre: z.string().min(1),
-  precio: z.number().int().positive().optional().nullable(),
-  stock: z.number().int().min(0),
-})
-
-const EspecificacionSchema = z.object({
-  grupo: z.string().trim().max(100).optional(),
-  label: z.string().trim().min(1).max(100),
-  value: z.string().trim().min(1).max(300),
-})
-
-const UpdateProductoSchema = z.object({
-  nombre: z.string().min(2).max(200),
-  slug: z.string().min(2).max(200),
-  marcaId: z.string().optional().nullable(),
-  sku: z.string().max(50).optional().nullable(),
-  descripcion: z.string().max(5000).optional().nullable(),
-  especificaciones: z.array(EspecificacionSchema).max(40).optional().nullable(),
-  precio: z.number().int().positive(),
-  descuento: z.number().int().min(0).max(100).optional().nullable(),
-  stock: z.number().int().min(0),
-  activo: z.boolean(),
-  destacado: z.boolean(),
-  categoriaId: z.string().min(1),
-  variantes: z.array(VarianteSchema).optional(),
-})
+import { productoAdminSchema } from '@/lib/validations'
+import { parsearOpcionesVariante } from '@/lib/variantes'
 
 export async function PATCH(
   req: NextRequest,
@@ -62,7 +34,7 @@ export async function PATCH(
 
   // Edición completa
   try {
-    const parsed = UpdateProductoSchema.safeParse(body)
+    const parsed = productoAdminSchema.safeParse(body)
     if (!parsed.success) {
       return NextResponse.json(
         { error: 'Datos inválidos', details: parsed.error.flatten() },
@@ -70,7 +42,7 @@ export async function PATCH(
       )
     }
 
-    const { variantes, ...productoData } = parsed.data
+    const { variantes, opcionesVariante, ...productoData } = parsed.data
 
     // Verificar slug único (excluyendo el producto actual)
     const existingSlug = await prisma.producto.findFirst({
@@ -78,6 +50,16 @@ export async function PATCH(
     })
     if (existingSlug) {
       return NextResponse.json({ error: 'Ya existe otro producto con ese slug' }, { status: 409 })
+    }
+
+    // Verificar que el SKU no choque con otro producto
+    if (productoData.sku) {
+      const existingSku = await prisma.producto.findFirst({
+        where: { sku: productoData.sku, NOT: { id } },
+      })
+      if (existingSku) {
+        return NextResponse.json({ error: 'Ya existe otro producto con ese SKU' }, { status: 409 })
+      }
     }
 
     // Verificar que la marca exista (si se eligió una)
@@ -88,40 +70,112 @@ export async function PATCH(
       }
     }
 
-    // Actualizar producto
-    await prisma.producto.update({
-      where: { id },
-      data: {
-        ...productoData,
-        sku: productoData.sku || null,
-        marcaId: productoData.marcaId || null,
-        descripcion: productoData.descripcion || null,
-        especificaciones:
-          productoData.especificaciones && productoData.especificaciones.length > 0
-            ? productoData.especificaciones
-            : Prisma.JsonNull,
-        descuento: productoData.descuento || null,
-      },
-    })
-
-    // Actualizar variantes: borrar las actuales y recrear
-    if (variantes !== undefined) {
-      await prisma.variante.deleteMany({ where: { productoId: id } })
-      if (variantes.length > 0) {
-        await prisma.variante.createMany({
-          data: variantes.map((v) => ({
-            nombre: v.nombre,
-            precio: v.precio ?? null,
-            stock: v.stock,
-            productoId: id,
-          })),
-        })
+    // Verificar que las imágenes asociadas a variantes pertenezcan a este producto
+    if (variantes && variantes.some((v) => v.imagenId)) {
+      const imagenesProducto = await prisma.imagen.findMany({
+        where: { productoId: id },
+        select: { id: true },
+      })
+      const validImagenIds = new Set(imagenesProducto.map((img) => img.id))
+      for (const v of variantes) {
+        if (v.imagenId && !validImagenIds.has(v.imagenId)) {
+          return NextResponse.json(
+            { error: 'Una de las imágenes vinculadas no pertenece a este producto' },
+            { status: 400 }
+          )
+        }
       }
     }
 
+    const opcionesLimpias =
+      opcionesVariante !== undefined ? parsearOpcionesVariante(opcionesVariante) : undefined
+
+    await prisma.$transaction(async (tx) => {
+      // Actualizar datos del producto
+      await tx.producto.update({
+        where: { id },
+        data: {
+          ...productoData,
+          sku: productoData.sku || null,
+          marcaId: productoData.marcaId || null,
+          descripcion: productoData.descripcion || null,
+          especificaciones:
+            productoData.especificaciones && productoData.especificaciones.length > 0
+              ? productoData.especificaciones
+              : Prisma.JsonNull,
+          ...(opcionesLimpias !== undefined && {
+            opcionesVariante:
+              opcionesLimpias.length > 0
+                ? (opcionesLimpias as unknown as Prisma.InputJsonValue)
+                : Prisma.JsonNull,
+          }),
+          descuento: productoData.descuento || null,
+        },
+      })
+
+      // Sincronizar variantes preservando el id de las existentes
+      if (variantes !== undefined) {
+        const existentes = await tx.variante.findMany({
+          where: { productoId: id },
+          select: { id: true },
+        })
+        const idsExistentes = new Set(existentes.map((e) => e.id))
+        const idsConservar = new Set<string>()
+
+        for (let i = 0; i < variantes.length; i++) {
+          const v = variantes[i]
+          const data = {
+            nombre: v.nombre,
+            precio: v.precio ?? null,
+            stock: v.stock,
+            orden: v.orden ?? i,
+            atributos:
+              v.atributos && Object.keys(v.atributos).length > 0
+                ? (v.atributos as Prisma.InputJsonValue)
+                : Prisma.JsonNull,
+            imagenId: v.imagenId ?? null,
+          }
+
+          if (v.id && idsExistentes.has(v.id)) {
+            idsConservar.add(v.id)
+            await tx.variante.update({
+              where: { id: v.id },
+              data,
+            })
+          } else {
+            const creada = await tx.variante.create({
+              data: {
+                ...data,
+                productoId: id,
+              },
+              select: { id: true },
+            })
+            idsConservar.add(creada.id)
+          }
+        }
+
+        const idsEliminar = existentes
+          .map((e) => e.id)
+          .filter((existingId) => !idsConservar.has(existingId))
+
+        if (idsEliminar.length > 0) {
+          await tx.variante.deleteMany({
+            where: {
+              productoId: id,
+              id: { in: idsEliminar },
+            },
+          })
+        }
+      }
+    })
+
     const productoFinal = await prisma.producto.findUnique({
       where: { id },
-      include: { variantes: true, categoria: true },
+      include: {
+        variantes: { orderBy: [{ orden: 'asc' }, { nombre: 'asc' }] },
+        imagenes: { orderBy: { orden: 'asc' } },
+        categoria: true,
+      },
     })
 
     revalidatePath('/')
@@ -145,7 +199,11 @@ export async function GET(
   const { id } = await params
   const producto = await prisma.producto.findUnique({
     where: { id },
-    include: { variantes: true, categoria: true, imagenes: true },
+    include: {
+      variantes: { orderBy: [{ orden: 'asc' }, { nombre: 'asc' }] },
+      categoria: true,
+      imagenes: { orderBy: { orden: 'asc' } },
+    },
   })
 
   if (!producto) return NextResponse.json({ error: 'No encontrado' }, { status: 404 })

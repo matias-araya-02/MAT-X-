@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
-import { ProductoForm } from '@/components/admin/ProductoForm'
-import { ImageUploadSection } from '@/components/admin/ImageUploadSection'
+import { EditarProductoClient } from '@/components/admin/EditarProductoClient'
+import { parsearAtributosVariante, parsearOpcionesVariante } from '@/lib/variantes'
 
 export const metadata: Metadata = { title: 'Editar Producto | Admin MAT-X' }
 
@@ -16,7 +16,10 @@ export default async function EditarProductoPage({ params }: Props) {
   const [producto, categorias, marcas] = await Promise.all([
     prisma.producto.findUnique({
       where: { id },
-      include: { variantes: true, imagenes: { orderBy: { orden: 'asc' } } },
+      include: {
+        variantes: { orderBy: [{ orden: 'asc' }, { nombre: 'asc' }] },
+        imagenes: { orderBy: { orden: 'asc' } },
+      },
     }),
     prisma.categoria.findMany({
       orderBy: { orden: 'asc' },
@@ -40,17 +43,21 @@ export default async function EditarProductoPage({ params }: Props) {
     especificaciones: Array.isArray(producto.especificaciones)
       ? (producto.especificaciones as Array<{ grupo?: string; label: string; value: string }>)
       : [],
+    opcionesVariante: parsearOpcionesVariante(producto.opcionesVariante),
     precio: producto.precio,
     descuento: producto.descuento ?? 0,
     stock: producto.stock,
     activo: producto.activo,
     destacado: producto.destacado,
     categoriaId: producto.categoriaId,
-    variantes: producto.variantes.map((v) => ({
+    variantes: producto.variantes.map((v, idx) => ({
       id: v.id,
       nombre: v.nombre,
       precio: v.precio,
       stock: v.stock,
+      orden: v.orden ?? idx,
+      atributos: parsearAtributosVariante(v.atributos),
+      imagenId: v.imagenId ?? null,
     })),
   }
 
@@ -60,23 +67,19 @@ export default async function EditarProductoPage({ params }: Props) {
         Editar: {producto.nombre}
       </h1>
 
-      {/* Imágenes */}
-      <div className="mb-8">
-        <ImageUploadSection
-          productoId={producto.id}
-          imagenesIniciales={producto.imagenes.map((img) => ({
-            id: img.id,
-            url: img.url,
-            publicId: img.publicId,
-            alt: img.alt ?? '',
-            orden: img.orden,
-            escala: img.escala,
-          }))}
-        />
-      </div>
-
-      {/* Formulario de datos */}
-      <ProductoForm categorias={categorias} marcas={marcas} producto={productoData} />
+      <EditarProductoClient
+        categorias={categorias}
+        marcas={marcas}
+        producto={productoData}
+        imagenesIniciales={producto.imagenes.map((img) => ({
+          id: img.id,
+          url: img.url,
+          publicId: img.publicId,
+          alt: img.alt ?? '',
+          orden: img.orden,
+          escala: img.escala,
+        }))}
+      />
     </div>
   )
 }

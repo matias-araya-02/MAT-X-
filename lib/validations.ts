@@ -57,6 +57,55 @@ export const categoriaSchema = z
     message: 'La imagen es inválida',
   })
 
+export const opcionVarianteValorSchema = z.object({
+  valor: z.string().trim().min(1).max(60),
+  hex: z
+    .string()
+    .trim()
+    .regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, 'Color hex inválido')
+    .optional()
+    .nullable(),
+})
+
+export const opcionVarianteSchema = z.object({
+  nombre: z.string().trim().min(1).max(60),
+  tipo: z.enum(['texto', 'color']),
+  valores: z.array(opcionVarianteValorSchema).min(1).max(40),
+})
+
+export const varianteAdminSchema = z.object({
+  id: z.string().min(1).optional(),
+  nombre: z.string().trim().min(1).max(160),
+  precio: z.number().int().positive().optional().nullable(),
+  stock: z.number().int().min(0),
+  orden: z.number().int().min(0).optional(),
+  atributos: z.record(z.string(), z.string()).optional().nullable(),
+  imagenId: z.string().min(1).optional().nullable(),
+})
+
+export const especificacionSchema = z.object({
+  grupo: z.string().trim().max(100).optional(),
+  label: z.string().trim().min(1).max(100),
+  value: z.string().trim().min(1).max(300),
+})
+
+export const productoAdminSchema = z.object({
+  nombre: z.string().min(2).max(200),
+  slug: z.string().min(2).max(200),
+  marcaId: z.string().optional().nullable(),
+  sku: z.string().max(50).optional().nullable(),
+  descripcion: z.string().max(5000).optional().nullable(),
+  especificaciones: z.array(especificacionSchema).max(40).optional().nullable(),
+  opcionesVariante: z.array(opcionVarianteSchema).max(6).optional().nullable(),
+  precio: z.number().int().positive(),
+  descuento: z.number().int().min(0).max(100).optional().nullable(),
+  stock: z.number().int().min(0),
+  activo: z.boolean(),
+  destacado: z.boolean(),
+  categoriaId: z.string().min(1),
+  variantes: z.array(varianteAdminSchema).optional(),
+})
+
 export const bannerParallaxSchema = z
   .object({
     activo: z.boolean(),

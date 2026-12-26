@@ -8,6 +8,7 @@ import type { Imagen } from '@prisma/client'
 interface Props {
   imagenes: Imagen[]
   nombre: string
+  imagenTarget?: { id: string; seq: number } | null
 }
 
 // Nivel de zoom al pasar el cursor (2 = el doble)
@@ -16,12 +17,22 @@ const ZOOM = 2
 // Distancia mínima (px) para que un deslizamiento con el dedo cambie de imagen
 const UMBRAL_SWIPE = 50
 
-export function Gallery({ imagenes, nombre }: Props) {
+export function Gallery({ imagenes, nombre, imagenTarget }: Props) {
   // "previa" se guarda para saber qué imágenes pueden animarse y cuáles deben "saltar" sin animación
   const [pos, setPos] = useState({ activa: 0, previa: 0 })
+  const [ultimoTargetSeq, setUltimoTargetSeq] = useState(imagenTarget?.seq ?? 0)
   const [zoom, setZoom] = useState({ activo: false, x: 50, y: 50 })
   const touchInicioX = useRef<number | null>(null)
   const touchDeltaX = useRef(0)
+
+  // Ajustar slide cuando cambia la variante seleccionada (patrón oficial sin useEffect)
+  if (imagenTarget && imagenTarget.seq !== ultimoTargetSeq) {
+    setUltimoTargetSeq(imagenTarget.seq)
+    const idx = imagenes.findIndex((img) => img.id === imagenTarget.id)
+    if (idx !== -1 && idx !== pos.activa) {
+      setPos({ activa: idx, previa: pos.activa })
+    }
+  }
 
   if (imagenes.length === 0) {
     return (

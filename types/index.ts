@@ -16,7 +16,7 @@ export type ProductoCard = Producto & {
   categoria: Pick<Categoria, 'nombre' | 'slug'>
   marca: Pick<Marca, 'nombre' | 'slug'> | null
   imagenes: Pick<Imagen, 'url' | 'alt'>[]
-  variantes: Pick<Variante, 'id' | 'nombre' | 'precio' | 'stock'>[]
+  variantes: Pick<Variante, 'id' | 'nombre' | 'precio' | 'stock' | 'orden' | 'imagenId'>[]
 }
 
 // ─── Pedido ─────────────────────────────────────────────────────────────────

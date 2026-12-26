@@ -2,10 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
-import { Gallery } from '@/components/product/Gallery'
 import { ProductCard } from '@/components/product/ProductCard'
-import { calcularPrecioFinal } from '@/lib/pricing'
-import { AddToCartButton } from '@/components/product/AddToCartButton'
+import { ProductoDetalleInteractivo } from '@/components/product/ProductoDetalleInteractivo'
 import { FavoritoButton } from '@/components/product/FavoritoButton'
 import {
   MAPA_ICONOS_BENEFICIO,
@@ -52,7 +50,7 @@ async function getProducto(slug: string) {
       categoria: { select: { nombre: true, slug: true } },
       marca: { select: { nombre: true, slug: true } },
       imagenes: { orderBy: { orden: 'asc' } },
-      variantes: { orderBy: { nombre: 'asc' } },
+      variantes: { orderBy: [{ orden: 'asc' }, { nombre: 'asc' }] },
     },
   })
 }
@@ -106,19 +104,6 @@ export default async function ProductoDetallePage({ params }: Props) {
     getConfig(),
   ])
 
-  const precioFinal = calcularPrecioFinal(producto.precio, producto.descuento)
-  const tieneDescuento = producto.descuento && producto.descuento > 0
-  const tieneVariantes = producto.variantes.length > 0
-
-  const stockTotal = tieneVariantes
-    ? producto.variantes.reduce((acc, v) => acc + v.stock, 0)
-    : producto.stock
-
-  // Precio de transferencia
-  const precioTransferencia = descuentoTransferencia > 0
-    ? Math.round(precioFinal * (1 - descuentoTransferencia / 100))
-    : null
-
   // Link del breadcrumb: categoría + marca (se codifica solo)
   const marcaHref = producto.marca
     ? `/productos?${new URLSearchParams({
@@ -150,94 +135,44 @@ export default async function ProductoDetallePage({ params }: Props) {
         <span className="text-text">{producto.nombre}</span>
       </nav>
 
-      <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2 md:gap-12">
-        {/* Galería */}
-        <Gallery imagenes={producto.imagenes} nombre={producto.nombre} />
+      <ProductoDetalleInteractivo
+        producto={producto}
+        descuentoTransferencia={descuentoTransferencia}
+        headerSlot={
+          <div className="flex flex-col items-start gap-3">
+            <span className="card-label w-fit !px-2.5 !py-1 !text-[11px] leading-none">
+              {producto.categoria.nombre}
+            </span>
 
-        {/* Info */}
-        <div className="space-y-6">
-          <div className="flex flex-col gap-5">
-            {/* Categoría, marca, nombre y SKU */}
-            <div className="flex flex-col items-start gap-3">
-              <span className="card-label w-fit !px-2.5 !py-1 !text-[11px] leading-none">
-                {producto.categoria.nombre}
-              </span>
+            <div className="flex flex-col items-start gap-2">
+              {producto.marca && (
+                <Link
+                  href={`/productos?marca=${producto.marca.slug}`}
+                  className="w-fit text-sm font-bold uppercase leading-none tracking-wider text-primary hover:underline md:text-base"
+                >
+                  {producto.marca.nombre}
+                </Link>
+              )}
 
-              <div className="flex flex-col items-start gap-2">
-                {producto.marca && (
-                  <Link
-                    href={`/productos?marca=${producto.marca.slug}`}
-                    className="w-fit text-sm font-bold uppercase leading-none tracking-wider text-primary hover:underline md:text-base"
-                  >
-                    {producto.marca.nombre}
-                  </Link>
-                )}
+              <h1 className="text-2xl font-bold uppercase leading-none sm:text-3xl md:text-4xl">
+                {producto.nombre}
+              </h1>
 
-                <h1 className="text-2xl font-bold uppercase leading-none sm:text-3xl md:text-4xl">
-                  {producto.nombre}
-                </h1>
-
-                {producto.sku && (
-                  <p className="font-mono text-xs text-muted leading-none">SKU: {producto.sku}</p>
-                )}
-              </div>
-            </div>
-
-            {/* Precio */}
-            <div>
-              <div className="flex flex-wrap items-baseline gap-3">
-                <span className="font-sans text-3xl font-bold leading-none text-text md:text-4xl">
-                  ${precioFinal.toLocaleString('es-AR')}
-                </span>
-                {tieneDescuento && (
-                  <>
-                    <span className="font-mono text-base text-muted line-through md:text-lg">
-                      ${producto.precio.toLocaleString('es-AR')}
-                    </span>
-                    <span className="badge-discount">-{producto.descuento}%</span>
-                  </>
-                )}
-              </div>
-              {precioTransferencia && (
-                <p className="mt-3 flex w-fit max-w-full items-baseline gap-2 bg-green-50 px-2.5 py-1.5 text-sm font-medium leading-snug text-green-700 md:text-base">
-                  <span className="font-bold leading-none text-primary" aria-hidden="true">
-                    ↳
-                  </span>
-                  <span>${precioTransferencia.toLocaleString('es-AR')} con transferencia</span>
-                </p>
+              {producto.sku && (
+                <p className="font-mono text-xs text-muted leading-none">SKU: {producto.sku}</p>
               )}
             </div>
           </div>
-
-          {/* Stock */}
-          <p className="flex items-center gap-2 text-sm font-medium">
-            <span
-              aria-hidden
-              className={`h-2 w-2 shrink-0 ${stockTotal > 0 ? 'bg-green-500' : 'bg-red-500'}`}
-            />
-            <span className={stockTotal > 0 ? 'text-muted' : 'text-red-500'}>
-              {stockTotal === 0
-                ? 'Sin stock'
-                : stockTotal === 1
-                  ? '¡Último disponible!'
-                  : 'En stock'}
-            </span>
-          </p>
-
-          {/* Selector variante + botón carrito + favoritos */}
-          <AddToCartButton
-            producto={producto}
-            accionExtra={
-              <FavoritoButton
-                productoId={producto.id}
-                nombre={producto.nombre}
-                variante="detalle"
-              />
-            }
+        }
+        accionExtra={
+          <FavoritoButton
+            productoId={producto.id}
+            nombre={producto.nombre}
+            variante="detalle"
           />
-
-          {/* Info envío / beneficios */}
-          {beneficios.length > 0 && (
+        }
+        beneficiosSlot={
+          beneficios.length > 0 ? (
             <div className="space-y-3 border border-primary/20 p-4">
               {beneficios.map((b, i) => {
                 const Icono = MAPA_ICONOS_BENEFICIO[b.icono]
@@ -249,9 +184,9 @@ export default async function ProductoDetallePage({ params }: Props) {
                 )
               })}
             </div>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       {/* Descripción y Especificaciones (ancho completo) */}
       {(() => {

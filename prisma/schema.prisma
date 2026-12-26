@@ -43,9 +43,10 @@ model Producto {
   marca       Marca?     @relation(fields: [marcaId], references: [id], onDelete: Restrict)
   marcaId     String?
   sku         String?    @unique
-  descripcion String?
+  descripcion      String?
   especificaciones Json?
-  precio      Int
+  opcionesVariante Json?
+  precio           Int
   descuento   Int?
   stock       Int        @default(0)
   activo      Boolean    @default(true)
@@ -67,23 +68,29 @@ model Producto {
 model Variante {
   id         String   @id @default(cuid())
   nombre     String
+  atributos  Json?
   precio     Int?
   stock      Int      @default(0)
+  orden      Int      @default(0)
+  imagen     Imagen?  @relation(fields: [imagenId], references: [id], onDelete: SetNull)
+  imagenId   String?
   producto   Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
   productoId String
 
   @@index([productoId])
+  @@index([imagenId])
 }
 
 model Imagen {
-  id         String   @id @default(cuid())
+  id         String     @id @default(cuid())
   url        String
   publicId   String
   alt        String?
-  orden      Int      @default(0)
-  escala     Int      @default(100)
-  producto   Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  orden      Int        @default(0)
+  escala     Int        @default(100)
+  producto   Producto   @relation(fields: [productoId], references: [id], onDelete: Cascade)
   productoId String
+  variantes  Variante[]
 
   @@index([productoId])
 }

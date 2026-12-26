@@ -5,13 +5,12 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { AlertTriangle, Bold, Camera, Check, List, X } from 'lucide-react'
 import { htmlAPasteDescripcion, normalizarTextoPlanoPegado } from '@/lib/descripcion'
-
-interface Variante {
-  id?: string
-  nombre: string
-  precio: number | null
-  stock: number
-}
+import type { OpcionVariante } from '@/lib/variantes'
+import {
+  VariantesSection,
+  type ImagenProductoAdmin,
+  type VarianteFormItem,
+} from './VariantesSection'
 
 interface Especificacion {
   grupo?: string
@@ -58,7 +57,7 @@ interface Marca {
   nombre: string
 }
 
-interface ProductoData {
+export interface ProductoFormData {
   id?: string
   nombre: string
   slug: string
@@ -66,13 +65,14 @@ interface ProductoData {
   sku: string
   descripcion: string
   especificaciones?: Especificacion[]
+  opcionesVariante?: OpcionVariante[]
   precio: number
   descuento: number
   stock: number
   activo: boolean
   destacado: boolean
   categoriaId: string
-  variantes: Variante[]
+  variantes: VarianteFormItem[]
 }
 
 // Imagen elegida en "Nuevo producto", todavía sin subir
@@ -87,7 +87,8 @@ interface ImagenPendiente {
 interface Props {
   categorias: Categoria[]
   marcas: Marca[]
-  producto?: ProductoData
+  producto?: ProductoFormData
+  imagenesProducto?: ImagenProductoAdmin[]
 }
 
 const MAX_BYTES = 5 * 1024 * 1024
@@ -102,17 +103,23 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
-export function ProductoForm({ categorias, marcas, producto }: Props) {
+export function ProductoForm({
+  categorias,
+  marcas,
+  producto,
+  imagenesProducto = [],
+}: Props) {
   const router = useRouter()
   const isEditing = !!producto?.id
 
-  const [form, setForm] = useState<ProductoData>({
+  const [form, setForm] = useState<ProductoFormData>({
     nombre: producto?.nombre ?? '',
     slug: producto?.slug ?? '',
     marcaId: producto?.marcaId ?? '',
     sku: producto?.sku ?? '',
     descripcion: producto?.descripcion ?? '',
     especificaciones: producto?.especificaciones ?? [],
+    opcionesVariante: producto?.opcionesVariante ?? [],
     precio: producto?.precio ?? 0,
     descuento: producto?.descuento ?? 0,
     stock: producto?.stock ?? 0,
@@ -147,7 +154,7 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
     return () => pendientesRef.current.forEach((p) => URL.revokeObjectURL(p.preview))
   }, [])
 
-  function updateField<K extends keyof ProductoData>(key: K, value: ProductoData[K]) {
+  function updateField<K extends keyof ProductoFormData>(key: K, value: ProductoFormData[K]) {
     setForm((f) => {
       const updated = { ...f, [key]: value }
       if (key === 'nombre' && autoSlug) {
@@ -228,25 +235,15 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
     )
   }
 
-  // Variantes
-  function addVariante() {
+  // Variantes y opciones
+  function handleVariantesChange(
+    nuevasOpciones: OpcionVariante[],
+    nuevasVariantes: VarianteFormItem[]
+  ) {
     setForm((f) => ({
       ...f,
-      variantes: [...f.variantes, { nombre: '', precio: null, stock: 0 }],
-    }))
-  }
-
-  function updateVariante(index: number, field: keyof Variante, value: string | number | null) {
-    setForm((f) => ({
-      ...f,
-      variantes: f.variantes.map((v, i) => (i === index ? { ...v, [field]: value } : v)),
-    }))
-  }
-
-  function removeVariante(index: number) {
-    setForm((f) => ({
-      ...f,
-      variantes: f.variantes.filter((_, i) => i !== index),
+      opcionesVariante: nuevasOpciones,
+      variantes: nuevasVariantes,
     }))
   }
 
@@ -340,6 +337,31 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
     setError(null)
 
     try {
+      const opcionesLimpias = (form.opcionesVariante ?? [])
+        .filter((op) => op.nombre.trim() && op.valores.length > 0)
+        .map((op) => ({
+          nombre: op.nombre.trim(),
+          tipo: op.tipo,
+          valores: op.valores.map((v) => ({
+            valor: v.valor.trim(),
+            ...(op.tipo === 'color' && v.hex ? { hex: v.hex } : {}),
+          })),
+        }))
+
+      const idsImagenValidos = new Set(imagenesProducto.map((img) => img.id))
+      const variantesLimpias = form.variantes.map((v, idx) => ({
+        ...(v.id ? { id: v.id } : {}),
+        nombre: v.nombre.trim(),
+        precio: v.precio ?? null,
+        stock: v.stock,
+        orden: idx,
+        atributos: v.atributos && Object.keys(v.atributos).length > 0 ? v.atributos : null,
+        imagenId:
+          isEditing && v.imagenId && idsImagenValidos.has(v.imagenId)
+            ? v.imagenId
+            : null,
+      }))
+
       // ── Edición: igual que antes (las imágenes se manejan aparte) ──
       if (isEditing) {
         const specsLimpias = aplanarGrupos(gruposSpecs)
@@ -350,8 +372,9 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
           sku: form.sku || null,
           descripcion: form.descripcion || null,
           especificaciones: specsLimpias,
+          opcionesVariante: opcionesLimpias,
           descuento: form.descuento || null,
-          variantes: form.variantes.length > 0 ? form.variantes : [],
+          variantes: variantesLimpias,
         }
 
         const res = await fetch(`/api/admin/productos/${producto!.id}`, {
@@ -393,8 +416,9 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
           sku: form.sku || null,
           descripcion: form.descripcion || null,
           especificaciones: specsLimpias,
+          opcionesVariante: opcionesLimpias,
           descuento: form.descuento || null,
-          variantes: form.variantes.length > 0 ? form.variantes : [],
+          variantes: variantesLimpias,
         }
 
         const res = await fetch('/api/admin/productos', {
@@ -802,73 +826,13 @@ export function ProductoForm({ categorias, marcas, producto }: Props) {
       </div>
 
       {/* Variantes */}
-      <div className="border border-primary/20 p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="font-heading font-bold text-sm uppercase tracking-wider">
-            Variantes {form.variantes.length > 0 && `(${form.variantes.length})`}
-          </h3>
-          <button
-            type="button"
-            onClick={addVariante}
-            className="font-mono text-xs text-primary hover:underline"
-          >
-            + Agregar variante
-          </button>
-        </div>
-
-        {form.variantes.length === 0 ? (
-          <p className="font-mono text-xs text-muted">
-            Sin variantes. Se usa el precio y stock base del producto.
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {form.variantes.map((v, i) => (
-              <div key={i} className="grid grid-cols-[1fr_100px_80px_auto] gap-2 items-end">
-                <div>
-                  <label className="block font-mono text-xs text-muted mb-1">Nombre</label>
-                  <input
-                    type="text"
-                    value={v.nombre}
-                    onChange={(e) => updateVariante(i, 'nombre', e.target.value)}
-                    required
-                    className="w-full bg-background border border-primary/30 px-2 py-1.5 font-mono text-sm focus:outline-none focus:border-primary"
-                    placeholder="Switch Rojo"
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-xs text-muted mb-1">Precio</label>
-                  <input
-                    type="number"
-                    value={v.precio ?? ''}
-                    onChange={(e) => updateVariante(i, 'precio', e.target.value ? parseInt(e.target.value) : null)}
-                    className="w-full bg-background border border-primary/30 px-2 py-1.5 font-mono text-sm focus:outline-none focus:border-primary"
-                    placeholder="Base"
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-xs text-muted mb-1">Stock</label>
-                  <input
-                    type="number"
-                    value={v.stock}
-                    onChange={(e) => updateVariante(i, 'stock', parseInt(e.target.value) || 0)}
-                    min={0}
-                    className="w-full bg-background border border-primary/30 px-2 py-1.5 font-mono text-sm focus:outline-none focus:border-primary"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => removeVariante(i)}
-                  className="text-red-400 hover:text-red-600 pb-2"
-                  title="Eliminar variante"
-                  aria-label="Eliminar variante"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <VariantesSection
+        opciones={form.opcionesVariante ?? []}
+        variantes={form.variantes}
+        imagenes={imagenesProducto}
+        isEditing={isEditing}
+        onChange={handleVariantesChange}
+      />
 
       {/* Especificaciones */}
       <div className="border border-primary/20 p-4">

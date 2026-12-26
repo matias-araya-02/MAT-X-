@@ -1,37 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { getServerSession } from 'next-auth'
+import { Prisma } from '@prisma/client'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { prisma } from '@/lib/prisma'
-import { z } from 'zod'
-
-const VarianteSchema = z.object({
-  nombre: z.string().min(1),
-  precio: z.number().int().positive().optional().nullable(),
-  stock: z.number().int().min(0),
-})
-
-const EspecificacionSchema = z.object({
-  grupo: z.string().trim().max(100).optional(),
-  label: z.string().trim().min(1).max(100),
-  value: z.string().trim().min(1).max(300),
-})
-
-const ProductoSchema = z.object({
-  nombre: z.string().min(2).max(200),
-  slug: z.string().min(2).max(200),
-  marcaId: z.string().optional().nullable(),
-  sku: z.string().max(50).optional().nullable(),
-  descripcion: z.string().max(5000).optional().nullable(),
-  especificaciones: z.array(EspecificacionSchema).max(40).optional().nullable(),
-  precio: z.number().int().positive(),
-  descuento: z.number().int().min(0).max(100).optional().nullable(),
-  stock: z.number().int().min(0),
-  activo: z.boolean(),
-  destacado: z.boolean(),
-  categoriaId: z.string().min(1),
-  variantes: z.array(VarianteSchema).optional(),
-})
+import { productoAdminSchema } from '@/lib/validations'
+import { parsearOpcionesVariante } from '@/lib/variantes'
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions)
@@ -39,7 +13,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json()
-    const parsed = ProductoSchema.safeParse(body)
+    const parsed = productoAdminSchema.safeParse(body)
 
     if (!parsed.success) {
       return NextResponse.json(
@@ -48,7 +22,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const { variantes, ...productoData } = parsed.data
+    const { variantes, opcionesVariante, ...productoData } = parsed.data
 
     // Verificar slug único
     const existingSlug = await prisma.producto.findUnique({ where: { slug: productoData.slug } })
@@ -72,6 +46,8 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const opcionesLimpias = parsearOpcionesVariante(opcionesVariante)
+
     const producto = await prisma.producto.create({
       data: {
         ...productoData,
@@ -82,12 +58,31 @@ export async function POST(req: NextRequest) {
           productoData.especificaciones && productoData.especificaciones.length > 0
             ? productoData.especificaciones
             : undefined,
+        opcionesVariante:
+          opcionesLimpias.length > 0
+            ? (opcionesLimpias as unknown as Prisma.InputJsonValue)
+            : undefined,
         descuento: productoData.descuento || null,
-        variantes: variantes && variantes.length > 0
-          ? { create: variantes }
-          : undefined,
+        variantes:
+          variantes && variantes.length > 0
+            ? {
+                create: variantes.map((v, i) => ({
+                  nombre: v.nombre,
+                  precio: v.precio ?? null,
+                  stock: v.stock,
+                  orden: v.orden ?? i,
+                  atributos:
+                    v.atributos && Object.keys(v.atributos).length > 0
+                      ? (v.atributos as Prisma.InputJsonValue)
+                      : undefined,
+                })),
+              }
+            : undefined,
       },
-      include: { variantes: true, categoria: true },
+      include: {
+        variantes: { orderBy: [{ orden: 'asc' }, { nombre: 'asc' }] },
+        categoria: true,
+      },
     })
 
     revalidatePath('/')

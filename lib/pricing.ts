@@ -28,7 +28,9 @@ export async function calcularTotal(items: PedidoItem[]): Promise<{
     const producto = await prisma.producto.findUnique({
       where: { id: item.productoId },
       include: {
-        variantes: true,
+        variantes: {
+          include: { imagen: { select: { url: true } } },
+        },
         marca: true,
         // Imagen principal: la de menor "orden"
         imagenes: { orderBy: { orden: 'asc' }, take: 1 },
@@ -68,7 +70,7 @@ export async function calcularTotal(items: PedidoItem[]): Promise<{
         varianteId: variante.id,
         nombre: producto.nombre,
         marca,
-        imagen,
+        imagen: variante.imagen?.url ?? imagen,
         variante: variante.nombre,
         precio: precioFinal,
         cantidad: item.cantidad,
