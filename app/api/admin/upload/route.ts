@@ -126,12 +126,18 @@ export async function DELETE(req: NextRequest) {
   }
 }
 
-const PatchImagenSchema = z.object({
-  imagenId: z.string().min(1),
-  escala: z.number().int().min(30).max(150),
-})
+const PatchImagenSchema = z.union([
+  z.object({
+    imagenId: z.string().min(1),
+    escala: z.number().int().min(30).max(150),
+  }),
+  z.object({
+    productoId: z.string().min(1),
+    ordenIds: z.array(z.string().min(1)).min(1),
+  }),
+])
 
-// PATCH — actualizar escala de una imagen existente
+// PATCH — actualizar escala o reordenar imágenes de un producto
 export async function PATCH(req: NextRequest) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
@@ -140,6 +146,30 @@ export async function PATCH(req: NextRequest) {
     const parsed = PatchImagenSchema.safeParse(await req.json())
     if (!parsed.success) {
       return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 })
+    }
+
+    if ('ordenIds' in parsed.data) {
+      const { productoId, ordenIds } = parsed.data
+      await prisma.$transaction(
+        ordenIds.map((id, orden) =>
+          prisma.imagen.updateMany({
+            where: { id, productoId },
+            data: { orden },
+          })
+        )
+      )
+
+      const prod = await prisma.producto.findUnique({
+        where: { id: productoId },
+        select: { slug: true },
+      })
+
+      revalidatePath('/')
+      revalidatePath('/productos')
+      revalidatePath('/admin/productos')
+      if (prod?.slug) revalidatePath(`/productos/${prod.slug}`)
+
+      return NextResponse.json({ ok: true })
     }
 
     const imagen = await prisma.imagen.update({
