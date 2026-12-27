@@ -31,7 +31,7 @@ async function getDestacados() {
       imagenes: { orderBy: { orden: 'asc' } },
       variantes: { select: { id: true, nombre: true, precio: true, stock: true } },
     },
-    orderBy: { createdAt: 'desc' },
+    orderBy: [{ orden: 'asc' }, { createdAt: 'desc' }],
     take: 20,
   })
 }
