@@ -4,32 +4,15 @@ import { Mail } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
 
 const EMAIL = 'matixperifericos@gmail.com'
-const TELEFONO_VISIBLE = '261 652-9330'
-const WHATSAPP = '5492616529330'
-
-const TIENDA = [
-  { nombre: 'Inicio', href: '/' },
-  { nombre: 'Todos los productos', href: '/productos' },
-  { nombre: 'Teclados', href: '/productos?categoria=teclados' },
-  { nombre: 'Auriculares', href: '/productos?categoria=auriculares' },
-  { nombre: 'Cables Coiled', href: '/productos?categoria=cables' },
-  { nombre: 'Controladoras', href: '/productos?categoria=controladoras' },
-]
-
-// Sin href se muestran como texto, para no llevar a páginas que todavía no existen.
-// Cuando crees cada página, agregale su href y pasa a ser un link.
-const AYUDA: { nombre: string; href?: string }[] = [
-  { nombre: 'Envíos' },
-  { nombre: 'Devoluciones y cambios' },
-  { nombre: 'Política de privacidad' },
-  { nombre: 'Términos y condiciones' },
-  {
-    nombre: 'Botón de arrepentimiento',
-    href: `mailto:${EMAIL}?subject=${encodeURIComponent('Arrepentimiento de compra')}`,
-  },
-]
+const TELEFONO_VISIBLE = '+54 261 652-0330'
+const WHATSAPP = '5492616520330'
 
 const CLASE_LINK = 'inline-block py-1 transition-colors hover:text-primary'
+
+interface FooterProps {
+  /** Categorías con al menos un producto activo, compartidas con el Navbar. */
+  categorias?: { nombre: string; slug: string }[]
+}
 
 function Titulo({ children }: { children: React.ReactNode }) {
   return (
@@ -48,13 +31,21 @@ function Icono({ children }: { children: React.ReactNode }) {
   )
 }
 
-export function Footer() {
+export function Footer({ categorias = [] }: FooterProps) {
+  const tienda = [
+    ...categorias.map((c) => ({
+      nombre: c.nombre,
+      href: `/productos?categoria=${c.slug}`,
+    })),
+    { nombre: 'Todo', href: '/productos' },
+  ]
+
   return (
     <footer className="relative mt-8 overflow-hidden border-t border-primary/25 bg-[linear-gradient(100deg,#F3EFFF_0%,#E9E1FE_35%,#D9CCFC_70%,#B9A3FA_100%)] font-medium text-[#2E1065] md:mt-24">
       <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:py-14">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr] lg:gap-x-12">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1.2fr] lg:gap-x-12">
           {/* Marca */}
-          <div className="col-span-2 lg:col-span-1">
+          <div className="sm:col-span-2 lg:col-span-1">
             <Link href="/" aria-label="MAT-X, ir al inicio" className="inline-block">
               <Image src="/logo.svg" alt="MAT-X" width={56} height={56} unoptimized />
             </Link>
@@ -67,7 +58,7 @@ export function Footer() {
           <nav aria-label="Tienda">
             <Titulo>Tienda</Titulo>
             <ul className="space-y-1 text-sm text-[#4C1D95]">
-              {TIENDA.map((item) => (
+              {tienda.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={CLASE_LINK}>
                     {item.nombre}
@@ -77,26 +68,8 @@ export function Footer() {
             </ul>
           </nav>
 
-          {/* Ayuda */}
-          <div>
-            <Titulo>Ayuda</Titulo>
-            <ul className="space-y-1 text-sm text-[#4C1D95]">
-              {AYUDA.map((item) => (
-                <li key={item.nombre}>
-                  {item.href ? (
-                    <a href={item.href} className={CLASE_LINK}>
-                      {item.nombre}
-                    </a>
-                  ) : (
-                    <span className="inline-block py-1">{item.nombre}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-
           {/* Contacto */}
-          <div className="col-span-2 lg:col-span-1">
+          <div>
             <Titulo>Contacto</Titulo>
             <ul className="space-y-3 text-sm text-[#4C1D95]">
               <li>

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { AlertTriangle, Check, ImagePlus, X } from 'lucide-react'
+import { AlertTriangle, Check, Highlighter, ImagePlus, X } from 'lucide-react'
+import { parsearTextoResaltado } from '@/lib/banner-highlight'
 
 interface BannerInfoData {
   activo: boolean
@@ -78,6 +79,7 @@ export function BannerInfoForm({ banner }: Props) {
   const [errorImagen, setErrorImagen] = useState<string | null>(null)
   const [guardado, setGuardado] = useState(false)
 
+  const textoInputRef = useRef<HTMLInputElement>(null)
   const previewRef = useRef<string | null>(null)
   previewRef.current = imagenNueva?.preview ?? null
   useEffect(() => {
@@ -88,6 +90,45 @@ export function BannerInfoForm({ banner }: Props) {
 
   function marcarCambio() {
     setGuardado(false)
+  }
+
+  function toggleResaltadoSeleccion() {
+    const input = textoInputRef.current
+    if (!input) return
+
+    const inicio = input.selectionStart ?? 0
+    const fin = input.selectionEnd ?? 0
+    if (inicio === fin) {
+      input.focus()
+      return
+    }
+
+    const seleccionado = texto.slice(inicio, fin)
+    let nuevoTexto: string
+    let nuevoInicio: number
+    let nuevoFin: number
+
+    if (seleccionado.startsWith('[') && seleccionado.endsWith(']') && seleccionado.length >= 2) {
+      const interno = seleccionado.slice(1, -1)
+      nuevoTexto = texto.slice(0, inicio) + interno + texto.slice(fin)
+      nuevoInicio = inicio
+      nuevoFin = inicio + interno.length
+    } else if (texto[inicio - 1] === '[' && texto[fin] === ']') {
+      nuevoTexto = texto.slice(0, inicio - 1) + seleccionado + texto.slice(fin + 1)
+      nuevoInicio = inicio - 1
+      nuevoFin = fin - 1
+    } else {
+      nuevoTexto = `${texto.slice(0, inicio)}[${seleccionado}]${texto.slice(fin)}`
+      nuevoInicio = inicio + 1
+      nuevoFin = fin + 1
+    }
+
+    setTexto(nuevoTexto)
+    marcarCambio()
+    requestAnimationFrame(() => {
+      input.focus()
+      input.setSelectionRange(nuevoInicio, nuevoFin)
+    })
   }
 
   function elegirImagen(file: File | undefined) {
@@ -222,8 +263,20 @@ export function BannerInfoForm({ banner }: Props) {
               className="absolute inset-0 bg-black"
               style={{ opacity: imagenMostrada ? overlay / 100 : 0 }}
             />
-            <div className="relative z-10 flex h-full items-center justify-center px-4 text-center font-mono text-xs font-bold uppercase tracking-wider text-white">
-              {texto.trim() || (imagenMostrada ? 'Vista previa de fondo' : 'Fondo violeta por defecto')}
+            <div className="relative z-10 flex h-full flex-wrap items-center justify-center gap-x-1 px-4 text-center font-mono text-xs font-bold uppercase tracking-wider text-white">
+              {texto.trim()
+                ? parsearTextoResaltado(texto.trim()).map((seg, i) =>
+                    seg.resaltado ? (
+                      <span key={i} className="bg-white px-1.5 py-0.5 text-primary">
+                        {seg.texto}
+                      </span>
+                    ) : (
+                      <span key={i}>{seg.texto}</span>
+                    )
+                  )
+                : imagenMostrada
+                  ? 'Vista previa de fondo'
+                  : 'Fondo violeta por defecto'}
             </div>
           </div>
 
@@ -270,8 +323,24 @@ export function BannerInfoForm({ banner }: Props) {
 
         {/* Texto */}
         <div>
-          <label className={ETIQUETA}>Texto informativo</label>
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+            <label className="block font-mono text-xs uppercase tracking-wider text-muted">
+              Texto informativo
+            </label>
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={toggleResaltadoSeleccion}
+              disabled={loading}
+              title="Seleccioná una palabra o frase en el campo y tocá acá para destacarla con fondo blanco"
+              className="inline-flex items-center gap-1.5 border border-primary/30 px-2.5 py-1 font-mono text-xs text-primary transition-colors hover:border-primary disabled:opacity-50"
+            >
+              <Highlighter size={12} />
+              Resaltar selección
+            </button>
+          </div>
           <input
+            ref={textoInputRef}
             type="text"
             value={texto}
             onChange={(e) => {
@@ -280,11 +349,11 @@ export function BannerInfoForm({ banner }: Props) {
             }}
             maxLength={300}
             disabled={loading}
-            placeholder="Ej: Envíos a todo el país | 10% OFF con transferencia | Garantía oficial"
+            placeholder="Ej: Envíos a todo el país | [10% OFF] con transferencia | Productos [100%] originales"
             className={INPUT}
           />
           <p className="mt-1 font-mono text-xs text-muted">
-            Podés separar varias frases con &quot;|&quot; si activás el modo en movimiento.
+            Separá frases con &quot;|&quot; y usá [corchetes] (o el botón &quot;Resaltar selección&quot;) para poner fondo blanco.
           </p>
         </div>
 

@@ -36,7 +36,7 @@ export default async function StoreLayout({
       <AnnouncementBar />
       <Navbar categorias={categoriasNavbar} />
       <main className="min-h-screen">{children}</main>
-      <Footer />
+      <Footer categorias={categoriasNavbar} />
       <CartDrawer descuentoTransferencia={config?.descuentoTransferencia ?? 0} />
       <WhatsAppFloat />
     </>

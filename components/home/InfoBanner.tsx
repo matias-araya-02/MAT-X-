@@ -9,6 +9,7 @@ import {
   type CSSProperties,
 } from 'react'
 import Image from 'next/image'
+import { parsearTextoResaltado } from '@/lib/banner-highlight'
 import {
   BadgePercent,
   ChevronLeft,
@@ -68,23 +69,23 @@ function iconoPara(frase: string): LucideIcon {
   return Sparkles
 }
 
-/* ---------- Texto con "10% OFF" destacado ---------- */
+/* ---------- Texto con fragmentos destacados ---------- */
 
 function TextoResaltado({ texto }: { texto: string }) {
-  const trozos = texto.split(/(\d+\s?%\s?OFF)/i)
+  const segmentos = parsearTextoResaltado(texto)
 
   return (
     <>
-      {trozos.map((trozo, i) =>
-        i % 2 === 1 ? (
+      {segmentos.map((seg, i) =>
+        seg.resaltado ? (
           <span
             key={i}
             className="mx-0.5 bg-white px-1.5 py-0.5 text-primary md:mx-1 md:px-2"
           >
-            {trozo}
+            {seg.texto}
           </span>
         ) : (
-          <span key={i}>{trozo}</span>
+          <span key={i}>{seg.texto}</span>
         )
       )}
     </>
@@ -115,12 +116,12 @@ function Frase({ texto }: { texto: string }) {
 // Cada letra ocupa su lugar real desde el principio (la que no está resuelta se oculta
 // y se dibuja un símbolo encima), así que el texto nunca se mueve ni cambia de ancho.
 function TextoDescifrable({ texto }: { texto: string }) {
-  const trozos = texto.split(/(\d+\s?%\s?OFF)/i)
+  const segmentos = parsearTextoResaltado(texto)
 
   return (
     <>
-      {trozos.map((trozo, i) => {
-        const palabras = trozo.split(/(\s+)/)
+      {segmentos.map((seg, i) => {
+        const palabras = seg.texto.split(/(\s+)/)
         const contenido = palabras.map((palabra, j) =>
           /^\s*$/.test(palabra) ? (
             palabra
@@ -140,7 +141,7 @@ function TextoDescifrable({ texto }: { texto: string }) {
           )
         )
 
-        return i % 2 === 1 ? (
+        return seg.resaltado ? (
           <span key={i} className="mx-0.5 bg-white px-1.5 py-0.5 text-primary md:mx-1 md:px-2">
             {contenido}
           </span>
