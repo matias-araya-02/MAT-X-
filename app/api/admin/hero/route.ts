@@ -10,12 +10,6 @@ const MAX_SLIDES = 7
 
 const SlideSchema = z.object({
   productoId: z.string().min(1, 'Falta elegir el producto en un slide'),
-  palabra: z
-    .string()
-    .trim()
-    .max(14, 'La palabra de fondo admite hasta 14 caracteres')
-    .nullable()
-    .optional(),
   activo: z.boolean(),
   imagenUrl: z
     .string()
@@ -67,7 +61,7 @@ export async function PUT(req: NextRequest) {
         data: slides.map((s, i) => ({
           orden: i,
           productoId: s.productoId,
-          palabra: s.palabra?.trim() || null,
+          palabra: null,
           activo: s.activo,
           imagenUrl: s.imagenUrl,
           imagenPublicId: s.imagenPublicId,
@@ -76,13 +70,28 @@ export async function PUT(req: NextRequest) {
       }),
     ])
 
-    // Limpieza en Cloudinary de las imágenes que ya no se usan (sin romper si falla)
+    // Limpieza en Cloudinary solo de las imágenes propias del hero (mat-x/hero/) que ya no se usan.
+    // Nunca borramos imágenes que pertenecen a la galería de algún producto.
     const vigentes = new Set(slides.map((s) => s.imagenPublicId))
-    await Promise.allSettled(
-      anteriores
-        .filter((a) => !vigentes.has(a.imagenPublicId))
-        .map((a) => eliminarImagen(a.imagenPublicId))
-    )
+    const candidatos = [
+      ...new Set(
+        anteriores
+          .map((a) => a.imagenPublicId)
+          .filter((id) => id.startsWith('mat-x/hero/') && !vigentes.has(id))
+      ),
+    ]
+
+    if (candidatos.length > 0) {
+      const enProductos = await prisma.imagen.findMany({
+        where: { publicId: { in: candidatos } },
+        select: { publicId: true },
+      })
+      const protegidas = new Set(enProductos.map((i) => i.publicId))
+
+      await Promise.allSettled(
+        candidatos.filter((id) => !protegidas.has(id)).map((id) => eliminarImagen(id))
+      )
+    }
 
     revalidatePath('/')
     return NextResponse.json({ ok: true })

@@ -10,7 +10,6 @@ export default async function AdminHeroPage() {
     orderBy: { orden: 'asc' },
     select: {
       productoId: true,
-      palabra: true,
       activo: true,
       imagenUrl: true,
       imagenPublicId: true,
@@ -28,9 +27,18 @@ export default async function AdminHeroPage() {
       nombre: true,
       activo: true,
       marca: { select: { nombre: true } },
+      imagenes: {
+        orderBy: { orden: 'asc' },
+        take: 1,
+        select: { url: true, publicId: true, escala: true },
+      },
     },
     orderBy: { nombre: 'asc' },
   })
+
+  const imagenPorProducto = new Map(
+    productos.map((p) => [p.id, p.imagenes[0] ?? null])
+  )
 
   return (
     <div>
@@ -41,13 +49,31 @@ export default async function AdminHeroPage() {
       </p>
 
       <HeroSlidesForm
-        slides={slides}
-        productos={productos.map((p) => ({
-          id: p.id,
-          nombre: p.nombre,
-          activo: p.activo,
-          marca: p.marca?.nombre ?? null,
-        }))}
+        slides={slides.map((s) => {
+          const esPersonalizada = s.imagenPublicId.startsWith('mat-x/hero/')
+          const imgProducto = imagenPorProducto.get(s.productoId)
+          // Si el slide hereda la imagen del producto, mostrar siempre la foto principal actual
+          if (!esPersonalizada && imgProducto) {
+            return {
+              ...s,
+              imagenUrl: imgProducto.url,
+              imagenPublicId: imgProducto.publicId,
+            }
+          }
+          return s
+        })}
+        productos={productos.map((p) => {
+          const img = p.imagenes[0] ?? null
+          return {
+            id: p.id,
+            nombre: p.nombre,
+            activo: p.activo,
+            marca: p.marca?.nombre ?? null,
+            imagenUrl: img?.url ?? null,
+            imagenPublicId: img?.publicId ?? null,
+            imagenEscala: img?.escala ?? 100,
+          }
+        })}
       />
     </div>
   )

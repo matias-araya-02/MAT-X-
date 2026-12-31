@@ -20,7 +20,6 @@ export interface HeroSlideData {
   marca: string | null
   imagenUrl: string
   imagenEscala?: number
-  palabra: string
   precio: number
   precioFinal: number
   descuento: number
@@ -41,7 +40,6 @@ const RESPETAR_MOVIMIENTO_REDUCIDO = false
 
 // ── Qué se muestra (poné true para volver a mostrar algo) ─────────────────
 const VER = {
-  palabraFondo: false, // palabra gigante de fondo detrás del producto
   flechas: false, // flechas ← → junto a los puntos
   numero: false, // número de slide ("01") delante de la categoría
   badgeDescuento: true, // etiqueta "-15%" cuando hay descuento
@@ -50,8 +48,6 @@ const VER = {
 }
 
 // ── Intensidad de los elementos decorativos (de 0 a 1) ────────────────────
-const OPACIDAD_PALABRA = 0.08 // palabra gigante de fondo (desde sm)
-const OPACIDAD_PALABRA_MOVIL = 0.12 // palabra gigante de fondo (celular)
 const OPACIDAD_VECINOS = 0.2 // productos que asoman a los costados
 const OPACIDAD_RESPLANDOR = 0.22 // resplandor violeta detrás del producto
 const OPACIDAD_SOMBRA = 0.08 // sombra en el piso
@@ -63,11 +59,7 @@ const UMBRAL_INICIO = 6
 const UMBRAL_ARRASTRE = 0.12
 
 // ── Composición (en % de la altura del escenario) ─────────────────────────
-// Distancia desde arriba a la que va la palabra gigante de fondo.
-// En celular baja para quedar detrás del teclado (probá entre 14 y 30).
-const PALABRA_TOP = 6
-const PALABRA_TOP_MOVIL = 6
-// Zona donde se dibuja el producto. Subir PRODUCTO_TOP lo baja y deja más lugar a la palabra
+// Zona donde se dibuja el producto
 const PRODUCTO_TOP = 12
 const PRODUCTO_TOP_MOVIL = 8
 const PRODUCTO_BOTTOM = 2
@@ -280,9 +272,6 @@ export function HeroShowcase({ slides }: Props) {
     animar && !arrastrando
       ? 'transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 700ms ease, filter 700ms ease'
       : 'none'
-  const transicionPalabra = animar
-    ? 'opacity 600ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1)'
-    : 'none'
 
   return (
     <section
@@ -319,44 +308,6 @@ export function HeroShowcase({ slides }: Props) {
             background: `radial-gradient(closest-side, rgba(124,58,237,${OPACIDAD_RESPLANDOR}), transparent)`,
           }}
         />
-
-        {/* Palabra gigante de fondo: detrás del producto en celular, arriba desde sm
-            (la intensidad la da este contenedor) */}
-        {VER.palabraFondo && (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 [opacity:var(--palabra-op-m)] [top:var(--palabra-top-m)] sm:[opacity:var(--palabra-op)] sm:[top:var(--palabra-top)]"
-            style={
-              {
-                '--palabra-top': `${PALABRA_TOP}%`,
-                '--palabra-top-m': `${PALABRA_TOP_MOVIL}%`,
-                '--palabra-op': OPACIDAD_PALABRA,
-                '--palabra-op-m': OPACIDAD_PALABRA_MOVIL,
-              } as CSSProperties
-            }
-          >
-            {slides.map((s, i) => {
-              const largo = Math.max(s.palabra.length, 3)
-              const ajuste = (96 / (largo * 0.8)).toFixed(2)
-              return (
-                <span
-                  key={s.id}
-                  className="absolute inset-x-0 top-0 block select-none whitespace-nowrap text-center font-heading font-bold uppercase leading-none tracking-tight"
-                  style={{
-                    // Mismo violeta que "primary" (#7C3AED)
-                    color: 'rgb(124 58 237)',
-                    fontSize: `min(30cqw, ${ajuste}cqw)`,
-                    opacity: i === active ? 1 : 0,
-                    transform: i === active ? 'translateY(0)' : 'translateY(14px)',
-                    transition: transicionPalabra,
-                  }}
-                >
-                  {s.palabra}
-                </span>
-              )
-            })}
-          </div>
-        )}
 
         {/* Sombra en el piso */}
         <div

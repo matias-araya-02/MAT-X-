@@ -9,11 +9,13 @@ interface ProductoOpcion {
   nombre: string
   activo: boolean
   marca: string | null
+  imagenUrl: string | null
+  imagenPublicId: string | null
+  imagenEscala: number
 }
 
 interface SlideInicial {
   productoId: string
-  palabra: string | null
   activo: boolean
   imagenUrl: string
   imagenPublicId: string
@@ -40,7 +42,6 @@ interface ImagenNueva {
 interface SlideEstado {
   key: string
   productoId: string
-  palabra: string
   activo: boolean
   imagenEscala: number
   actual: ImagenSubida | null
@@ -73,7 +74,6 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
     iniciales.map((s, i) => ({
       key: `slide-${i}`,
       productoId: s.productoId,
-      palabra: s.palabra ?? '',
       activo: s.activo,
       imagenEscala: s.imagenEscala ?? 100,
       actual: { url: s.imagenUrl, publicId: s.imagenPublicId },
@@ -117,7 +117,6 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
       {
         key: nuevaKey(),
         productoId: '',
-        palabra: '',
         activo: true,
         imagenEscala: 100,
         actual: null,
@@ -126,6 +125,45 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
       },
     ])
     setGuardado(false)
+  }
+
+  function seleccionarProducto(key: string, productoId: string) {
+    const slide = slides.find((s) => s.key === key)
+    if (slide?.nueva) URL.revokeObjectURL(slide.nueva.preview)
+    if (slide?.subida) void borrarSubida(slide.subida.publicId)
+    if (errorImagen?.key === key) setErrorImagen(null)
+
+    const prod = productos.find((p) => p.id === productoId)
+    const tieneImagen = Boolean(prod?.imagenUrl && prod?.imagenPublicId)
+
+    actualizar(key, {
+      productoId,
+      actual:
+        tieneImagen && prod?.imagenUrl && prod?.imagenPublicId
+          ? { url: prod.imagenUrl, publicId: prod.imagenPublicId }
+          : null,
+      imagenEscala: prod ? Math.min(160, Math.max(40, prod.imagenEscala || 100)) : 100,
+      nueva: null,
+      subida: null,
+    })
+  }
+
+  function usarImagenProducto(key: string) {
+    const slide = slides.find((s) => s.key === key)
+    if (!slide) return
+    const prod = productos.find((p) => p.id === slide.productoId)
+    if (!prod?.imagenUrl || !prod?.imagenPublicId) return
+
+    if (slide.nueva) URL.revokeObjectURL(slide.nueva.preview)
+    if (slide.subida) void borrarSubida(slide.subida.publicId)
+    if (errorImagen?.key === key) setErrorImagen(null)
+
+    actualizar(key, {
+      actual: { url: prod.imagenUrl, publicId: prod.imagenPublicId },
+      imagenEscala: Math.min(160, Math.max(40, prod.imagenEscala || 100)),
+      nueva: null,
+      subida: null,
+    })
   }
 
   function quitar(key: string) {
@@ -194,7 +232,6 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
     try {
       const resultado: {
         productoId: string
-        palabra: string | null
         activo: boolean
         imagenUrl: string
         imagenPublicId: string
@@ -241,7 +278,6 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
 
         resultado.push({
           productoId: s.productoId,
-          palabra: s.palabra.trim() || null,
           activo: s.activo,
           imagenUrl: imagen.url,
           imagenPublicId: imagen.publicId,
@@ -307,6 +343,12 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
       <div className="space-y-4">
         {slides.map((s, i) => {
           const imagenMostrada = s.nueva?.preview ?? s.actual?.url ?? null
+          const prodSeleccionado = productos.find((p) => p.id === s.productoId) ?? null
+          const prodTieneImagen = Boolean(
+            prodSeleccionado?.imagenUrl && prodSeleccionado?.imagenPublicId
+          )
+          const usaImagenProducto =
+            prodTieneImagen && !s.nueva && s.actual?.publicId === prodSeleccionado?.imagenPublicId
 
           return (
             <div key={s.key} className="border border-primary/20 bg-surface p-4">
@@ -386,24 +428,43 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
                     />
                   </div>
 
-                  <label
-                    className={`mt-2 inline-flex cursor-pointer items-center gap-2 border border-primary/30 px-3 py-1.5 font-mono text-xs text-primary transition-colors hover:border-primary ${
-                      loading ? 'pointer-events-none opacity-50' : ''
-                    }`}
-                  >
-                    <ImagePlus size={14} />
-                    {imagenMostrada ? 'Cambiar imagen' : 'Elegir imagen'}
-                    <input
-                      type="file"
-                      accept="image/png,image/webp,image/jpeg"
-                      disabled={loading}
-                      onChange={(e) => {
-                        elegirImagen(s.key, e.target.files?.[0])
-                        e.target.value = ''
-                      }}
-                      className="hidden"
-                    />
-                  </label>
+                  <div className="mt-2 flex w-44 flex-col gap-1.5">
+                    <label
+                      className={`inline-flex cursor-pointer items-center justify-center gap-2 border border-primary/30 px-3 py-1.5 font-mono text-xs text-primary transition-colors hover:border-primary ${
+                        loading ? 'pointer-events-none opacity-50' : ''
+                      }`}
+                    >
+                      <ImagePlus size={14} />
+                      {imagenMostrada ? 'Cambiar imagen' : 'Elegir imagen'}
+                      <input
+                        type="file"
+                        accept="image/png,image/webp,image/jpeg"
+                        disabled={loading}
+                        onChange={(e) => {
+                          elegirImagen(s.key, e.target.files?.[0])
+                          e.target.value = ''
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+
+                    {prodTieneImagen && !usaImagenProducto && (
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={() => usarImagenProducto(s.key)}
+                        className="border border-primary/20 px-3 py-1.5 font-mono text-[11px] text-muted transition-colors hover:border-primary/40 hover:text-text disabled:opacity-50"
+                      >
+                        Usar foto del producto
+                      </button>
+                    )}
+
+                    {usaImagenProducto && (
+                      <span className="text-center font-mono text-[10px] text-green-700">
+                        Foto heredada del producto
+                      </span>
+                    )}
+                  </div>
 
                   {errorImagen?.key === s.key && (
                     <p className="mt-2 flex max-w-[11rem] items-start gap-1.5 font-mono text-xs text-red-500">
@@ -421,7 +482,7 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
                     </label>
                     <select
                       value={s.productoId}
-                      onChange={(e) => actualizar(s.key, { productoId: e.target.value })}
+                      onChange={(e) => seleccionarProducto(s.key, e.target.value)}
                       disabled={loading}
                       className="w-full border border-primary/30 bg-background px-3 py-2 font-mono text-sm focus:border-primary focus:outline-none"
                     >
@@ -434,26 +495,7 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
                     </select>
                   </div>
 
-                  <div>
-                    <label className="mb-1 block font-mono text-xs uppercase tracking-wider text-muted">
-                      Palabra de fondo
-                    </label>
-                    <input
-                      type="text"
-                      value={s.palabra}
-                      onChange={(e) => actualizar(s.key, { palabra: e.target.value })}
-                      maxLength={14}
-                      disabled={loading}
-                      placeholder="Opcional (ej: R82HE)"
-                      className="w-full border border-primary/30 bg-background px-3 py-2 font-mono text-sm focus:border-primary focus:outline-none"
-                    />
-                    <p className="mt-1 font-mono text-xs text-muted">
-                      Máx. 14 caracteres. Si la dejás vacía se usa el nombre del producto (o su
-                      categoría si es muy largo).
-                    </p>
-                  </div>
-
-                  <label className="flex cursor-pointer items-center gap-2">
+                  <label className="flex cursor-pointer items-center gap-2 pt-1">
                     <input
                       type="checkbox"
                       checked={s.activo}
@@ -486,8 +528,8 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
       </div>
 
       <p className="font-mono text-xs text-muted">
-        Usá fotos recortadas (PNG o WebP con fondo transparente), de al menos 1400px de ancho y
-        con proporción parecida entre sí. Máx. 4MB.
+        Al elegir un producto se usa automáticamente su imagen principal. Si querés, podés subir
+        una foto recortada distinta (PNG o WebP con fondo transparente, máx. 4MB).
       </p>
 
       <div className="flex items-center gap-4">

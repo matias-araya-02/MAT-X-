@@ -148,8 +148,8 @@ async function getHeroSlides() {
     orderBy: { orden: 'asc' },
     select: {
       id: true,
-      palabra: true,
       imagenUrl: true,
+      imagenPublicId: true,
       imagenEscala: true,
       producto: {
         select: {
@@ -159,6 +159,11 @@ async function getHeroSlides() {
           descuento: true,
           categoria: { select: { nombre: true } },
           marca: { select: { nombre: true } },
+          imagenes: {
+            orderBy: { orden: 'asc' },
+            take: 1,
+            select: { url: true },
+          },
         },
       },
     },
@@ -237,8 +242,10 @@ export default async function HomePage() {
 
   // Datos listos para el hero (precios calculados en el servidor)
   const heroSlides: HeroSlideData[] = heroSlidesRaw.map((s) => {
-    const { nombre, slug, precio, descuento, categoria, marca } = s.producto
+    const { nombre, slug, precio, descuento, categoria, marca, imagenes } = s.producto
     const precioFinal = calcularPrecioFinal(precio, descuento)
+    const esPersonalizada = s.imagenPublicId.startsWith('mat-x/hero/')
+    const imagenUrl = esPersonalizada ? s.imagenUrl : (imagenes[0]?.url ?? s.imagenUrl)
 
     return {
       id: s.id,
@@ -246,10 +253,8 @@ export default async function HomePage() {
       slug,
       categoria: categoria.nombre,
       marca: marca?.nombre ?? null,
-      imagenUrl: s.imagenUrl,
+      imagenUrl,
       imagenEscala: s.imagenEscala,
-      // Palabra de fondo: la elegida, o el nombre si es corto, o la categoría
-      palabra: (s.palabra?.trim() || (nombre.length <= 12 ? nombre : categoria.nombre)).toUpperCase(),
       precio,
       precioFinal,
       descuento: descuento ?? 0,
