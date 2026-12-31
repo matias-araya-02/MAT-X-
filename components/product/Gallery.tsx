@@ -2,8 +2,9 @@
 
 import { useRef, useState } from 'react'
 import Image from 'next/image'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ZoomIn } from 'lucide-react'
 import type { Imagen } from '@prisma/client'
+import { ImageLightbox } from './ImageLightbox'
 
 interface Props {
   imagenes: Imagen[]
@@ -23,8 +24,10 @@ export function Gallery({ imagenes, nombre, imagenTarget, badgeSlot }: Props) {
   const [pos, setPos] = useState({ activa: 0, previa: 0 })
   const [ultimoTargetSeq, setUltimoTargetSeq] = useState(imagenTarget?.seq ?? 0)
   const [zoom, setZoom] = useState({ activo: false, x: 50, y: 50 })
+  const [lightboxAbierto, setLightboxAbierto] = useState(false)
   const touchInicioX = useRef<number | null>(null)
   const touchDeltaX = useRef(0)
+  const seDeslizoTouch = useRef(false)
 
   // Ajustar slide cuando cambia la variante seleccionada (patrón oficial sin useEffect)
   if (imagenTarget && imagenTarget.seq !== ultimoTargetSeq) {
@@ -96,11 +99,15 @@ export function Gallery({ imagenes, nombre, imagenTarget, badgeSlot }: Props) {
   function onTouchStart(e: React.TouchEvent<HTMLDivElement>) {
     touchInicioX.current = e.touches[0].clientX
     touchDeltaX.current = 0
+    seDeslizoTouch.current = false
   }
 
   function onTouchMove(e: React.TouchEvent<HTMLDivElement>) {
     if (touchInicioX.current === null) return
     touchDeltaX.current = e.touches[0].clientX - touchInicioX.current
+    if (Math.abs(touchDeltaX.current) > 10) {
+      seDeslizoTouch.current = true
+    }
   }
 
   function onTouchEnd() {
@@ -110,6 +117,15 @@ export function Gallery({ imagenes, nombre, imagenTarget, badgeSlot }: Props) {
     }
     touchInicioX.current = null
     touchDeltaX.current = 0
+  }
+
+  function abrirLightbox() {
+    if (seDeslizoTouch.current) {
+      seDeslizoTouch.current = false
+      return
+    }
+    setZoom((z) => ({ ...z, activo: false }))
+    setLightboxAbierto(true)
   }
 
   return (
@@ -125,6 +141,7 @@ export function Gallery({ imagenes, nombre, imagenTarget, badgeSlot }: Props) {
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
+        onClick={abrirLightbox}
       >
         {imagenes.map((img, i) => {
           const esActiva = i === activa
@@ -178,6 +195,22 @@ export function Gallery({ imagenes, nombre, imagenTarget, badgeSlot }: Props) {
             {badgeSlot}
           </div>
         )}
+
+        {/* Botón para abrir en pantalla completa (útil especialmente en mobile) */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            setZoom((z) => ({ ...z, activo: false }))
+            setLightboxAbierto(true)
+          }}
+          onPointerEnter={() => setZoom((z) => ({ ...z, activo: false }))}
+          onPointerMove={(e) => e.stopPropagation()}
+          aria-label={`Ampliar imagen de ${nombre}`}
+          className="absolute bottom-3 left-3 z-10 flex h-9 w-9 cursor-pointer items-center justify-center border border-primary/20 bg-white/90 text-text shadow-sm backdrop-blur-sm transition-colors hover:border-primary hover:bg-primary hover:text-white"
+        >
+          <ZoomIn size={16} strokeWidth={2} />
+        </button>
 
         {hayMultiples && (
           <>
@@ -241,6 +274,18 @@ export function Gallery({ imagenes, nombre, imagenTarget, badgeSlot }: Props) {
             </button>
           ))}
         </div>
+      )}
+
+      {lightboxAbierto && (
+        <ImageLightbox
+          imagenes={imagenes}
+          nombre={nombre}
+          indiceInicial={activa}
+          onClose={() => setLightboxAbierto(false)}
+          onChangeIndex={(i) => {
+            if (i !== activa) irA(i)
+          }}
+        />
       )}
     </div>
   )
