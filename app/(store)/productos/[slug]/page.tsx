@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { ProductCard } from '@/components/product/ProductCard'
 import { ProductoDetalleInteractivo } from '@/components/product/ProductoDetalleInteractivo'
 import { FavoritoButton } from '@/components/product/FavoritoButton'
+import { SeccionDesplegable } from '@/components/product/SeccionDesplegable'
 import {
   MAPA_ICONOS_BENEFICIO,
   beneficiosPorDefecto,
@@ -218,10 +219,9 @@ export default async function ProductoDetallePage({ params }: Props) {
         const grupos = Array.from(gruposMap.entries())
 
         return (
-          <section className="mt-12 space-y-10 border-t border-primary/20 pt-8 md:mt-16 md:space-y-12 md:pt-12">
+          <section className="mt-12 border-t border-primary/20 md:mt-16">
             {producto.descripcion && (
-              <div>
-                <TituloSeccion>Descripción</TituloSeccion>
+              <SeccionDesplegable titulo="Descripción">
                 <div className="border border-primary/20 bg-white p-4 sm:p-6 space-y-4 font-sans text-sm sm:text-[15px] text-text/85 leading-relaxed">
                   {parsearBloquesDescripcion(producto.descripcion).map((bloque, bi) => {
                     if (bloque.tipo === 'lista-ul') {
@@ -260,12 +260,11 @@ export default async function ProductoDetallePage({ params }: Props) {
                     )
                   })}
                 </div>
-              </div>
+              </SeccionDesplegable>
             )}
 
             {grupos.length > 0 && (
-              <div>
-                <TituloSeccion>Especificaciones</TituloSeccion>
+              <SeccionDesplegable titulo="Especificaciones">
                 <div className="border border-primary/20 bg-white divide-y divide-primary/15">
                   {grupos.map(([titulo, items], gi) => {
                     const ultimaFilaDesde =
@@ -303,7 +302,7 @@ export default async function ProductoDetallePage({ params }: Props) {
                     )
                   })}
                 </div>
-              </div>
+              </SeccionDesplegable>
             )}
           </section>
         )
