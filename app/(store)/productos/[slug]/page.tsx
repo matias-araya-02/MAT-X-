@@ -11,6 +11,7 @@ import {
   beneficiosPorDefecto,
   parsearBeneficios,
 } from '@/lib/beneficios'
+import { CONDICION_META } from '@/lib/condicion'
 import {
   parsearBloquesDescripcion,
   parsearInlineNegrita,
@@ -141,9 +142,18 @@ export default async function ProductoDetallePage({ params }: Props) {
         descuentoTransferencia={descuentoTransferencia}
         headerSlot={
           <div className="flex flex-col items-start gap-3">
-            <span className="card-label w-fit !px-2.5 !py-1 !text-[11px] leading-none">
-              {producto.categoria.nombre}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="card-label w-fit !px-2.5 !py-1 !text-[11px] leading-none">
+                {producto.categoria.nombre}
+              </span>
+              {producto.condicion !== 'NUEVO' && (
+                <span
+                  className={`px-2.5 py-1 font-mono text-[11px] font-bold uppercase leading-none tracking-wider ${CONDICION_META[producto.condicion].badgeClass}`}
+                >
+                  {CONDICION_META[producto.condicion].etiquetaCorta}
+                </span>
+              )}
+            </div>
 
             <div className="flex flex-col items-start gap-2">
               {producto.marca && (
@@ -173,17 +183,34 @@ export default async function ProductoDetallePage({ params }: Props) {
           />
         }
         beneficiosSlot={
-          beneficios.length > 0 ? (
-            <div className="space-y-3 border border-primary/20 p-4">
-              {beneficios.map((b, i) => {
-                const Icono = MAPA_ICONOS_BENEFICIO[b.icono]
-                return (
-                  <p key={i} className="flex items-center gap-2.5 text-[13px] font-medium text-text/80">
-                    <Icono size={16} strokeWidth={2} className="text-primary flex-shrink-0" />
-                    {b.texto}
+          producto.condicion !== 'NUEVO' || beneficios.length > 0 ? (
+            <div className="space-y-3">
+              {producto.condicion !== 'NUEVO' && (
+                <div className={`border p-4 ${CONDICION_META[producto.condicion].panelClass}`}>
+                  <p className="font-mono text-xs font-bold uppercase tracking-wider">
+                    {CONDICION_META[producto.condicion].tituloPanel}
                   </p>
-                )
-              })}
+                  {producto.detalleEstado && (
+                    <p className="mt-1.5 text-[13px] leading-relaxed opacity-90">
+                      {producto.detalleEstado}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {beneficios.length > 0 && (
+                <div className="space-y-3 border border-primary/20 p-4">
+                  {beneficios.map((b, i) => {
+                    const Icono = MAPA_ICONOS_BENEFICIO[b.icono]
+                    return (
+                      <p key={i} className="flex items-center gap-2.5 text-[13px] font-medium text-text/80">
+                        <Icono size={16} strokeWidth={2} className="text-primary flex-shrink-0" />
+                        {b.texto}
+                      </p>
+                    )
+                  })}
+                </div>
+              )}
             </div>
           ) : undefined
         }

@@ -49,9 +49,11 @@ model Producto {
   precio           Int
   descuento   Int?
   stock       Int        @default(0)
-  activo      Boolean    @default(true)
-  destacado   Boolean    @default(false)
-  orden       Int        @default(0)
+  activo      Boolean           @default(true)
+  destacado   Boolean           @default(false)
+  condicion   CondicionProducto @default(NUEVO)
+  detalleEstado String?
+  orden       Int               @default(0)
   categoria   Categoria  @relation(fields: [categoriaId], references: [id])
   categoriaId String
   imagenes       Imagen[]
@@ -234,4 +236,10 @@ enum EstadoPedido {
   ENVIADO
   ENTREGADO
   CANCELADO
+}
+
+enum CondicionProducto {
+  NUEVO
+  OPEN_BOX
+  USADO
 }

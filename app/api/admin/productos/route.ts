@@ -54,6 +54,8 @@ export async function POST(req: NextRequest) {
         sku: productoData.sku || null,
         marcaId: productoData.marcaId || null,
         descripcion: productoData.descripcion || null,
+        detalleEstado:
+          productoData.condicion === 'NUEVO' ? null : productoData.detalleEstado || null,
         especificaciones:
           productoData.especificaciones && productoData.especificaciones.length > 0
             ? productoData.especificaciones

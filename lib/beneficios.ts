@@ -1,5 +1,6 @@
 import {
   Award,
+  BadgeCheck,
   CreditCard,
   MessageCircle,
   Package,
@@ -13,6 +14,7 @@ import {
 export const ICONOS_BENEFICIO = [
   { id: 'truck', label: 'Envío (camión)' },
   { id: 'credit-card', label: 'Pago / Tarjeta' },
+  { id: 'badge-check', label: 'Productos originales' },
   { id: 'shield-check', label: 'Garantía / Original' },
   { id: 'rotate-ccw', label: 'Cambios / Devoluciones' },
   { id: 'message-circle', label: 'WhatsApp / Atención' },
@@ -31,6 +33,7 @@ export interface BeneficioProducto {
 export const MAPA_ICONOS_BENEFICIO: Record<IconoBeneficioId, LucideIcon> = {
   truck: Truck,
   'credit-card': CreditCard,
+  'badge-check': BadgeCheck,
   'shield-check': ShieldCheck,
   'rotate-ccw': RotateCcw,
   'message-circle': MessageCircle,

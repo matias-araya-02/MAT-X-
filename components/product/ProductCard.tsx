@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { calcularPrecioFinal } from '@/lib/pricing'
+import { CONDICION_META } from '@/lib/condicion'
 import type { Producto, Categoria, Marca, Imagen, Variante } from '@prisma/client'
 import { CardAddToCartButton } from './CardAddToCartButton'
 import { FavoritoButton } from './FavoritoButton'
@@ -56,6 +57,13 @@ export function ProductCard({ producto, descuentoTransferencia = 0 }: Props) {
         {sinStock && (
           <span className="absolute bottom-1.5 left-1.5 bg-zinc-800/80 px-1.5 py-0.5 font-mono text-[10px] text-white sm:bottom-2 sm:left-2 sm:px-2 sm:text-xs">
             Sin stock
+          </span>
+        )}
+        {producto.condicion !== 'NUEVO' && (
+          <span
+            className={`absolute bottom-1.5 right-1.5 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider sm:bottom-2 sm:right-2 sm:px-2 sm:text-xs ${CONDICION_META[producto.condicion].badgeClass}`}
+          >
+            {CONDICION_META[producto.condicion].etiquetaCorta}
           </span>
         )}
       </CardImages>

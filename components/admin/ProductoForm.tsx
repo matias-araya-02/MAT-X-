@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import type { CondicionProducto } from '@prisma/client'
 import { AlertTriangle, Bold, Camera, Check, List, X } from 'lucide-react'
+import { CONDICIONES_PRODUCTO } from '@/lib/condicion'
 import { htmlAPasteDescripcion, normalizarTextoPlanoPegado } from '@/lib/descripcion'
 import type { OpcionVariante } from '@/lib/variantes'
 import {
@@ -71,6 +73,8 @@ export interface ProductoFormData {
   stock: number
   activo: boolean
   destacado: boolean
+  condicion: CondicionProducto
+  detalleEstado: string
   categoriaId: string
   variantes: VarianteFormItem[]
 }
@@ -89,6 +93,7 @@ interface Props {
   marcas: Marca[]
   producto?: ProductoFormData
   imagenesProducto?: ImagenProductoAdmin[]
+  descuentoTransferencia?: number
 }
 
 const MAX_BYTES = 5 * 1024 * 1024
@@ -108,6 +113,7 @@ export function ProductoForm({
   marcas,
   producto,
   imagenesProducto = [],
+  descuentoTransferencia = 0,
 }: Props) {
   const router = useRouter()
   const isEditing = !!producto?.id
@@ -125,6 +131,8 @@ export function ProductoForm({
     stock: producto?.stock ?? 0,
     activo: producto?.activo ?? true,
     destacado: producto?.destacado ?? false,
+    condicion: producto?.condicion ?? 'NUEVO',
+    detalleEstado: producto?.detalleEstado ?? '',
     categoriaId: producto?.categoriaId ?? categorias[0]?.id ?? '',
     variantes: producto?.variantes ?? [],
   })
@@ -146,6 +154,26 @@ export function ProductoForm({
   // Producto ya creado (por si hay que reintentar solo la subida de imágenes)
   const [creado, setCreado] = useState(false)
   const [createdId, setCreatedId] = useState<string | null>(null)
+
+  // Vista previa de precios (misma fórmula que la tienda)
+  const descuentoAplicado = Math.min(100, Math.max(0, form.descuento || 0))
+  const calcularFinal = (precioBase: number) =>
+    descuentoAplicado > 0
+      ? Math.round(precioBase * (1 - descuentoAplicado / 100))
+      : precioBase
+  const calcularTransferencia = (precioFinal: number) =>
+    descuentoTransferencia > 0
+      ? Math.round(precioFinal * (1 - descuentoTransferencia / 100))
+      : null
+
+  const precioBaseValido = form.precio > 0
+  const precioFinalPreview = precioBaseValido ? calcularFinal(form.precio) : 0
+  const precioTransfPreview = precioBaseValido
+    ? calcularTransferencia(precioFinalPreview)
+    : null
+  const variantesConPrecioPropio = form.variantes.filter(
+    (v) => typeof v.precio === 'number' && v.precio > 0
+  )
 
   // Liberar las vistas previas al salir del formulario
   const pendientesRef = useRef(pendientes)
@@ -371,6 +399,8 @@ export function ProductoForm({
           marcaId: form.marcaId || null,
           sku: form.sku || null,
           descripcion: form.descripcion || null,
+          detalleEstado:
+            form.condicion === 'NUEVO' ? null : form.detalleEstado.trim() || null,
           especificaciones: specsLimpias,
           opcionesVariante: opcionesLimpias,
           descuento: form.descuento || null,
@@ -415,6 +445,8 @@ export function ProductoForm({
           marcaId: form.marcaId || null,
           sku: form.sku || null,
           descripcion: form.descripcion || null,
+          detalleEstado:
+            form.condicion === 'NUEVO' ? null : form.detalleEstado.trim() || null,
           especificaciones: specsLimpias,
           opcionesVariante: opcionesLimpias,
           descuento: form.descuento || null,
@@ -801,6 +833,143 @@ export function ProductoForm({
             </p>
           )}
         </div>
+      </div>
+
+      {/* Vista previa de precio final (con y sin transferencia) */}
+      {(precioBaseValido || variantesConPrecioPropio.length > 0) && (
+        <div className="border border-primary/20 bg-surface/40 p-3.5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-muted">
+              Vista previa del precio final
+            </span>
+            {descuentoAplicado > 0 && (
+              <span className="badge-discount !px-1.5 !py-0.5 !text-[10px]">
+                -{descuentoAplicado}% dto. producto
+              </span>
+            )}
+          </div>
+
+          {precioBaseValido && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="bg-background border border-primary/15 px-3 py-2.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-muted mb-1">
+                  Sin transferencia
+                </p>
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <span className="font-sans text-xl font-bold leading-none text-text">
+                    ${precioFinalPreview.toLocaleString('es-AR')}
+                  </span>
+                  {descuentoAplicado > 0 && (
+                    <span className="font-mono text-xs text-muted line-through">
+                      ${form.precio.toLocaleString('es-AR')}
+                    </span>
+                  )}
+                </div>
+                {descuentoAplicado > 0 && (
+                  <p className="font-mono text-[11px] text-muted mt-1">
+                    Ahorro: ${(form.precio - precioFinalPreview).toLocaleString('es-AR')}
+                  </p>
+                )}
+              </div>
+
+              <div className="bg-green-50/70 border border-green-200 px-3 py-2.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-green-700 mb-1">
+                  {descuentoTransferencia > 0
+                    ? `Con transferencia (-${descuentoTransferencia}%)`
+                    : 'Con transferencia'}
+                </p>
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <span className="font-sans text-xl font-bold leading-none text-green-700">
+                    ${(precioTransfPreview ?? precioFinalPreview).toLocaleString('es-AR')}
+                  </span>
+                  {precioTransfPreview !== null && precioTransfPreview < precioFinalPreview && (
+                    <span className="font-mono text-xs text-green-700/70 line-through">
+                      ${precioFinalPreview.toLocaleString('es-AR')}
+                    </span>
+                  )}
+                </div>
+                <p className="font-mono text-[11px] text-green-700/80 mt-1">
+                  {descuentoTransferencia > 0
+                    ? 'Acumulado sobre el precio con descuento'
+                    : 'Sin descuento por transferencia configurado'}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {variantesConPrecioPropio.length > 0 && (
+            <div className="border-t border-primary/10 pt-2.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5">
+                Variantes con precio propio
+              </p>
+              <div className="space-y-1">
+                {variantesConPrecioPropio.map((v, idx) => {
+                  const base = v.precio!
+                  const finalVar = calcularFinal(base)
+                  const transfVar = calcularTransferencia(finalVar)
+                  return (
+                    <div
+                      key={v.id ?? `${v.nombre}-${idx}`}
+                      className="flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs"
+                    >
+                      <span className="text-text truncate">{v.nombre || 'Variante'}</span>
+                      <span className="flex flex-wrap items-baseline gap-2 shrink-0">
+                        <span className="font-bold text-text">
+                          ${finalVar.toLocaleString('es-AR')}
+                        </span>
+                        {transfVar !== null && (
+                          <span className="text-green-700">
+                            ↳ ${transfVar.toLocaleString('es-AR')} transf.
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Condición y estado del producto */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label className="block font-mono text-xs text-muted uppercase tracking-wider mb-1">
+            Condición
+          </label>
+          <select
+            value={form.condicion}
+            onChange={(e) => updateField('condicion', e.target.value as CondicionProducto)}
+            className="w-full bg-background border border-primary/30 px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary"
+          >
+            {CONDICIONES_PRODUCTO.map((op) => (
+              <option key={op.id} value={op.id}>
+                {op.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {form.condicion !== 'NUEVO' && (
+          <div className="md:col-span-2">
+            <label className="block font-mono text-xs text-muted uppercase tracking-wider mb-1">
+              Detalle del estado (opcional)
+            </label>
+            <input
+              type="text"
+              maxLength={300}
+              value={form.detalleEstado}
+              onChange={(e) => updateField('detalleEstado', e.target.value)}
+              className="w-full bg-background border border-primary/30 px-3 py-2 font-mono text-sm focus:outline-none focus:border-primary"
+              placeholder={
+                form.condicion === 'OPEN_BOX'
+                  ? 'Ej: Caja abierta para exhibición, sin uso, accesorios completos'
+                  : 'Ej: Estética 9/10, incluye caja y cable original, sin detalles'
+              }
+            />
+          </div>
+        )}
       </div>
 
       {/* Toggles */}

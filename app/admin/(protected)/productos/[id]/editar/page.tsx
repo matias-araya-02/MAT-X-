@@ -13,7 +13,7 @@ interface Props {
 export default async function EditarProductoPage({ params }: Props) {
   const { id } = await params
 
-  const [producto, categorias, marcas] = await Promise.all([
+  const [producto, categorias, marcas, config] = await Promise.all([
     prisma.producto.findUnique({
       where: { id },
       include: {
@@ -28,6 +28,10 @@ export default async function EditarProductoPage({ params }: Props) {
     prisma.marca.findMany({
       orderBy: { nombre: 'asc' },
       select: { id: true, nombre: true },
+    }),
+    prisma.config.findUnique({
+      where: { id: 1 },
+      select: { descuentoTransferencia: true },
     }),
   ])
 
@@ -49,6 +53,8 @@ export default async function EditarProductoPage({ params }: Props) {
     stock: producto.stock,
     activo: producto.activo,
     destacado: producto.destacado,
+    condicion: producto.condicion,
+    detalleEstado: producto.detalleEstado ?? '',
     categoriaId: producto.categoriaId,
     variantes: producto.variantes.map((v, idx) => ({
       id: v.id,
@@ -71,6 +77,7 @@ export default async function EditarProductoPage({ params }: Props) {
         categorias={categorias}
         marcas={marcas}
         producto={productoData}
+        descuentoTransferencia={config?.descuentoTransferencia ?? 0}
         imagenesIniciales={producto.imagenes.map((img) => ({
           id: img.id,
           url: img.url,

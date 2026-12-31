@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { X } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { GripVertical, X } from 'lucide-react'
 import {
   ICONOS_BENEFICIO,
   MAPA_ICONOS_BENEFICIO,
@@ -11,17 +11,27 @@ import {
   type IconoBeneficioId,
 } from '@/lib/beneficios'
 
+interface BeneficioItemForm extends BeneficioProducto {
+  uid: number
+}
+
 interface ConfigData {
   descuentoTransferencia: number
   beneficiosProducto?: unknown
 }
 
 export default function ConfigForm() {
+  const nextUidRef = useRef(1)
   const [descuento, setDescuento] = useState(0)
-  const [beneficios, setBeneficios] = useState<BeneficioProducto[]>([])
+  const [beneficios, setBeneficios] = useState<BeneficioItemForm[]>([])
+  const [arrastrandoUid, setArrastrandoUid] = useState<number | null>(null)
+  const [sobreUid, setSobreUid] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+
+  const asignarUids = (lista: BeneficioProducto[]): BeneficioItemForm[] =>
+    lista.map((b) => ({ ...b, uid: nextUidRef.current++ }))
 
   useEffect(() => {
     fetch('/api/admin/config')
@@ -29,7 +39,8 @@ export default function ConfigForm() {
       .then((data: ConfigData) => {
         setDescuento(data.descuentoTransferencia)
         const parsed = parsearBeneficios(data.beneficiosProducto)
-        setBeneficios(parsed ?? beneficiosPorDefecto(data.descuentoTransferencia))
+        const lista = parsed ?? beneficiosPorDefecto(data.descuentoTransferencia)
+        setBeneficios(asignarUids(lista))
         setLoading(false)
       })
       .catch(() => {
@@ -38,13 +49,40 @@ export default function ConfigForm() {
       })
   }, [])
 
+  const handleDropBeneficio = (destinoUid: number) => {
+    if (arrastrandoUid === null || arrastrandoUid === destinoUid) {
+      setArrastrandoUid(null)
+      setSobreUid(null)
+      return
+    }
+
+    setBeneficios((prev) => {
+      const origenIdx = prev.findIndex((item) => item.uid === arrastrandoUid)
+      const destinoIdx = prev.findIndex((item) => item.uid === destinoUid)
+      if (origenIdx === -1 || destinoIdx === -1) return prev
+
+      const nuevaLista = [...prev]
+      const [movido] = nuevaLista.splice(origenIdx, 1)
+      nuevaLista.splice(destinoIdx, 0, movido)
+      return nuevaLista
+    })
+
+    setArrastrandoUid(null)
+    setSobreUid(null)
+  }
+
   const handleSave = async () => {
     setSaving(true)
     setMessage(null)
 
-    const beneficiosLimpios = beneficios
+    const beneficiosFiltrados = beneficios
       .map((b) => ({ ...b, texto: b.texto.trim() }))
       .filter((b) => b.texto.length > 0)
+
+    const beneficiosPayload: BeneficioProducto[] = beneficiosFiltrados.map(({ icono, texto }) => ({
+      icono,
+      texto,
+    }))
 
     try {
       const res = await fetch('/api/admin/config', {
@@ -52,7 +90,7 @@ export default function ConfigForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           descuentoTransferencia: descuento,
-          beneficiosProducto: beneficiosLimpios,
+          beneficiosProducto: beneficiosPayload,
         }),
       })
 
@@ -61,7 +99,7 @@ export default function ConfigForm() {
         throw new Error(data.error || 'Error al guardar')
       }
 
-      setBeneficios(beneficiosLimpios)
+      setBeneficios(beneficiosFiltrados)
       setMessage({ type: 'success', text: 'Configuración guardada correctamente' })
     } catch (err) {
       setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Error al guardar' })
@@ -104,7 +142,7 @@ export default function ConfigForm() {
       </div>
 
       {/* Beneficios en página de producto */}
-      <div className="bg-white border border-zinc-200 rounded-xl p-6 max-w-2xl">
+      <div className="bg-white border border-zinc-200 rounded-xl p-6 max-w-3xl">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
             <h2 className="font-heading text-xl font-bold mb-1">
@@ -113,12 +151,20 @@ export default function ConfigForm() {
             <p className="text-sm text-zinc-500">
               Ítems que aparecen debajo del botón &ldquo;Agregar al carrito&rdquo; en cada producto.
             </p>
+            {beneficios.length > 1 && (
+              <p className="mt-1 font-mono text-xs text-zinc-400">
+                Arrastrá desde los puntos para cambiar el orden.
+              </p>
+            )}
           </div>
           {beneficios.length < 10 && (
             <button
               type="button"
               onClick={() =>
-                setBeneficios((prev) => [...prev, { icono: 'truck', texto: '' }])
+                setBeneficios((prev) => [
+                  ...prev,
+                  { uid: nextUidRef.current++, icono: 'truck', texto: '' },
+                ])
               }
               className="text-xs font-mono text-primary hover:underline whitespace-nowrap pt-1"
             >
@@ -133,10 +179,62 @@ export default function ConfigForm() {
           </p>
         ) : (
           <div className="space-y-3">
-            {beneficios.map((b, i) => {
+            {beneficios.map((b) => {
               const Icono = MAPA_ICONOS_BENEFICIO[b.icono]
+              const estaArrastrando = arrastrandoUid === b.uid
+              const esDestino =
+                sobreUid === b.uid && arrastrandoUid !== null && arrastrandoUid !== b.uid
+
               return (
-                <div key={i} className="flex items-center gap-2">
+                <div
+                  key={b.uid}
+                  onDragStart={(e) => {
+                    setArrastrandoUid(b.uid)
+                    e.dataTransfer.effectAllowed = 'move'
+                    e.dataTransfer.setData('text/plain', String(b.uid))
+                  }}
+                  onDragOver={(e) => {
+                    if (arrastrandoUid === null) return
+                    e.preventDefault()
+                    e.dataTransfer.dropEffect = 'move'
+                    if (sobreUid !== b.uid) setSobreUid(b.uid)
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    e.currentTarget.removeAttribute('draggable')
+                    handleDropBeneficio(b.uid)
+                  }}
+                  onDragEnd={(e) => {
+                    e.currentTarget.removeAttribute('draggable')
+                    setArrastrandoUid(null)
+                    setSobreUid(null)
+                  }}
+                  onMouseUp={(e) => {
+                    e.currentTarget.removeAttribute('draggable')
+                  }}
+                  className={`flex items-center gap-2 rounded-lg border-t-2 py-0.5 transition-colors ${
+                    estaArrastrando
+                      ? 'border-t-transparent opacity-40'
+                      : esDestino
+                        ? 'border-t-primary bg-primary/5'
+                        : 'border-t-transparent'
+                  }`}
+                >
+                  <div
+                    aria-label="Arrastrar para reordenar"
+                    title="Mantener apretado y arrastrar para reordenar"
+                    onMouseDown={(e) => {
+                      if (saving || beneficios.length < 2) return
+                      e.currentTarget.parentElement?.setAttribute('draggable', 'true')
+                    }}
+                    className={`shrink-0 p-1 text-zinc-400 transition-colors ${
+                      saving || beneficios.length < 2
+                        ? 'cursor-default opacity-30'
+                        : 'cursor-grab hover:text-zinc-600 active:cursor-grabbing'
+                    }`}
+                  >
+                    <GripVertical size={16} />
+                  </div>
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-primary">
                     <Icono size={18} />
                   </div>
@@ -144,8 +242,8 @@ export default function ConfigForm() {
                     value={b.icono}
                     onChange={(e) =>
                       setBeneficios((prev) =>
-                        prev.map((item, idx) =>
-                          idx === i
+                        prev.map((item) =>
+                          item.uid === b.uid
                             ? { ...item, icono: e.target.value as IconoBeneficioId }
                             : item
                         )
@@ -165,8 +263,8 @@ export default function ConfigForm() {
                     value={b.texto}
                     onChange={(e) =>
                       setBeneficios((prev) =>
-                        prev.map((item, idx) =>
-                          idx === i ? { ...item, texto: e.target.value } : item
+                        prev.map((item) =>
+                          item.uid === b.uid ? { ...item, texto: e.target.value } : item
                         )
                       )
                     }
@@ -176,7 +274,7 @@ export default function ConfigForm() {
                   <button
                     type="button"
                     onClick={() =>
-                      setBeneficios((prev) => prev.filter((_, idx) => idx !== i))
+                      setBeneficios((prev) => prev.filter((item) => item.uid !== b.uid))
                     }
                     aria-label="Eliminar ítem"
                     className="p-2 text-zinc-400 hover:text-red-500 transition-colors"

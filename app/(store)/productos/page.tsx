@@ -4,6 +4,7 @@ import { ProductCard } from '@/components/product/ProductCard'
 import { FiltrosSidebar } from '@/components/product/FiltrosSidebar'
 import { OrdenSelect } from '@/components/product/OrdenSelect'
 import { calcularPrecioFinal } from '@/lib/pricing'
+import { CONDICIONES_PRODUCTO } from '@/lib/condicion'
 import { prisma } from '@/lib/prisma'
 
 export const metadata: Metadata = {
@@ -41,6 +42,7 @@ interface Props {
   searchParams: Promise<{
     categoria?: string
     marca?: string
+    condicion?: string
     min?: string
     max?: string
     orden?: string
@@ -65,6 +67,7 @@ export default async function ProductosPage({ searchParams }: Props) {
   const sp = await searchParams
   const categoriasSel = toList(sp.categoria)
   const marcasSel = toList(sp.marca)
+  const condicionesSel = toList(sp.condicion)
   const min = toInt(sp.min)
   const max = toInt(sp.max)
   const orden = sp.orden ?? 'recientes'
@@ -100,6 +103,16 @@ export default async function ProductosPage({ searchParams }: Props) {
     }))
     .filter((m) => m.count > 0)
 
+  // Solo se muestra el filtro de condición si hay al menos un producto usado u open box activo
+  const hayNoNuevos = itemsCatalogo.some(({ producto }) => producto.condicion !== 'NUEVO')
+  const condicionesFacet = hayNoNuevos
+    ? CONDICIONES_PRODUCTO.map((c) => ({
+        nombre: c.etiquetaCorta,
+        slug: c.slug,
+        count: itemsCatalogo.filter(({ producto }) => producto.condicion === c.id).length,
+      })).filter((c) => c.count > 0)
+    : []
+
   const precios = itemsCatalogo.map((x) => x.precioFinal)
   const precioMin = precios.length ? Math.min(...precios) : 0
   const precioMax = precios.length ? Math.max(...precios) : 0
@@ -111,6 +124,11 @@ export default async function ProductosPage({ searchParams }: Props) {
     }
     if (marcasSel.length && (!producto.marca?.slug || !marcasSel.includes(producto.marca.slug))) {
       return false
+    }
+    if (condicionesSel.length) {
+      const slugCondicion =
+        CONDICIONES_PRODUCTO.find((c) => c.id === producto.condicion)?.slug ?? 'nuevo'
+      if (!condicionesSel.includes(slugCondicion)) return false
     }
     if (min !== undefined && precioFinal < min) return false
     if (max !== undefined && precioFinal > max) return false
@@ -134,6 +152,7 @@ export default async function ProductosPage({ searchParams }: Props) {
   const paramsSinQ = new URLSearchParams()
   if (sp.categoria) paramsSinQ.set('categoria', sp.categoria)
   if (sp.marca) paramsSinQ.set('marca', sp.marca)
+  if (sp.condicion) paramsSinQ.set('condicion', sp.condicion)
   if (sp.min) paramsSinQ.set('min', sp.min)
   if (sp.max) paramsSinQ.set('max', sp.max)
   if (sp.orden) paramsSinQ.set('orden', sp.orden)
@@ -152,6 +171,7 @@ export default async function ProductosPage({ searchParams }: Props) {
         <FiltrosSidebar
           categorias={categoriasFacet}
           marcas={marcasFacet}
+          condiciones={condicionesFacet}
           precioMin={precioMin}
           precioMax={precioMax}
         />

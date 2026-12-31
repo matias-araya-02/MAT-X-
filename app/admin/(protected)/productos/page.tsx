@@ -29,6 +29,7 @@ export default async function AdminProductosPage() {
         : p.stock,
     destacado: p.destacado,
     activo: p.activo,
+    condicion: p.condicion,
     imagenUrl: p.imagenes[0]?.url ?? null,
   }))
 

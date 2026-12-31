@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import { nombreConCondicion } from '@/lib/condicion'
 import type { PedidoItem } from '@/lib/validations'
 
 interface ItemConPrecio {
@@ -68,7 +69,7 @@ export async function calcularTotal(items: PedidoItem[]): Promise<{
       itemsConPrecio.push({
         productoId: producto.id,
         varianteId: variante.id,
-        nombre: producto.nombre,
+        nombre: nombreConCondicion(producto.nombre, producto.condicion),
         marca,
         imagen: variante.imagen?.url ?? imagen,
         variante: variante.nombre,
@@ -86,7 +87,7 @@ export async function calcularTotal(items: PedidoItem[]): Promise<{
 
       itemsConPrecio.push({
         productoId: producto.id,
-        nombre: producto.nombre,
+        nombre: nombreConCondicion(producto.nombre, producto.condicion),
         marca,
         imagen,
         precio: precioFinal,

@@ -21,6 +21,7 @@ interface Props {
   marcas: Marca[]
   producto: ProductoFormData & { id: string }
   imagenesIniciales: ImagenProductoAdmin[]
+  descuentoTransferencia?: number
 }
 
 export function EditarProductoClient({
@@ -28,6 +29,7 @@ export function EditarProductoClient({
   marcas,
   producto,
   imagenesIniciales,
+  descuentoTransferencia = 0,
 }: Props) {
   const router = useRouter()
   const [imagenes, setImagenes] = useState<ImagenProductoAdmin[]>(imagenesIniciales)
@@ -65,6 +67,7 @@ export function EditarProductoClient({
         marcas={marcas}
         producto={producto}
         imagenesProducto={imagenes}
+        descuentoTransferencia={descuentoTransferencia}
       />
     </>
   )

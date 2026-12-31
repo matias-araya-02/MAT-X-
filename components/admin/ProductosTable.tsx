@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import type { CondicionProducto } from '@prisma/client'
 import { GripVertical, Package } from 'lucide-react'
 import { ToggleProductoActivo } from '@/components/admin/ToggleProductoActivo'
+import { CONDICION_META } from '@/lib/condicion'
 
 export interface ProductoFila {
   id: string
@@ -16,6 +18,7 @@ export interface ProductoFila {
   stockTotal: number
   destacado: boolean
   activo: boolean
+  condicion: CondicionProducto
   imagenUrl: string | null
 }
 
@@ -188,9 +191,18 @@ export function ProductosTable({ productosIniciales }: Props) {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="max-w-[180px] truncate font-heading text-sm font-semibold">
-                          {p.nombre}
-                        </p>
+                        <div className="flex items-center gap-1.5">
+                          <p className="max-w-[180px] truncate font-heading text-sm font-semibold">
+                            {p.nombre}
+                          </p>
+                          {p.condicion !== 'NUEVO' && (
+                            <span
+                              className={`shrink-0 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase leading-none ${CONDICION_META[p.condicion].badgeClass}`}
+                            >
+                              {CONDICION_META[p.condicion].etiquetaCorta}
+                            </span>
+                          )}
+                        </div>
                         <p className="font-mono text-xs text-muted">{p.sku ?? '—'}</p>
                       </div>
                     </div>

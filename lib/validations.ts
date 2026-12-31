@@ -102,6 +102,8 @@ export const productoAdminSchema = z.object({
   stock: z.number().int().min(0),
   activo: z.boolean(),
   destacado: z.boolean(),
+  condicion: z.enum(['NUEVO', 'OPEN_BOX', 'USADO']).default('NUEVO'),
+  detalleEstado: z.string().trim().max(300).optional().nullable(),
   categoriaId: z.string().min(1),
   variantes: z.array(varianteAdminSchema).optional(),
 })

@@ -8,6 +8,7 @@ import { iniciarProgresoNavegacion } from '@/components/layout/NavigationProgres
 interface Props {
   categorias: { nombre: string; slug: string; count: number }[]
   marcas: { nombre: string; slug: string; count: number }[]
+  condiciones?: { nombre: string; slug: string; count: number }[]
   precioMin: number
   precioMax: number
 }
@@ -26,7 +27,13 @@ function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode
   )
 }
 
-export function FiltrosSidebar({ categorias, marcas, precioMin, precioMax }: Props) {
+export function FiltrosSidebar({
+  categorias,
+  marcas,
+  condiciones = [],
+  precioMin,
+  precioMax,
+}: Props) {
   const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
@@ -36,6 +43,7 @@ export function FiltrosSidebar({ categorias, marcas, precioMin, precioMax }: Pro
 
   const categoriasSel = lista(params.get('categoria'))
   const marcasSel = lista(params.get('marca'))
+  const condicionesSel = lista(params.get('condicion'))
 
   const [min, setMin] = useState(params.get('min') ?? '')
   const [max, setMax] = useState(params.get('max') ?? '')
@@ -47,7 +55,11 @@ export function FiltrosSidebar({ categorias, marcas, precioMin, precioMax }: Pro
   }, [params])
 
   const cantidadActivos =
-    categoriasSel.length + marcasSel.length + (params.get('min') ? 1 : 0) + (params.get('max') ? 1 : 0)
+    categoriasSel.length +
+    marcasSel.length +
+    condicionesSel.length +
+    (params.get('min') ? 1 : 0) +
+    (params.get('max') ? 1 : 0)
 
   function navegar(cambios: Record<string, string | null>) {
     const next = new URLSearchParams(params.toString())
@@ -75,7 +87,7 @@ export function FiltrosSidebar({ categorias, marcas, precioMin, precioMax }: Pro
   }
 
   function limpiar() {
-    navegar({ categoria: null, marca: null, min: null, max: null })
+    navegar({ categoria: null, marca: null, condicion: null, min: null, max: null })
   }
 
   useEffect(() => {
@@ -204,6 +216,28 @@ export function FiltrosSidebar({ categorias, marcas, precioMin, precioMax }: Pro
                       />
                       <span className="flex-1">{cat.nombre}</span>
                       <span className="font-mono text-xs">({cat.count})</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </Grupo>
+          )}
+
+          {/* Condición */}
+          {condiciones.length > 0 && (
+            <Grupo titulo="Condición">
+              <ul className="space-y-2">
+                {condiciones.map((c) => (
+                  <li key={c.slug}>
+                    <label className="flex cursor-pointer items-center gap-2 font-sans text-sm text-muted transition-colors hover:text-text">
+                      <input
+                        type="checkbox"
+                        checked={condicionesSel.includes(c.slug)}
+                        onChange={() => toggle('condicion', c.slug, condicionesSel)}
+                        className="h-4 w-4 accent-primary"
+                      />
+                      <span className="flex-1">{c.nombre}</span>
+                      <span className="font-mono text-xs">({c.count})</span>
                     </label>
                   </li>
                 ))}
