@@ -9,6 +9,7 @@ interface Props {
   imagenes: Imagen[]
   nombre: string
   imagenTarget?: { id: string; seq: number } | null
+  badgeSlot?: React.ReactNode
 }
 
 // Nivel de zoom al pasar el cursor (2 = el doble)
@@ -17,7 +18,7 @@ const ZOOM = 2
 // Distancia mínima (px) para que un deslizamiento con el dedo cambie de imagen
 const UMBRAL_SWIPE = 50
 
-export function Gallery({ imagenes, nombre, imagenTarget }: Props) {
+export function Gallery({ imagenes, nombre, imagenTarget, badgeSlot }: Props) {
   // "previa" se guarda para saber qué imágenes pueden animarse y cuáles deben "saltar" sin animación
   const [pos, setPos] = useState({ activa: 0, previa: 0 })
   const [ultimoTargetSeq, setUltimoTargetSeq] = useState(imagenTarget?.seq ?? 0)
@@ -171,6 +172,12 @@ export function Gallery({ imagenes, nombre, imagenTarget }: Props) {
             </div>
           )
         })}
+
+        {badgeSlot && (
+          <div className="pointer-events-none absolute left-3 top-3 z-10">
+            {badgeSlot}
+          </div>
+        )}
 
         {hayMultiples && (
           <>

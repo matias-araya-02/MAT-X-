@@ -25,6 +25,7 @@ interface Props {
   producto: ProductoDetalle
   descuentoTransferencia: number
   headerSlot: React.ReactNode
+  galeriaBadgeSlot?: React.ReactNode
   beneficiosSlot?: React.ReactNode
   accionExtra?: React.ReactNode
 }
@@ -45,6 +46,7 @@ export function ProductoDetalleInteractivo({
   producto,
   descuentoTransferencia,
   headerSlot,
+  galeriaBadgeSlot,
   beneficiosSlot,
   accionExtra,
 }: Props) {
@@ -280,6 +282,7 @@ export function ProductoDetalleInteractivo({
         imagenes={producto.imagenes}
         nombre={producto.nombre}
         imagenTarget={imagenTarget}
+        badgeSlot={galeriaBadgeSlot}
       />
 
       {/* Info */}

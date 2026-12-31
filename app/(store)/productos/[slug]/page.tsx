@@ -140,20 +140,20 @@ export default async function ProductoDetallePage({ params }: Props) {
       <ProductoDetalleInteractivo
         producto={producto}
         descuentoTransferencia={descuentoTransferencia}
+        galeriaBadgeSlot={
+          producto.condicion !== 'NUEVO' ? (
+            <span
+              className={`inline-block px-2.5 py-1 font-mono text-[11px] font-bold uppercase leading-none tracking-wider ${CONDICION_META[producto.condicion].badgeClass}`}
+            >
+              {CONDICION_META[producto.condicion].etiquetaCorta}
+            </span>
+          ) : undefined
+        }
         headerSlot={
           <div className="flex flex-col items-start gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="card-label w-fit !px-2.5 !py-1 !text-[11px] leading-none">
-                {producto.categoria.nombre}
-              </span>
-              {producto.condicion !== 'NUEVO' && (
-                <span
-                  className={`px-2.5 py-1 font-mono text-[11px] font-bold uppercase leading-none tracking-wider ${CONDICION_META[producto.condicion].badgeClass}`}
-                >
-                  {CONDICION_META[producto.condicion].etiquetaCorta}
-                </span>
-              )}
-            </div>
+            <span className="card-label w-fit !px-2.5 !py-1 !text-[11px] leading-none">
+              {producto.categoria.nombre}
+            </span>
 
             <div className="flex flex-col items-start gap-2">
               {producto.marca && (
