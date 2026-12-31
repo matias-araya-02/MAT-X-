@@ -347,18 +347,27 @@ export function CartDrawer({ descuentoTransferencia = 0 }: Props) {
             </div>
 
             <div className="border-t border-primary/20 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-              <div className="flex items-baseline justify-between gap-2 text-xs">
-                <span className="uppercase tracking-wider text-muted">
-                  {totalTransferencia !== null ? 'Transferencia' : 'Total'}
-                </span>
-                <span className="text-xl font-bold tabular-nums text-text">
+              <p className="text-[11px] uppercase tracking-wider text-text">
+                {totalTransferencia !== null ? 'Transferencia' : 'Total'}
+              </p>
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="text-[30px] font-bold leading-none tracking-tight tabular-nums text-text">
                   ${totalMostrado.toLocaleString('es-AR')}
                 </span>
+                {ahorro > 0 && (
+                  <span className="bg-green-50 px-1.5 py-0.5 text-[11px] leading-snug text-green-700">
+                    Ahorrás ${ahorro.toLocaleString('es-AR')}
+                  </span>
+                )}
               </div>
+
               {totalTransferencia !== null && (
-                <p className="mt-0.5 text-right text-[11px] text-muted tabular-nums">
-                  Efectivo / tarjeta: ${totalTarjeta.toLocaleString('es-AR')}
-                </p>
+                <div className="mt-3 flex items-center justify-between border-t border-primary/20 pt-2 text-xs">
+                  <span className="text-muted">Precio con efectivo</span>
+                  <span className="font-semibold tabular-nums text-text">
+                    ${totalTarjeta.toLocaleString('es-AR')}
+                  </span>
+                </div>
               )}
 
               {error && (
