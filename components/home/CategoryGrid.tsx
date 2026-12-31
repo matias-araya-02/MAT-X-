@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight, Package } from 'lucide-react'
+import { RevealGroup, RevealItem, ScrollReveal } from './ScrollReveal'
 
 interface Categoria {
   id: string
@@ -152,14 +153,13 @@ function getClasesGrid(i: number, total: number): GridLayout {
 function CategoriaCard({
   cat,
   index,
-  grid,
   horizontalMobile,
   horizontalDesktop,
   grande,
 }: {
   cat: Categoria
   index: number
-} & GridLayout) {
+} & Omit<GridLayout, 'grid'>) {
   const layoutContenedor = grande
     ? horizontalDesktop
       ? 'min-h-[168px] flex-row items-center justify-between gap-4 lg:min-h-[168px]'
@@ -202,7 +202,7 @@ function CategoriaCard({
   return (
     <Link
       href={`/productos?categoria=${cat.slug}`}
-      className={`${grid} group relative flex overflow-hidden border border-primary/20 bg-white p-3.5 transition-all duration-150 hover:-translate-x-1 hover:-translate-y-1 hover:border-primary hover:shadow-[4px_4px_0_0_#7c3aed] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:p-5 ${layoutContenedor}`}
+      className={`group relative flex h-full w-full overflow-hidden border border-primary/20 bg-white p-3.5 transition-all duration-150 hover:-translate-x-1 hover:-translate-y-1 hover:border-primary hover:shadow-[4px_4px_0_0_#7c3aed] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:p-5 ${layoutContenedor}`}
     >
       {/* Difuminado violeta suave detrás */}
       <div
@@ -286,26 +286,33 @@ export function CategoryGrid({ categorias }: Props) {
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:py-16">
-      <h2 className="mb-6 font-heading text-xl font-bold uppercase leading-none sm:mb-8 sm:text-3xl md:text-4xl">
-        Categorías
-      </h2>
+      <ScrollReveal variant="fade-up-sm">
+        <h2 className="mb-6 font-heading text-xl font-bold uppercase leading-none sm:mb-8 sm:text-3xl md:text-4xl">
+          Categorías
+        </h2>
+      </ScrollReveal>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:auto-rows-[210px] lg:grid-cols-4">
+      <RevealGroup className="grid grid-cols-2 gap-3 sm:gap-4 lg:auto-rows-[210px] lg:grid-cols-4">
         {visibles.map((cat, i) => {
           const layout = getClasesGrid(i, visibles.length)
           return (
-            <CategoriaCard
+            <RevealItem
               key={cat.id}
-              cat={cat}
-              index={i}
-              grid={layout.grid}
-              horizontalMobile={layout.horizontalMobile}
-              horizontalDesktop={layout.horizontalDesktop}
-              grande={layout.grande}
-            />
+              variant="fade-up"
+              delay={Math.min(i, 6) * 65}
+              className={`${layout.grid} flex`}
+            >
+              <CategoriaCard
+                cat={cat}
+                index={i}
+                horizontalMobile={layout.horizontalMobile}
+                horizontalDesktop={layout.horizontalDesktop}
+                grande={layout.grande}
+              />
+            </RevealItem>
           )
         })}
-      </div>
+      </RevealGroup>
     </section>
   )
 }

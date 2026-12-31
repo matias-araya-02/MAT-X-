@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { ScrollReveal } from './ScrollReveal'
 
 interface MarcaLogo {
   id: string
@@ -61,11 +62,13 @@ export function BrandsCarousel({ marcas }: Props) {
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:py-12 md:py-16">
-      <h2 className="mb-5 font-heading text-xl font-bold uppercase leading-none sm:mb-8 sm:text-3xl md:text-4xl">
-        Marcas
-      </h2>
+      <ScrollReveal variant="fade-up-sm">
+        <h2 className="mb-5 font-heading text-xl font-bold uppercase leading-none sm:mb-8 sm:text-3xl md:text-4xl">
+          Marcas
+        </h2>
+      </ScrollReveal>
 
-      <div className="relative overflow-hidden">
+      <ScrollReveal variant="fade" delay={90} duration={650} className="relative overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-background to-transparent sm:w-[8%]"
@@ -81,7 +84,7 @@ export function BrandsCarousel({ marcas }: Props) {
           {renderMitad(false)}
           {renderMitad(true)}
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   )
 }

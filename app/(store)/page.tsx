@@ -9,6 +9,7 @@ import { ShowcaseBanner, type ShowcaseBannerData } from '@/components/home/Showc
 import { InfoBanner, type InfoBannerData } from '@/components/home/InfoBanner'
 import { ParallaxBanner } from '@/components/home/ParallaxBanner'
 import { Proximamente } from '@/components/home/Proximamente'
+import { RevealGroup, RevealItem, ScrollReveal } from '@/components/home/ScrollReveal'
 import type { ProximoData } from '@/components/home/ProximoCard'
 import type { ProximamenteTeaserData } from '@/components/home/ProximamenteTeaser'
 import { ProductCard } from '@/components/product/ProductCard'
@@ -275,28 +276,48 @@ export default async function HomePage() {
         id="mas-vendidos"
         className="mx-auto w-full max-w-7xl scroll-mt-16 px-4 py-10 sm:py-16"
       >
-        <div className="mb-6 flex items-center justify-between gap-3 sm:mb-8 sm:items-end">
-          <h2 className="font-heading text-xl font-bold uppercase leading-none sm:text-3xl md:text-4xl">
-            Más vendidos
-          </h2>
-          <Link
-            href="/productos"
-            className="btn-outline shrink-0 whitespace-nowrap !px-3 !py-1.5 text-xs sm:!px-4 sm:!py-2 sm:text-sm"
-          >
-            Ver todos
-          </Link>
-        </div>
+        <RevealGroup className="mb-6 flex items-center justify-between gap-3 sm:mb-8 sm:items-end">
+          <RevealItem variant="fade-up-sm">
+            <h2 className="font-heading text-xl font-bold uppercase leading-none sm:text-3xl md:text-4xl">
+              Más vendidos
+            </h2>
+          </RevealItem>
+          <RevealItem variant="fade-up-sm" delay={80} className="shrink-0">
+            <Link
+              href="/productos"
+              className="btn-outline shrink-0 whitespace-nowrap !px-3 !py-1.5 text-xs sm:!px-4 sm:!py-2 sm:text-sm"
+            >
+              Ver todos
+            </Link>
+          </RevealItem>
+        </RevealGroup>
 
         {destacados.length > 0 ? (
-          <ProductCarousel label="Productos más vendidos">
-            {destacados.map((p) => (
-              <ProductCard
-                key={p.id}
-                producto={p}
-                descuentoTransferencia={descuentoTransferencia}
-              />
-            ))}
-          </ProductCarousel>
+          <RevealGroup>
+            <ProductCarousel label="Productos más vendidos">
+              {destacados.map((p, i) =>
+                i < 4 ? (
+                  <RevealItem
+                    key={p.id}
+                    variant="fade-up"
+                    delay={i * 70}
+                    className="flex h-full w-full"
+                  >
+                    <ProductCard
+                      producto={p}
+                      descuentoTransferencia={descuentoTransferencia}
+                    />
+                  </RevealItem>
+                ) : (
+                  <ProductCard
+                    key={p.id}
+                    producto={p}
+                    descuentoTransferencia={descuentoTransferencia}
+                  />
+                )
+              )}
+            </ProductCarousel>
+          </RevealGroup>
         ) : (
           <p className="font-mono text-muted text-center py-12">
             No hay productos destacados todavía.
@@ -306,7 +327,11 @@ export default async function HomePage() {
 
       <ShowcaseBanner banner={bannerShowcase} />
 
-      <InfoBanner banner={bannerInfo} />
+      {bannerInfo && (
+        <ScrollReveal variant="fade" duration={600}>
+          <InfoBanner banner={bannerInfo} />
+        </ScrollReveal>
+      )}
 
       <CategoryGrid categorias={categorias} />
 

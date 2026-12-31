@@ -227,3 +227,82 @@
     animation-range: cover 0% cover 100%;
   }
 }
+
+/* ── Animaciones de entrada al hacer scroll (ScrollReveal / RevealGroup) ── */
+:root {
+  --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --reveal-duration: 620ms;
+  --reveal-delay: 0ms;
+}
+
+/* Solo se oculta cuando JS marca explícitamente "hidden" (sin JS o en SSR todo es visible) */
+[data-reveal][data-reveal-state="hidden"],
+[data-reveal-group][data-reveal-group-state="hidden"] [data-reveal-item] {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+[data-reveal="fade-up"][data-reveal-state="hidden"],
+[data-reveal-group][data-reveal-group-state="hidden"] [data-reveal-item="fade-up"] {
+  transform: translate3d(0, 22px, 0);
+}
+
+[data-reveal="fade-up-sm"][data-reveal-state="hidden"],
+[data-reveal-group][data-reveal-group-state="hidden"] [data-reveal-item="fade-up-sm"] {
+  transform: translate3d(0, 14px, 0);
+}
+
+[data-reveal="fade"][data-reveal-state="hidden"],
+[data-reveal-group][data-reveal-group-state="hidden"] [data-reveal-item="fade"] {
+  will-change: opacity;
+}
+
+[data-reveal="scale"][data-reveal-state="hidden"],
+[data-reveal-group][data-reveal-group-state="hidden"] [data-reveal-item="scale"] {
+  transform: scale(0.94);
+}
+
+[data-reveal="clip-up"][data-reveal-state="hidden"],
+[data-reveal-group][data-reveal-group-state="hidden"] [data-reveal-item="clip-up"] {
+  transform: translate3d(0, 18px, 0);
+  clip-path: inset(100% 0 0 0);
+  will-change: clip-path, transform, opacity;
+}
+
+/* Estado visible: ejecuta la transición */
+[data-reveal][data-reveal-state="visible"],
+[data-reveal-group][data-reveal-group-state="visible"] [data-reveal-item] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  clip-path: inset(0 0 0 0);
+  transition:
+    opacity var(--reveal-duration) var(--reveal-ease) var(--reveal-delay),
+    transform var(--reveal-duration) var(--reveal-ease) var(--reveal-delay),
+    clip-path var(--reveal-duration) var(--reveal-ease) var(--reveal-delay);
+}
+
+[data-reveal="fade"][data-reveal-state="visible"],
+[data-reveal-group][data-reveal-group-state="visible"] [data-reveal-item="fade"] {
+  transition: opacity var(--reveal-duration) var(--reveal-ease) var(--reveal-delay);
+  transform: none;
+  clip-path: none;
+}
+
+[data-reveal="fade-up"][data-reveal-state="visible"],
+[data-reveal-group][data-reveal-group-state="visible"] [data-reveal-item="fade-up"],
+[data-reveal="fade-up-sm"][data-reveal-state="visible"],
+[data-reveal-group][data-reveal-group-state="visible"] [data-reveal-item="fade-up-sm"],
+[data-reveal="scale"][data-reveal-state="visible"],
+[data-reveal-group][data-reveal-group-state="visible"] [data-reveal-item="scale"] {
+  clip-path: none;
+}
+
+/* Una vez terminada la entrada se limpia will-change/transform para no interferir con hovers */
+[data-reveal][data-reveal-state="done"],
+[data-reveal-group][data-reveal-group-state="done"] [data-reveal-item] {
+  opacity: 1;
+  transform: none;
+  clip-path: none;
+  will-change: auto;
+  transition: none;
+}
