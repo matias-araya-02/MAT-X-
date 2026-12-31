@@ -6,6 +6,25 @@ interface WhatsAppOptions {
 }
 
 /**
+ * Normaliza un número de teléfono para usar en links wa.me.
+ * Si el cliente ingresó un número argentino local sin código de país (10 dígitos o con 0 inicial),
+ * antepone 549 automáticamente.
+ */
+export function normalizarTelefonoWa(raw: string): string {
+  let d = raw.replace(/\D/g, '')
+  if (!d) return ''
+  if (d.startsWith('00')) d = d.slice(2)
+  if (d.startsWith('0') && d.length === 11) {
+    d = `549${d.slice(1)}`
+  } else if (d.length === 10) {
+    d = `549${d}`
+  } else if (d.startsWith('54') && !d.startsWith('549') && d.length === 12) {
+    d = `549${d.slice(2)}`
+  }
+  return d
+}
+
+/**
  * Genera el link wa.me con el resumen del pedido.
  * El número se toma de la variable de entorno NEXT_PUBLIC_WHATSAPP_NUMBER.
  */
@@ -28,21 +47,21 @@ export function generarMensajeWhatsApp({ pedido, config }: WhatsAppOptions): str
 
   const descuentoTexto =
     config && config.descuentoTransferencia > 0
-      ? `\n💳 Descuento por transferencia: ${config.descuentoTransferencia}% (a coordinar)`
+      ? `\nDescuento por transferencia: ${config.descuentoTransferencia}% (a coordinar)`
       : ''
 
   const mensaje = [
-    `🎮 *MAT-X — Pedido #${pedido.numero}*`,
+    `*MAT-X — Pedido #${pedido.numero}*`,
     ``,
     `Hola! Quiero consultar por los siguientes productos:`,
     ``,
     lineasItems,
     ``,
-    `💰 *Total: $${pedido.total.toLocaleString('es-AR')}*${descuentoTexto}`,
+    `*Total: $${pedido.total.toLocaleString('es-AR')}*${descuentoTexto}`,
     ``,
-    `📦 Envíos a todo el país, se coordina por WhatsApp.`,
+    `Envíos a todo el país, se coordina por WhatsApp.`,
     ``,
-    `Código de pedido: \`${pedido.codigo}\``,
+    `Código de pedido: ${pedido.codigo}`,
   ].join('\n')
 
   return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { pedidoSchema } from '@/lib/validations'
 import { calcularTotal } from '@/lib/pricing'
 import { generarMensajeWhatsApp } from '@/lib/whatsapp'
+import { notificarPedidoTelegram } from '@/lib/telegram'
 import { ratelimit } from '@/lib/ratelimit'
 
 // POST /api/pedidos — crea la consulta y devuelve el link de WhatsApp
@@ -47,7 +48,10 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    // Generar link de WhatsApp
+    // Notificar por Telegram (no bloquea ni falla la creación del pedido)
+    await notificarPedidoTelegram({ pedido, config })
+
+    // Generar link de WhatsApp (opcional, por si el cliente quiere escribir primero)
     const waLink = generarMensajeWhatsApp({
       pedido,
       config,

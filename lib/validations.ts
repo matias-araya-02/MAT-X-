@@ -10,9 +10,16 @@ export const pedidoItemSchema = z.object({
 // Body del POST /api/pedidos
 export const pedidoSchema = z.object({
   items: z.array(pedidoItemSchema).min(1).max(20),
-  nombreCliente: z.string().min(2).max(100).optional(),
-  telefono: z.string().min(7).max(20).optional(),
-  notas: z.string().max(500).optional(),
+  nombreCliente: z.string().trim().min(2, 'Ingresá tu nombre').max(100),
+  telefono: z
+    .string()
+    .trim()
+    .min(8, 'Ingresá un número de WhatsApp válido')
+    .max(25, 'El número es demasiado largo')
+    .refine((v) => v.replace(/\D/g, '').length >= 8, {
+      message: 'Ingresá un número de WhatsApp válido',
+    }),
+  notas: z.string().trim().max(500).optional(),
 })
 
 export type PedidoItem = z.infer<typeof pedidoItemSchema>

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { CambiarEstadoPedido } from '@/components/admin/CambiarEstadoPedido'
 import { FileText } from 'lucide-react'
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon'
+import { normalizarTelefonoWa } from '@/lib/whatsapp'
 
 export const metadata: Metadata = { title: 'Pedidos | Admin MAT-X' }
 export const dynamic = 'force-dynamic'
@@ -117,7 +118,7 @@ export default async function AdminPedidosPage({ searchParams }: Props) {
                   <CambiarEstadoPedido pedidoId={pedido.id} estadoActual={pedido.estado} />
                   {pedido.telefono && (
                     <a
-                      href={`https://wa.me/${pedido.telefono.replace(/\D/g, '')}`}
+                      href={`https://wa.me/${normalizarTelefonoWa(pedido.telefono)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1 border border-green-400 text-green-600 hover:bg-green-50 transition-colors"
