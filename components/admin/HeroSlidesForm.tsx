@@ -20,6 +20,7 @@ interface SlideInicial {
   imagenUrl: string
   imagenPublicId: string
   imagenEscala: number
+  imagenEscalaMobile: number | null
 }
 
 interface Props {
@@ -44,6 +45,7 @@ interface SlideEstado {
   productoId: string
   activo: boolean
   imagenEscala: number
+  imagenEscalaMobile: number | null
   actual: ImagenSubida | null
   nueva: ImagenNueva | null
   subida: ImagenSubida | null // subida en un intento de guardado que falló
@@ -76,6 +78,7 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
       productoId: s.productoId,
       activo: s.activo,
       imagenEscala: s.imagenEscala ?? 100,
+      imagenEscalaMobile: s.imagenEscalaMobile ?? null,
       actual: { url: s.imagenUrl, publicId: s.imagenPublicId },
       nueva: null,
       subida: null,
@@ -119,6 +122,7 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
         productoId: '',
         activo: true,
         imagenEscala: 100,
+        imagenEscalaMobile: null,
         actual: null,
         nueva: null,
         subida: null,
@@ -143,6 +147,7 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
           ? { url: prod.imagenUrl, publicId: prod.imagenPublicId }
           : null,
       imagenEscala: prod ? Math.min(160, Math.max(40, prod.imagenEscala || 100)) : 100,
+      imagenEscalaMobile: null,
       nueva: null,
       subida: null,
     })
@@ -236,6 +241,7 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
         imagenUrl: string
         imagenPublicId: string
         imagenEscala: number
+        imagenEscalaMobile: number | null
       }[] = []
 
       for (let i = 0; i < slides.length; i++) {
@@ -282,6 +288,7 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
           imagenUrl: imagen.url,
           imagenPublicId: imagen.publicId,
           imagenEscala: s.imagenEscala,
+          imagenEscalaMobile: s.imagenEscalaMobile,
         })
       }
 
@@ -349,6 +356,7 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
           )
           const usaImagenProducto =
             prodTieneImagen && !s.nueva && s.actual?.publicId === prodSeleccionado?.imagenPublicId
+          const escalaMobileEfectiva = s.imagenEscalaMobile ?? s.imagenEscala
 
           return (
             <div key={s.key} className="border border-primary/20 bg-surface p-4">
@@ -390,45 +398,58 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
 
               <div className="flex flex-col gap-4 sm:flex-row">
                 {/* Imagen */}
-                <div className="flex-shrink-0">
-                  <div className="relative h-28 w-44 overflow-hidden border border-primary/20 bg-gradient-to-br from-primary/10 to-white">
-                    {imagenMostrada ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={imagenMostrada}
-                        alt=""
-                        style={{
-                          transform:
-                            s.imagenEscala !== 100 ? `scale(${s.imagenEscala / 100})` : undefined,
-                        }}
-                        className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-150"
-                      />
-                    ) : (
-                      <span className="absolute inset-0 flex items-center justify-center font-mono text-xs text-muted">
-                        Sin imagen
-                      </span>
+                <div className="flex-shrink-0 space-y-2.5">
+                  {/* Vista previa desktop */}
+                  <div>
+                    <div className="relative h-28 w-44 overflow-hidden border border-primary/20 bg-gradient-to-br from-primary/10 to-white">
+                      {imagenMostrada ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={imagenMostrada}
+                          alt=""
+                          style={{
+                            transform:
+                              s.imagenEscala !== 100 ? `scale(${s.imagenEscala / 100})` : undefined,
+                          }}
+                          className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-150"
+                        />
+                      ) : (
+                        <span className="absolute inset-0 flex items-center justify-center font-mono text-xs text-muted">
+                          Sin imagen
+                        </span>
+                      )}
+                    </div>
+                    {imagenMostrada && (
+                      <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted">
+                        Desktop
+                      </p>
                     )}
                   </div>
 
-                  <div className="mt-2.5 w-44">
-                    <div className="mb-1 flex items-center justify-between font-mono text-[11px] text-muted">
-                      <span>Tamaño</span>
-                      <span className="font-bold text-text">{s.imagenEscala}%</span>
+                  {/* Vista previa mobile */}
+                  {imagenMostrada && (
+                    <div>
+                      <div className="relative h-16 w-24 overflow-hidden border border-primary/20 bg-gradient-to-br from-primary/10 to-white">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={imagenMostrada}
+                          alt=""
+                          style={{
+                            transform:
+                              escalaMobileEfectiva !== 100
+                                ? `scale(${escalaMobileEfectiva / 100})`
+                                : undefined,
+                          }}
+                          className="absolute inset-0 h-full w-full object-contain p-1.5 transition-transform duration-150"
+                        />
+                      </div>
+                      <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted">
+                        Mobile
+                      </p>
                     </div>
-                    <input
-                      type="range"
-                      min={40}
-                      max={160}
-                      step={5}
-                      value={s.imagenEscala}
-                      disabled={loading}
-                      onChange={(e) => actualizar(s.key, { imagenEscala: Number(e.target.value) })}
-                      aria-label={`Tamaño de imagen del slide ${i + 1}`}
-                      className="w-full accent-primary"
-                    />
-                  </div>
+                  )}
 
-                  <div className="mt-2 flex w-44 flex-col gap-1.5">
+                  <div className="flex w-44 flex-col gap-1.5">
                     <label
                       className={`inline-flex cursor-pointer items-center justify-center gap-2 border border-primary/30 px-3 py-1.5 font-mono text-xs text-primary transition-colors hover:border-primary ${
                         loading ? 'pointer-events-none opacity-50' : ''
@@ -493,6 +514,60 @@ export function HeroSlidesForm({ slides: iniciales, productos }: Props) {
                         </option>
                       ))}
                     </select>
+                  </div>
+
+                  {/* Escala desktop */}
+                  <div>
+                    <label className="mb-1 block font-mono text-xs uppercase tracking-wider text-muted">
+                      Tamaño en desktop: {s.imagenEscala}%
+                    </label>
+                    <input
+                      type="range"
+                      min={40}
+                      max={160}
+                      step={5}
+                      value={s.imagenEscala}
+                      disabled={loading}
+                      onChange={(e) => actualizar(s.key, { imagenEscala: Number(e.target.value) })}
+                      aria-label={`Tamaño en desktop del slide ${i + 1}`}
+                      className="w-full max-w-xs accent-primary"
+                    />
+                  </div>
+
+                  {/* Escala mobile */}
+                  <div>
+                    <label className="mb-1 block font-mono text-xs uppercase tracking-wider text-muted">
+                      Tamaño en mobile: {escalaMobileEfectiva}%
+                      {s.imagenEscalaMobile === null && ' (igual que desktop)'}
+                    </label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <input
+                        type="range"
+                        min={40}
+                        max={160}
+                        step={5}
+                        value={escalaMobileEfectiva}
+                        disabled={loading}
+                        onChange={(e) =>
+                          actualizar(s.key, { imagenEscalaMobile: Number(e.target.value) })
+                        }
+                        aria-label={`Tamaño en mobile del slide ${i + 1}`}
+                        className="w-full max-w-xs accent-primary"
+                      />
+                      {s.imagenEscalaMobile !== null && (
+                        <button
+                          type="button"
+                          onClick={() => actualizar(s.key, { imagenEscalaMobile: null })}
+                          disabled={loading}
+                          className="whitespace-nowrap font-mono text-xs text-primary hover:underline disabled:opacity-50"
+                        >
+                          Usar el de desktop
+                        </button>
+                      )}
+                    </div>
+                    <p className="mt-1 font-mono text-xs text-muted">
+                      Mové este slider para darle a mobile un tamaño propio. Desktop no cambia.
+                    </p>
                   </div>
 
                   <label className="flex cursor-pointer items-center gap-2 pt-1">

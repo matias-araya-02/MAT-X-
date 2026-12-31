@@ -14,6 +14,7 @@ export default async function AdminHeroPage() {
       imagenUrl: true,
       imagenPublicId: true,
       imagenEscala: true,
+      imagenEscalaMobile: true,
     },
   })
 

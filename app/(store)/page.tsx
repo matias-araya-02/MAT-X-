@@ -151,6 +151,7 @@ async function getHeroSlides() {
       imagenUrl: true,
       imagenPublicId: true,
       imagenEscala: true,
+      imagenEscalaMobile: true,
       producto: {
         select: {
           nombre: true,
@@ -255,6 +256,7 @@ export default async function HomePage() {
       marca: marca?.nombre ?? null,
       imagenUrl,
       imagenEscala: s.imagenEscala,
+      imagenEscalaMobile: s.imagenEscalaMobile,
       precio,
       precioFinal,
       descuento: descuento ?? 0,

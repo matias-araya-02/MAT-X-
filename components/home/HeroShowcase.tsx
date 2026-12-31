@@ -20,6 +20,7 @@ export interface HeroSlideData {
   marca: string | null
   imagenUrl: string
   imagenEscala?: number
+  imagenEscalaMobile?: number | null
   precio: number
   precioFinal: number
   descuento: number
@@ -342,6 +343,9 @@ export function HeroShowcase({ slides }: Props) {
               else if (dc < -n / 2) dc += n
             }
 
+            const escalaDesktop = s.imagenEscala ?? 100
+            const escalaMobile = s.imagenEscalaMobile ?? escalaDesktop
+
             return (
               <div
                 key={s.id}
@@ -356,13 +360,13 @@ export function HeroShowcase({ slides }: Props) {
                 }}
               >
                 <div
-                  className="relative h-full w-full"
-                  style={{
-                    transform:
-                      (s.imagenEscala ?? 100) !== 100
-                        ? `scale(${(s.imagenEscala ?? 100) / 100})`
-                        : undefined,
-                  }}
+                  className="relative h-full w-full [transform:scale(var(--escala-mob))] sm:[transform:scale(var(--escala-desk))]"
+                  style={
+                    {
+                      '--escala-mob': escalaMobile / 100,
+                      '--escala-desk': escalaDesktop / 100,
+                    } as CSSProperties
+                  }
                 >
                   <Image
                     src={s.imagenUrl}

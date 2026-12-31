@@ -177,16 +177,17 @@ model DestacadoHome {
 }
 
 model HeroSlide {
-  id             String   @id @default(cuid())
-  orden          Int      @default(0)
-  activo         Boolean  @default(true)
-  palabra        String? // palabra gigante de fondo; si es null se usa el nombre del producto
-  imagenUrl      String
-  imagenPublicId String
-  imagenEscala   Int      @default(100)
-  producto       Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
-  productoId     String
-  createdAt      DateTime @default(now())
+  id                 String   @id @default(cuid())
+  orden              Int      @default(0)
+  activo             Boolean  @default(true)
+  palabra            String? // palabra gigante de fondo; si es null se usa el nombre del producto
+  imagenUrl          String
+  imagenPublicId     String
+  imagenEscala       Int      @default(100)
+  imagenEscalaMobile Int? // null = mobile usa la misma escala que desktop
+  producto           Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  productoId         String
+  createdAt          DateTime @default(now())
 
   @@index([productoId])
   @@index([orden])

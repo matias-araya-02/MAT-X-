@@ -18,6 +18,7 @@ const SlideSchema = z.object({
     .refine((u) => u.startsWith('https://res.cloudinary.com/'), 'Imagen inválida'),
   imagenPublicId: z.string().trim().min(1).max(300),
   imagenEscala: z.number().int().min(40).max(160).optional().default(100),
+  imagenEscalaMobile: z.number().int().min(40).max(160).nullable().optional().default(null),
 })
 
 const BodySchema = z.object({
@@ -66,6 +67,7 @@ export async function PUT(req: NextRequest) {
           imagenUrl: s.imagenUrl,
           imagenPublicId: s.imagenPublicId,
           imagenEscala: s.imagenEscala,
+          imagenEscalaMobile: s.imagenEscalaMobile ?? null,
         })),
       }),
     ])
